@@ -7,6 +7,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ExportBatchInfo } from "@/export/domain/ports/IExportRepository";
 
 interface UseExportBatchesOptions {
+  enabled?: boolean; // false: nothing is requested
   page?: number;
   limit?: number;
   autoRefresh?: boolean;
@@ -25,7 +26,13 @@ interface ExportBatchesResponse {
 }
 
 export function useExportBatches(options: UseExportBatchesOptions = {}) {
-  const { page = 1, limit = 20, autoRefresh = false, refreshInterval = 5000 } = options;
+  const {
+    enabled = true,
+    page = 1,
+    limit = 20,
+    autoRefresh = false,
+    refreshInterval = 5000,
+  } = options;
 
   const [batches, setBatches] = useState<ExportBatchInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,18 +77,18 @@ export function useExportBatches(options: UseExportBatchesOptions = {}) {
   }, [page, limit]);
 
   useEffect(() => {
-    fetchBatches();
-  }, [fetchBatches]);
+    if (enabled) fetchBatches();
+  }, [enabled, fetchBatches]);
 
   useEffect(() => {
-    if (!autoRefresh) return;
+    if (!enabled || !autoRefresh) return;
 
     const interval = setInterval(() => {
       fetchBatches();
     }, refreshInterval);
 
     return () => clearInterval(interval);
-  }, [autoRefresh, refreshInterval, fetchBatches]);
+  }, [enabled, autoRefresh, refreshInterval, fetchBatches]);
 
   return {
     batches,

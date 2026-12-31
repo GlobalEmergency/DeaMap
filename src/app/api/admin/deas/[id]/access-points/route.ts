@@ -34,7 +34,7 @@ type AccessRestrictionType = (typeof VALID_RESTRICTION_TYPES)[number];
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    await requireAdminOrAedPermission(request, id, "can_view");
+    await requireAdminOrAedPermission(request, id, "can_view_internal");
 
     const accessPoints = await prisma.aedAccessPoint.findMany({
       where: { aed_id: id },

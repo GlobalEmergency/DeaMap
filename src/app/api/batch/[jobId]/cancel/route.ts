@@ -5,6 +5,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { AuthError, requireAdmin } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
 import { PrismaBatchJobRepository } from "@/batch/infrastructure";
 import { BatchJobOrchestrator } from "@/batch/application";
@@ -28,6 +30,7 @@ interface RouteParams {
  */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { jobId } = await params;
     const body = await request.json().catch(() => ({}));
     const reason = body.reason as string | undefined;
@@ -50,6 +53,9 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       message: "Job cancelled successfully",
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error cancelling batch job:", error);
     return NextResponse.json(
       {

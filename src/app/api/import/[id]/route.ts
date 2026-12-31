@@ -6,7 +6,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAuth } from "@/lib/auth";
+import { AuthError, requireImportJobAccess, requireAuth } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { GetBatchJobDetailsUseCase } from "@/batch/application/use-cases/GetBatchJobDetailsUseCase";
 
 /**
@@ -26,6 +27,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: "ID de batch inválido" }, { status: 400 });
     }
 
+    await requireImportJobAccess(request, id);
+
     // Obtener detalles usando el use case
     const useCase = new GetBatchJobDetailsUseCase(prisma);
     const details = await useCase.execute({ batchId: id });
@@ -36,6 +39,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json({ data: details });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error getting import batch details:", error);
     return NextResponse.json(
       {

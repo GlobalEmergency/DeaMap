@@ -96,8 +96,8 @@ export async function GET() {
       canApprovePublications: isAdmin || canApproveFromOrg,
 
       // Import/Export permissions
-      canImportAeds: isAdmin || isModerator || canEditFromOrg,
-      canExportAeds: isAdmin || isModerator || canVerifyFromOrg,
+      canImportAeds: isAdmin || canEditFromOrg,
+      canExportAeds: isAdmin,
 
       // Owner permissions
       isOwner: ownedAedsCount > 0,

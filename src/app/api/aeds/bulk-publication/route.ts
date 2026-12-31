@@ -7,7 +7,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAuth } from "@/lib/auth";
+import { AuthError, requireAdmin } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { invalidateAllAedCaches } from "@/lib/cache-invalidation";
 import { prisma } from "@/lib/db";
 import type { PublicationMode } from "@/generated/client/client";
@@ -35,8 +36,7 @@ interface BulkUpdatePublicationRequest {
  */
 export async function POST(request: NextRequest) {
   try {
-    // Require authentication
-    const user = await requireAuth(request);
+    const user = await requireAdmin(request);
 
     const body: BulkUpdatePublicationRequest = await request.json();
 
@@ -177,6 +177,9 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error in bulk publication update:", error);
     return NextResponse.json(
       {

@@ -51,6 +51,7 @@ interface VerificationData {
   };
   validation: AedValidation;
   current_step: VerificationStep;
+  can_edit: boolean;
   status_warning?: string;
 }
 
@@ -1092,29 +1093,31 @@ export default function VerifyPage({ params }: VerifyPageProps) {
           </div>
         )}
 
-        {/* DEA Information - Editable */}
-        <div className="mb-6">
-          <DeaInfoEdit
-            aedId={data.aed.id}
-            initialData={{
-              code: data.aed.code,
-              provisional_number: data.aed.provisional_number,
-              name: data.aed.name,
-              establishment_type: data.aed.establishment_type,
-              location: data.aed.location
-                ? {
-                    street_type: data.aed.location.street_type,
-                    street_name: data.aed.location.street_name,
-                    street_number: data.aed.location.street_number,
-                    district_name: data.aed.location.district_name,
-                  }
-                : null,
-              status: data.aed.status,
-              images_count: data.aed.images.length,
-            }}
-            onUpdate={fetchVerificationData}
-          />
-        </div>
+        {/* DEA Information - Editable only with can_edit */}
+        {data.can_edit && (
+          <div className="mb-6">
+            <DeaInfoEdit
+              aedId={data.aed.id}
+              initialData={{
+                code: data.aed.code,
+                provisional_number: data.aed.provisional_number,
+                name: data.aed.name,
+                establishment_type: data.aed.establishment_type,
+                location: data.aed.location
+                  ? {
+                      street_type: data.aed.location.street_type,
+                      street_name: data.aed.location.street_name,
+                      street_number: data.aed.location.street_number,
+                      district_name: data.aed.location.district_name,
+                    }
+                  : null,
+                status: data.aed.status,
+                images_count: data.aed.images.length,
+              }}
+              onUpdate={fetchVerificationData}
+            />
+          </div>
+        )}
 
         {/* Step Content */}
         {renderStepContent()}

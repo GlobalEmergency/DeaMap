@@ -30,6 +30,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         latitude: true,
         longitude: true,
         published_at: true,
+        status: true,
         publication_mode: true,
         location: {
           select: {
@@ -71,7 +72,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: "not_found", message: "AED not found." }, { status: 404 });
     }
 
-    const filtered = filterAedByPublicationMode(aed as AedFullData);
+    const filtered =
+      aed.status === "PUBLISHED" ? filterAedByPublicationMode(aed as unknown as AedFullData) : null;
 
     if (!filtered) {
       return NextResponse.json(

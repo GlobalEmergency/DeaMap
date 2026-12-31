@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAuth, getUserFromRequest } from "@/lib/auth";
+import { AuthError, getUserFromRequest, requireAuth } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
+import { getUserPermissionsForAed } from "@/lib/organization-permissions";
 import { prisma } from "@/lib/db";
-import { filterAedByPublicationMode } from "@/lib/publication-filter";
-import type { AedFullData } from "@/lib/publication-filter";
+import { toPublicAedRecord } from "@/lib/public-aed-record";
 import { validateStatusTransition } from "@/lib/aed-status";
 import { recordStatusChange } from "@/lib/audit";
 import { invalidateAedCaches } from "@/lib/cache-invalidation";
@@ -23,9 +24,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const { id } = await params;
 
-    // Check if user is authenticated (optional - don't require auth)
+    // Auth is optional: only admins, the owner and members of an assigned
+    // organization get the unfiltered record.
     const user = await getUserFromRequest(request);
-    const isAuthenticated = user !== null;
+    const canSeeInternalData =
+      user !== null &&
+      (user.role === "ADMIN" ||
+        (await getUserPermissionsForAed(user.userId, id)).can_view_internal);
 
     const aed = await prisma.aed.findUnique({
       where: { id },
@@ -75,16 +80,15 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       );
     }
 
-    // If user is authenticated, return full data
-    if (isAuthenticated) {
+    if (canSeeInternalData) {
       return NextResponse.json({
         success: true,
         data: aed,
       });
     }
 
-    // If not authenticated, filter by publication_mode
-    const filteredAed = filterAedByPublicationMode(aed as AedFullData);
+    // Everyone else gets the record filtered by publication_mode
+    const filteredAed = aed.status === "PUBLISHED" ? toPublicAedRecord(aed) : null;
 
     if (!filteredAed) {
       return NextResponse.json(
@@ -125,6 +129,38 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     // Extraer deleteImageIds, addImages y rejection_reason del body
     const { deleteImageIds, addImages, rejection_reason, ...updateFields } = body;
 
+    let canVerify = true;
+    if (user.role !== "ADMIN") {
+      const permissions = await getUserPermissionsForAed(user.userId, id);
+      canVerify = permissions.can_verify;
+      const onlyVisibility = Object.keys(body).every((key) =>
+        ["status", "status_metadata", "rejection_reason", "publication_mode"].includes(key)
+      );
+      // Verifying covers photos and status, not the data of the AED
+      const onlyVerification = Object.keys(body).every((key) =>
+        ["status", "status_metadata", "rejection_reason", "deleteImageIds", "addImages"].includes(
+          key
+        )
+      );
+      const canModify =
+        permissions.can_edit ||
+        (permissions.can_verify && onlyVerification) ||
+        (permissions.can_approve && onlyVisibility);
+      if (!canModify) {
+        throw new AuthError("No tienes permisos para modificar este DEA", 403);
+      }
+      // Verifying alone can reject; publishing goes through the verification
+      // itself, and any other change of status needs can_approve
+      const canChangeStatus =
+        permissions.can_approve || (permissions.can_verify && updateFields.status === "REJECTED");
+      if ("status" in updateFields && !canChangeStatus) {
+        throw new AuthError("No tienes permisos para cambiar el estado de este DEA", 403);
+      }
+      if ("publication_mode" in updateFields && !permissions.can_approve) {
+        throw new AuthError("No tienes permisos para cambiar la publicación de este DEA", 403);
+      }
+    }
+
     // Verificar si hay cambio de estado
     const currentAed = await prisma.aed.findUnique({
       where: { id },
@@ -150,6 +186,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
     const hasImageChanges =
       (deleteImageIds && deleteImageIds.length > 0) || (addImages && addImages.length > 0);
+    // Only photos of this AED count as a change
+    const refreshesVerification =
+      canVerify &&
+      currentAed.last_verified_at !== null &&
+      hasImageChanges &&
+      (addImages?.length > 0 ||
+        (await prisma.aedImage.count({ where: { aed_id: id, id: { in: deleteImageIds } } })) > 0);
 
     // Allowlist of fields non-admin users can update
     const allowedFields = [
@@ -185,7 +228,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 
     // When images change on an already-verified DEA, refresh the verification date
-    if (hasImageChanges && currentAed.last_verified_at) {
+    if (refreshesVerification) {
       updateData.last_verified_at = new Date();
       updateData.verification_method = "photo_verification";
     }
@@ -285,6 +328,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     return NextResponse.json(updatedAed);
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error updating AED:", error);
     return NextResponse.json({ error: "Error al actualizar DEA" }, { status: 500 });
   }

@@ -5,6 +5,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { AuthError, requireAdmin } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
 import { PrismaBatchJobRepository } from "@/batch/infrastructure";
 import { GetJobStatsUseCase } from "@/batch/application/use-cases";
@@ -17,6 +19,7 @@ const repository = new PrismaBatchJobRepository(prisma);
  */
 export async function GET(request: NextRequest) {
   try {
+    await requireAdmin(request);
     const searchParams = request.nextUrl.searchParams;
 
     const organizationId = searchParams.get("organizationId") ?? undefined;
@@ -41,6 +44,9 @@ export async function GET(request: NextRequest) {
       stats: result.stats,
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error getting batch job stats:", error);
     return NextResponse.json(
       {

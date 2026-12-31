@@ -6,7 +6,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAuth } from "@/lib/auth";
+import { AuthError, requireImportJobAccess, requireAuth } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { GetBatchJobErrorsUseCase } from "@/batch/application/use-cases/GetBatchJobErrorsUseCase";
 
 /**
@@ -49,6 +50,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: "Batch de importación no encontrado" }, { status: 404 });
     }
 
+    await requireImportJobAccess(request, id);
+
     // Obtener errores usando el use case
     const useCase = new GetBatchJobErrorsUseCase(prisma);
     const result = await useCase.execute({
@@ -59,6 +62,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json(result);
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error getting import batch errors:", error);
     return NextResponse.json(
       {

@@ -6,6 +6,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { AuthError, requireAdmin } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
 import { PrismaBatchJobRepository } from "@/batch/infrastructure";
 import { BatchJobOrchestrator } from "@/batch/application";
@@ -29,6 +31,7 @@ interface RouteParams {
  */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { jobId } = await params;
     const searchParams = request.nextUrl.searchParams;
     const includeResult = searchParams.get("includeResult") === "true";
@@ -56,6 +59,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       isComplete: result.isComplete,
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error getting batch job status:", error);
     return NextResponse.json(
       {
@@ -71,8 +77,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
  * DELETE /api/batch/[jobId]
  * Delete a batch job (only if terminal)
  */
-export async function DELETE(_request: NextRequest, { params }: RouteParams) {
+export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { jobId } = await params;
 
     // Check if job exists and is terminal
@@ -92,6 +99,9 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
       message: "Job deleted successfully",
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error deleting batch job:", error);
 
     if (error instanceof Error && error.message.includes("not found")) {

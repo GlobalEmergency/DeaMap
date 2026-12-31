@@ -20,16 +20,25 @@ export class AuthError extends Error {
 /**
  * Get the current user from the request without requiring authentication.
  * Returns null if not authenticated — suitable for optional auth checks.
+ *
+ * Role and active state are read from the database on each request.
  */
 export async function getUserFromRequest(request: NextRequest): Promise<JWTPayload | null> {
-  return getCurrentUserFromRequest(request);
+  const session = await getCurrentUserFromRequest(request);
+  if (!session) return null;
+
+  const account = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { role: true, is_active: true },
+  });
+  return account?.is_active ? { ...session, role: account.role } : null;
 }
 
 /**
  * Require the user to be authenticated. Throws AuthError if not.
  */
 export async function requireAuth(request: NextRequest): Promise<JWTPayload> {
-  const user = await getCurrentUserFromRequest(request);
+  const user = await getUserFromRequest(request);
   if (!user) {
     throw new AuthError("No autenticado");
   }
@@ -57,12 +66,12 @@ export async function requireAdmin(request: NextRequest): Promise<JWTPayload> {
   return requireRole(request, [UserRole.ADMIN]);
 }
 
-type AedPermission = "can_view" | "can_edit" | "can_verify" | "can_approve";
+type AedPermission = "can_view" | "can_view_internal" | "can_edit" | "can_verify" | "can_approve";
 
 interface AedAuthResult {
   user: JWTPayload;
   isGlobalAdmin: boolean;
-  permissions: { can_view: boolean; can_edit: boolean; can_verify: boolean; can_approve: boolean };
+  permissions: Record<AedPermission, boolean>;
 }
 
 /**
@@ -86,7 +95,13 @@ export async function requireAdminOrAedPermission(
     return {
       user,
       isGlobalAdmin: true,
-      permissions: { can_view: true, can_edit: true, can_verify: true, can_approve: true },
+      permissions: {
+        can_view: true,
+        can_view_internal: true,
+        can_edit: true,
+        can_verify: true,
+        can_approve: true,
+      },
     };
   }
 
@@ -97,6 +112,53 @@ export async function requireAdminOrAedPermission(
   }
 
   return { user, isGlobalAdmin: false, permissions };
+}
+
+/**
+ * Require access to one import job: global ADMIN, a member with can_edit in its
+ * organization or, if it has none, whoever created it. Anyone else gets a 404.
+ */
+export async function requireImportJobAccess(
+  request: NextRequest,
+  jobId: string
+): Promise<JWTPayload> {
+  const user = await requireAuth(request);
+  if (user.role === UserRole.ADMIN) return user;
+
+  const job = await prisma.batchJob.findUnique({
+    where: { id: jobId },
+    select: { created_by: true, organization_id: true },
+  });
+  if (job && !job.organization_id && job.created_by === user.userId) return user;
+
+  const membership =
+    job?.organization_id &&
+    (await prisma.organizationMember.findFirst({
+      where: { organization_id: job.organization_id, user_id: user.userId, can_edit: true },
+      select: { id: true },
+    }));
+  if (!membership) {
+    throw new AuthError("Batch de importación no encontrado", 404);
+  }
+  return user;
+}
+
+/**
+ * Require someone who can import: global ADMIN or can_edit in any organization.
+ * For the steps before the organization is known (preview, validation).
+ */
+export async function requireAnyImportPermission(request: NextRequest): Promise<JWTPayload> {
+  const user = await requireAuth(request);
+  if (user.role === UserRole.ADMIN) return user;
+
+  const membership = await prisma.organizationMember.findFirst({
+    where: { user_id: user.userId, can_edit: true },
+    select: { id: true },
+  });
+  if (!membership) {
+    throw new AuthError("No tienes permisos para importar", 403);
+  }
+  return user;
 }
 
 export interface ImportAuthResult {

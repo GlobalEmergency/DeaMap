@@ -5,6 +5,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { AuthError, requireAdmin } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
 import { PrismaBatchJobRepository } from "@/batch/infrastructure";
 import { BatchJobOrchestrator } from "@/batch/application";
@@ -26,8 +28,9 @@ interface RouteParams {
  * POST /api/batch/[jobId]/retry
  * Retry a failed batch job
  */
-export async function POST(_request: NextRequest, { params }: RouteParams) {
+export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
+    await requireAdmin(request);
     const { jobId } = await params;
 
     const useCase = new RetryBatchJobUseCase(orchestrator);
@@ -53,6 +56,9 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
       { status: 202 }
     );
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error retrying batch job:", error);
     return NextResponse.json(
       {

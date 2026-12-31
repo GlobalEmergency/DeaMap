@@ -7,6 +7,9 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { isImportUpload } from "@/import/infrastructure/uploads";
+import { AuthError, requireAnyImportPermission } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
 import { ValidateAedImportUseCase } from "@/import/application/use-cases/ValidateAedImportUseCase";
 import { AedImportOrchestrator } from "@/import/application/services/AedImportOrchestrator";
@@ -37,6 +40,8 @@ const validateUseCase = new ValidateAedImportUseCase(orchestrator);
 
 export async function POST(request: NextRequest) {
   try {
+    await requireAnyImportPermission(request);
+
     const body = await request.json();
     const { filePath, mappings, maxRowsToValidate = 100 } = body;
 
@@ -45,6 +50,10 @@ export async function POST(request: NextRequest) {
         { error: "Faltan parámetros requeridos (filePath, mappings)" },
         { status: 400 }
       );
+    }
+
+    if (!isImportUpload(filePath)) {
+      return NextResponse.json({ error: "filePath no válido" }, { status: 400 });
     }
 
     // Convert mappings to the format expected by the use case
@@ -91,6 +100,9 @@ export async function POST(request: NextRequest) {
       sharepoint: summary.sharepoint,
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error in validate API:", error);
     return NextResponse.json(
       {

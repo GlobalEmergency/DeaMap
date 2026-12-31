@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAuth } from "@/lib/auth";
-import { canUserVerifyAed } from "@/lib/organization-permissions";
+import { AuthError, requireAdminOrAedPermission, requireAuth } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
+import { canUserEditAed, canUserVerifyAed } from "@/lib/organization-permissions";
 import { prisma } from "@/lib/db";
 import { VerificationStep } from "@/types/verification";
 
@@ -102,9 +103,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       aed,
       validation,
       current_step: currentStep,
+      can_edit: user.role === "ADMIN" || (await canUserEditAed(user.userId, id)),
       ...(statusWarning && { status_warning: statusWarning }),
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error fetching verification session:", error);
     return NextResponse.json({ error: "Error al cargar sesión de verificación" }, { status: 500 });
   }
@@ -112,9 +117,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAuth(request);
-
     const { id } = await params;
+    await requireAdminOrAedPermission(request, id, "can_verify");
     const body = await request.json();
     const { step, data } = body;
 
@@ -156,6 +160,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json(updatedValidation);
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error updating verification session:", error);
     return NextResponse.json({ error: "Error al actualizar sesión" }, { status: 500 });
   }
@@ -166,9 +173,8 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAuth(request);
-
     const { id } = await params;
+    await requireAdminOrAedPermission(request, id, "can_verify");
 
     // Find and delete the active validation
     const validation = await prisma.aedValidation.findFirst({
@@ -186,6 +192,9 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error cancelling verification:", error);
     return NextResponse.json({ error: "Error al cancelar verificación" }, { status: 500 });
   }

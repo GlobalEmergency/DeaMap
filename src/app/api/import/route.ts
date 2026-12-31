@@ -10,14 +10,15 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAuth, requireImportPermission } from "@/lib/auth";
+import { AuthError, requireAuth, requireImportPermission } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
+import { isImportUpload } from "@/import/infrastructure/uploads";
 import { UserRole } from "@/generated/client/enums";
 import { JobType } from "@/batch/domain";
 import { getBulkImportService } from "@/import/infrastructure/factories/createBulkImportService";
 import { uploadToS3 } from "@/lib/s3";
 import fs from "fs/promises";
 import path from "path";
-import os from "os";
 import crypto from "crypto";
 import {
   DEFAULT_CSV_DELIMITER,
@@ -151,6 +152,9 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error listing import batches:", error);
     return NextResponse.json(
       {
@@ -220,20 +224,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Validar que filePath esté dentro de /tmp o del directorio temporal del OS
-    // para prevenir path traversal (lectura/borrado de archivos arbitrarios)
-    const resolvedPath = path.resolve(filePath);
-    const allowedDirs = [path.resolve("/tmp"), path.resolve(os.tmpdir())];
-    const isPathSafe = allowedDirs.some(
-      (dir) => resolvedPath.startsWith(dir + path.sep) || resolvedPath === dir
-    );
-
-    if (!isPathSafe) {
-      console.warn(`🚫 [Import] Rejected unsafe filePath: ${filePath} (resolved: ${resolvedPath})`);
-      return NextResponse.json(
-        { error: "filePath debe estar dentro del directorio temporal" },
-        { status: 400 }
-      );
+    if (!isImportUpload(filePath)) {
+      return NextResponse.json({ error: "filePath no válido" }, { status: 400 });
     }
 
     // Upload CSV file to S3 for persistent storage
@@ -345,6 +337,9 @@ export async function POST(request: NextRequest) {
         : "ImportaciÃ³n completada.",
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error creating import batch:", error);
     return NextResponse.json(
       {

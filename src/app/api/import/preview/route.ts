@@ -6,11 +6,16 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
+import { AuthError, requireAnyImportPermission } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
+import { IMPORT_UPLOADS_DIR } from "@/import/infrastructure/uploads";
 import { ParseCsvPreviewUseCase } from "@/import/application/use-cases/ParseCsvPreviewUseCase";
 import { SuggestColumnMappingUseCase } from "@/import/application/use-cases/SuggestColumnMappingUseCase";
 
 export async function POST(request: NextRequest) {
   try {
+    await requireAnyImportPermission(request);
+
     const formData = await request.formData();
     const file = formData.get("file") as File;
 
@@ -26,9 +31,8 @@ export async function POST(request: NextRequest) {
     // Guardar archivo temporalmente
     const fs = await import("fs/promises");
     const path = await import("path");
-    const os = await import("os");
 
-    const tmpDir = path.join(os.tmpdir(), "dea-imports");
+    const tmpDir = IMPORT_UPLOADS_DIR;
     await fs.mkdir(tmpDir, { recursive: true });
 
     const timestamp = Date.now();
@@ -81,6 +85,9 @@ export async function POST(request: NextRequest) {
       missingRequiredFields: suggestions.missingRequiredFields,
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error in preview API:", error);
     return NextResponse.json(
       {

@@ -181,7 +181,13 @@ export async function getUserPermissionsForAed(userId: string, aedId: string) {
   });
 
   if (!aed) {
-    return { can_view: false, can_edit: false, can_verify: false, can_approve: false };
+    return {
+      can_view: false,
+      can_view_internal: false,
+      can_edit: false,
+      can_verify: false,
+      can_approve: false,
+    };
   }
 
   const isOwner = aed.owner_user_id === userId;
@@ -192,6 +198,7 @@ export async function getUserPermissionsForAed(userId: string, aedId: string) {
   if (assignedOrgIds.length === 0) {
     return {
       can_view: isOwner || isPublic,
+      can_view_internal: isOwner,
       can_edit: isOwner,
       can_verify: false,
       can_approve: false,
@@ -215,6 +222,7 @@ export async function getUserPermissionsForAed(userId: string, aedId: string) {
 
   return {
     can_view: isOwner || isMember || isPublic,
+    can_view_internal: isOwner || isMember,
     can_edit: isOwner || memberships.some((m) => m.can_edit),
     can_verify: memberships.some((m) => m.can_verify),
     can_approve: memberships.some((m) => m.can_approve),
@@ -519,9 +527,10 @@ export async function getVerifiableAedsForUser(
   }
 
   // Get organization IDs to filter by
-  const orgIds = filters?.organization_id
-    ? [filters.organization_id]
-    : userOrganizations.map((om) => om.organization_id);
+  // (the user's organizations, optionally narrowed to the requested one)
+  const orgIds = userOrganizations
+    .map((om) => om.organization_id)
+    .filter((orgId) => !filters?.organization_id || orgId === filters.organization_id);
 
   // Get AED IDs that are assigned to these organizations
   const assignments = await prisma.aedOrganizationAssignment.findMany({

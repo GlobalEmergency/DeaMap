@@ -6,7 +6,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAuth } from "@/lib/auth";
+import { AuthError, requireAdminOrAedPermission } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { invalidateAedCaches } from "@/lib/cache-invalidation";
 import { prisma } from "@/lib/db";
 import type { PublicationMode } from "@/generated/client/client";
@@ -32,9 +33,8 @@ interface UpdatePublicationRequest {
  */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const user = await requireAuth(request);
-
     const { id } = await params;
+    const { user } = await requireAdminOrAedPermission(request, id, "can_approve");
     const body: UpdatePublicationRequest = await request.json();
 
     // Validate publication_mode
@@ -134,6 +134,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       new_mode: body.publication_mode,
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error updating publication mode:", error);
     return NextResponse.json(
       {
@@ -156,6 +159,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+    await requireAdminOrAedPermission(request, id, "can_view_internal");
 
     // Get publication history for this AED
     const history = await prisma.aedPublicationHistory.findMany({
@@ -194,6 +198,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       },
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error fetching publication history:", error);
     return NextResponse.json(
       {

@@ -6,15 +6,13 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAuth } from "@/lib/auth";
+import { AuthError, requireAnyImportPermission } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { SharePointImageDownloader } from "@/storage/infrastructure/adapters/SharePointImageDownloader";
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireAuth(request);
-    if (!user) {
-      return NextResponse.json({ valid: false, message: "No autorizado" }, { status: 401 });
-    }
+    await requireAnyImportPermission(request);
 
     const body = await request.json();
     const { testImageUrl, customCookies } = body;
@@ -75,6 +73,9 @@ export async function POST(request: NextRequest) {
       status: validationResult.valid ? 200 : 400,
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error validating SharePoint cookies:", error);
 
     return NextResponse.json(

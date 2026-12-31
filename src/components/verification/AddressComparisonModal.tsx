@@ -3,6 +3,8 @@
 import { Check, X, AlertTriangle } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
+import { escapeHtml } from "@/lib/escape-html";
+
 interface AddressData {
   street_type?: string;
   street_name?: string;
@@ -131,7 +133,7 @@ export default function AddressComparisonModal({
           <div style="min-width: 200px;">
             <b style="color: #dc2626;">🔴 Ubicación Original (BD)</b><br/>
             <div style="margin-top: 8px; font-size: 12px;">
-              ${currentAddress.street_type || ""} ${currentAddress.street_name || ""} ${currentAddress.street_number || ""}<br/>
+              ${escapeHtml(currentAddress.street_type)} ${escapeHtml(currentAddress.street_name)} ${escapeHtml(currentAddress.street_number)}<br/>
               <span style="font-family: monospace; color: #666;">
                 Lat: ${currentAddress.latitude!.toFixed(6)}<br/>
                 Lng: ${currentAddress.longitude!.toFixed(6)}
@@ -151,7 +153,7 @@ export default function AddressComparisonModal({
           <div style="min-width: 200px;">
             <b style="color: #2563eb;">🔵 Ubicación Geocoder (${source === "google" ? "Google Maps" : "OSM"})</b><br/>
             <div style="margin-top: 8px; font-size: 12px;">
-              ${suggestedAddress.street_type || ""} ${suggestedAddress.street_name || ""} ${suggestedAddress.street_number || ""}<br/>
+              ${escapeHtml(suggestedAddress.street_type)} ${escapeHtml(suggestedAddress.street_name)} ${escapeHtml(suggestedAddress.street_number)}<br/>
               <span style="font-family: monospace; color: #666;">
                 Lat: ${suggestedAddress.latitude!.toFixed(6)}<br/>
                 Lng: ${suggestedAddress.longitude!.toFixed(6)}

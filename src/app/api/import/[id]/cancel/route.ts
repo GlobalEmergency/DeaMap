@@ -10,8 +10,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAuth } from "@/lib/auth";
-import { UserRole } from "@/generated/client/enums";
+import { AuthError, requireImportJobAccess } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -23,8 +23,8 @@ interface RouteParams {
  */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
-    const user = await requireAuth(request);
     const { id } = await params;
+    const user = await requireImportJobAccess(request, id);
 
     console.log(`🚫 [Import Cancel] Cancelling import ${id} by user ${user.userId}`);
 
@@ -36,29 +36,6 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     if (!job) {
       return NextResponse.json({ success: false, error: `Job ${id} not found` }, { status: 404 });
-    }
-
-    // Verificar que el usuario es dueño del job, admin, o miembro de la org del job
-    if (job.created_by !== user.userId && user.role !== UserRole.ADMIN) {
-      let hasOrgAccess = false;
-      if (job.organization_id) {
-        const membership = await prisma.organizationMember.findUnique({
-          where: {
-            organization_id_user_id: {
-              organization_id: job.organization_id,
-              user_id: user.userId,
-            },
-          },
-          select: { can_edit: true },
-        });
-        hasOrgAccess = !!membership?.can_edit;
-      }
-      if (!hasOrgAccess) {
-        return NextResponse.json(
-          { success: false, error: "No autorizado para cancelar este job" },
-          { status: 403 }
-        );
-      }
     }
 
     const metadata = (job.metadata || {}) as Record<string, unknown>;
@@ -142,6 +119,9 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       job: result.job?.toJSON(),
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("❌ [Import Cancel] Unexpected error:", error);
 
     return NextResponse.json(

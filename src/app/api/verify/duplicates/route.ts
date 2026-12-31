@@ -45,7 +45,7 @@ interface PaginationInfo {
  */
 export async function GET(request: NextRequest) {
   try {
-    await requireAuth(request);
+    const user = await requireAuth(request);
 
     const searchParams = request.nextUrl.searchParams;
     const page = parseInt(searchParams.get("page") || "1", 10);
@@ -66,6 +66,16 @@ export async function GET(request: NextRequest) {
         in: ["DRAFT", "PENDING_REVIEW"],
       },
     };
+
+    // Fuera de administración, solo los DEA de organizaciones donde puede verificar
+    if (user.role !== "ADMIN") {
+      whereClause.assignments = {
+        some: {
+          status: "ACTIVE",
+          organization: { members: { some: { user_id: user.userId, can_verify: true } } },
+        },
+      };
+    }
 
     if (establishmentType) {
       whereClause.establishment_type = establishmentType;

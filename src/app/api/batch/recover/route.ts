@@ -6,6 +6,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { AuthError, requireAdmin } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
 import { PrismaBatchJobRepository } from "@/batch/infrastructure";
 import { BatchJobOrchestrator } from "@/batch/application";
@@ -25,6 +27,7 @@ const orchestrator = new BatchJobOrchestrator(repository);
  */
 export async function GET(request: NextRequest) {
   try {
+    await requireAdmin(request);
     const searchParams = request.nextUrl.searchParams;
 
     const types = searchParams.get("types")?.split(",").filter(isValidJobType) as
@@ -43,6 +46,9 @@ export async function GET(request: NextRequest) {
       count: jobs.length,
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error listing resumable jobs:", error);
     return NextResponse.json(
       {
@@ -60,6 +66,7 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
+    await requireAdmin(request);
     const body = await request.json().catch(() => ({}));
     const heartbeatThresholdMs = body.heartbeatThresholdMs ?? 180000; // Default 3 minutes
 
@@ -81,6 +88,9 @@ export async function POST(request: NextRequest) {
           : "No timed-out jobs found",
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error recovering timed-out jobs:", error);
     return NextResponse.json(
       {

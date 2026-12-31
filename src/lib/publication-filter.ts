@@ -159,7 +159,20 @@ export function filterAedByPublicationMode(aed: AedFullData): AedFilteredData | 
       establishment_type: aed.establishment_type,
       location: aed.location
         ? {
-            ...aed.location,
+            id: aed.location.id,
+            street_type: aed.location.street_type,
+            street_name: aed.location.street_name,
+            street_number: aed.location.street_number,
+            postal_code: aed.location.postal_code,
+            city_name: aed.location.city_name,
+            city_code: aed.location.city_code,
+            district_code: aed.location.district_code,
+            district_name: aed.location.district_name,
+            neighborhood_code: aed.location.neighborhood_code,
+            neighborhood_name: aed.location.neighborhood_name,
+            floor: aed.location.floor,
+            location_details: aed.location.location_details,
+            access_instructions: aed.location.access_instructions,
           }
         : null,
       schedule: aed.schedule

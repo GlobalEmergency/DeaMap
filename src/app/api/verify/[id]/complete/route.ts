@@ -1,18 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAuth } from "@/lib/auth";
+import { AuthError, requireAdminOrAedPermission } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
 import { uploadToS3 } from "@/lib/s3";
 import { buildImageKey, extractExtension } from "@/lib/s3-utils";
 import { processVerificationImages, type ImageToProcess } from "@/lib/imageProcessing";
 import { recordStatusChange } from "@/lib/audit";
 import { invalidateAedCaches } from "@/lib/cache-invalidation";
+import type { AedStatus } from "@/generated/client/enums";
 import type { ProcessedImageData } from "@/types/verification";
+
+const VERIFIABLE_STATUSES: AedStatus[] = ["DRAFT", "PENDING_REVIEW", "PUBLISHED"];
+const NOT_VERIFIABLE = "Este DEA se ha rechazado o retirado y no se puede verificar";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const user = await requireAuth(request);
     const { id } = await params;
+    const { user } = await requireAdminOrAedPermission(request, id, "can_verify");
 
     // Find the active validation
     const validation = await prisma.aedValidation.findFirst({
@@ -38,7 +43,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // is always PUBLISHED regardless of the previous status.
     // The status state machine applies to manual PATCH changes, not to
     // structured verification completions.
+    // Only an admin can verify a rejected or retired one.
+    const canRecover = user.role === "ADMIN";
     const previousStatus = validation.aed.status;
+    if (!canRecover && !VERIFIABLE_STATUSES.includes(previousStatus)) {
+      throw new AuthError(NOT_VERIFIABLE, 409);
+    }
 
     console.log("🔄 Iniciando procesamiento de imágenes...");
 
@@ -143,6 +153,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const now = new Date();
 
     const updatedValidation = await prisma.$transaction(async (tx) => {
+      // 0. Check the status inside the transaction, holding the row
+      const stillVerifiable = await tx.aed.updateMany({
+        where: { id, ...(canRecover ? {} : { status: { in: VERIFIABLE_STATUSES } }) },
+        data: { updated_by: user.userId },
+      });
+      if (stillVerifiable.count === 0) {
+        throw new AuthError(NOT_VERIFIABLE, 409);
+      }
+
       // 1. Update all image records
       for (const { imageId, newOriginalUrl, processedUrl } of imageUpdates) {
         await tx.aedImage.update({
@@ -271,6 +290,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       }),
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error completing verification:", error);
     return NextResponse.json(
       {

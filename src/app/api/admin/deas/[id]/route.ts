@@ -5,7 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdminOrAedPermission, AuthError } from "@/lib/auth";
+import { requireAdmin, requireAdminOrAedPermission, AuthError } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { uploadToS3 } from "@/lib/s3";
 import { validateStatusTransition } from "@/lib/aed-status";
@@ -21,7 +21,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const { id } = await params;
     // Require ADMIN role or org-level can_view permission for this AED
-    const { user } = await requireAdminOrAedPermission(request, id, "can_view");
+    const { user, permissions } = await requireAdminOrAedPermission(
+      request,
+      id,
+      "can_view_internal"
+    );
 
     // Fetch AED with ALL relationships
     const aed = await prisma.aed.findUnique({
@@ -115,9 +119,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
           take: 20,
         },
 
-        // Batch job reference
-        batch_job: true,
-        data_source: true,
+        // Batch job reference (identifying fields only)
+        batch_job: { select: { id: true, name: true, type: true, status: true } },
+        data_source: { select: { id: true, name: true, description: true } },
 
         // Devices (physical defibrillator history)
         devices: {
@@ -191,6 +195,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       metadata: {
         fetched_at: new Date().toISOString(),
         fetched_by: user.userId,
+        can_approve: permissions.can_approve,
       },
     });
   } catch (error) {
@@ -242,6 +247,17 @@ const UNTRACKED_AED_FIELDS = ["internal_notes"] as const;
 
 // All fields allowed in prisma.aed.update
 const ALLOWED_AED_FIELDS: readonly string[] = [...TRACKABLE_AED_FIELDS, ...UNTRACKED_AED_FIELDS];
+
+// Control fields (origin, review notes and review flags): admins only
+const ADMIN_ONLY_AED_FIELDS = [
+  "code",
+  "internal_notes",
+  "requires_attention",
+  "verification_method",
+  "source_origin",
+  "source_details",
+  "external_reference",
+] as const;
 
 // ── Helpers for field-change tracking ──────────────────────────────────
 
@@ -308,7 +324,11 @@ function trackNestedChanges(
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { user } = await requireAdminOrAedPermission(request, id, "can_edit");
+    const { user, isGlobalAdmin, permissions } = await requireAdminOrAedPermission(
+      request,
+      id,
+      "can_edit"
+    );
     const body = await request.json();
 
     // Separate nested objects from top-level fields
@@ -353,6 +373,61 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     if (!currentAed) {
       return NextResponse.json({ success: false, error: "AED not found" }, { status: 404 });
+    }
+
+    // Status and publication follow the approve and verify permissions
+    if (!isGlobalAdmin) {
+      const changesStatus =
+        "status" in aedUpdateFields && aedUpdateFields.status !== currentAed.status;
+      const canChangeStatus =
+        permissions.can_approve ||
+        (permissions.can_verify && aedUpdateFields.status === "REJECTED");
+      if (changesStatus && !canChangeStatus) {
+        throw new AuthError("No tienes permisos para cambiar el estado de este DEA", 403);
+      }
+      const changesRejection =
+        "rejection_reason" in aedUpdateFields &&
+        auditStr(aedUpdateFields.rejection_reason) !== auditStr(currentAed.rejection_reason);
+      if (changesRejection && !permissions.can_verify && !permissions.can_approve) {
+        throw new AuthError("No tienes permisos para cambiar el motivo de rechazo", 403);
+      }
+      const changesPublication =
+        "publication_mode" in aedUpdateFields &&
+        aedUpdateFields.publication_mode !== currentAed.publication_mode;
+      if (changesPublication && !permissions.can_approve) {
+        throw new AuthError("No tienes permisos para cambiar la publicación de este DEA", 403);
+      }
+      for (const field of ADMIN_ONLY_AED_FIELDS) {
+        if (
+          field in aedUpdateFields &&
+          auditStr(aedUpdateFields[field]) !== auditStr(currentAed[field])
+        ) {
+          throw new AuthError(`Solo un administrador puede cambiar «${field}»`, 403);
+        }
+      }
+      // The map needs valid coordinates
+      for (const [field, max] of [
+        ["latitude", 90],
+        ["longitude", 180],
+      ] as const) {
+        const value = aedUpdateFields[field];
+        if (
+          field in aedUpdateFields &&
+          value !== currentAed[field] &&
+          (typeof value !== "number" || !Number.isFinite(value) || Math.abs(value) > max)
+        ) {
+          throw new AuthError("Las coordenadas no son válidas", 400);
+        }
+      }
+      const { latitude = currentAed.latitude, longitude = currentAed.longitude } = aedUpdateFields;
+      if (latitude === 0 && longitude === 0) {
+        throw new AuthError("Las coordenadas no son válidas", 400);
+      }
+      // Only the control fields that actually change are written
+      if (!changesStatus) delete aedUpdateFields.status;
+      if (!changesPublication) delete aedUpdateFields.publication_mode;
+      if (!changesRejection) delete aedUpdateFields.rejection_reason;
+      for (const field of ADMIN_ONLY_AED_FIELDS) delete aedUpdateFields[field];
     }
 
     const fieldChanges: FieldChangeRecord[] = [];
@@ -453,7 +528,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     // Detect status changes for history
     const hasStatusChange = aedUpdateFields.status && aedUpdateFields.status !== currentAed.status;
     const hasImageChanges =
-      (deleteImageIds && deleteImageIds.length > 0) || (addImages && addImages.length > 0);
+      addImages?.length > 0 ||
+      currentAed.images.some((image) => deleteImageIds?.includes(image.id));
 
     // ── Pre-process: upload images to S3 OUTSIDE the transaction ──
     // Network I/O (S3) must not hold open a DB transaction connection.
@@ -497,6 +573,21 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     // ── Execute all DB writes in a transaction ──
     const result = await prisma.$transaction(async (tx) => {
+      // 0. Optimistic lock on status and visibility
+      if ("status" in aedUpdateFields || "publication_mode" in aedUpdateFields) {
+        const unchanged = await tx.aed.updateMany({
+          where: {
+            id,
+            status: currentAed.status,
+            publication_mode: currentAed.publication_mode,
+          },
+          data: { updated_by: user.userId },
+        });
+        if (unchanged.count === 0) {
+          throw new AuthError("Otra persona acaba de cambiar este DEA. Recarga la página", 409);
+        }
+      }
+
       // 1. Delete images
       if (deleteImageIds && deleteImageIds.length > 0) {
         await tx.aedImage.deleteMany({
@@ -577,7 +668,25 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
           aeds: _respAeds,
           ...cleanResponsible
         } = responsibleUpdate;
-        if (currentAed.responsible) {
+        // The same contact may serve several AEDs: outside administration, an
+        // edit made here gets its own copy
+        const isShared =
+          !isGlobalAdmin &&
+          currentAed.responsible !== null &&
+          (await tx.aed.count({ where: { responsible_id: currentAed.responsible.id } })) > 1;
+        if (currentAed.responsible && isShared) {
+          const {
+            id: _sharedId,
+            created_at: _sharedCreated,
+            updated_at: _sharedUpdated,
+            notes,
+            ...shared
+          } = currentAed.responsible;
+          const own = await tx.aedResponsible.create({
+            data: { ...shared, notes: notes ?? undefined, ...cleanResponsible },
+          });
+          await tx.aed.update({ where: { id }, data: { responsible_id: own.id } });
+        } else if (currentAed.responsible) {
           await tx.aedResponsible.update({
             where: { id: currentAed.responsible.id },
             data: {
@@ -610,7 +719,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       }
 
       // When images change on verified DEA, refresh verification date
-      if (hasImageChanges && currentAed.last_verified_at) {
+      if (hasImageChanges && currentAed.last_verified_at && permissions.can_verify) {
         validAedFields.last_verified_at = new Date();
         validAedFields.verification_method = "photo_verification";
       }
@@ -689,7 +798,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 /**
  * DELETE /api/admin/deas/[id]
  * Permanently delete an AED and all its related records.
- * Accessible by global admins and org members with can_edit permission.
+ * Global admins only; others can ask to retire it.
  */
 export async function DELETE(
   request: NextRequest,
@@ -697,7 +806,7 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    await requireAdminOrAedPermission(request, id, "can_edit");
+    await requireAdmin(request);
 
     // Fetch AED with FK references to clean up orphans
     const aed = await prisma.aed.findUnique({

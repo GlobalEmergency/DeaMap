@@ -11,7 +11,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAuth } from "@/lib/auth";
+import { AuthError, requireAdmin } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { JobType } from "@/batch/domain";
 import { PrismaBatchJobRepository } from "@/batch/infrastructure";
 import { BatchJobOrchestrator } from "@/batch/application";
@@ -32,8 +33,8 @@ const orchestrator = new BatchJobOrchestrator(repository);
  */
 export async function GET(request: NextRequest) {
   try {
-    // Verify authentication
-    await requireAuth(request);
+    // Admins only
+    await requireAdmin(request);
 
     // Parse query parameters
     const searchParams = request.nextUrl.searchParams;
@@ -109,6 +110,9 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error listing export batches:", error);
     return NextResponse.json(
       {
@@ -126,8 +130,7 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    // Verify authentication
-    const user = await requireAuth(request);
+    const user = await requireAdmin(request);
 
     const body = await request.json();
 
@@ -182,6 +185,9 @@ export async function POST(request: NextRequest) {
       { status: 202 }
     );
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error creating export job:", error);
     return NextResponse.json(
       {

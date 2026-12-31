@@ -58,6 +58,7 @@ export default function ImportPage() {
     pagination: exportPagination,
     refetch: refetchExports,
   } = useExportBatches({
+    enabled: user?.permissions?.canExportAeds === true,
     page: exportPage,
     limit: 20,
     autoRefresh: true,
@@ -211,17 +212,19 @@ export default function ImportPage() {
               <FileUp className="w-4 h-4 inline-block mr-2" />
               Importaciones
             </button>
-            <button
-              onClick={() => setActiveTab("exports")}
-              className={`px-6 py-2 rounded-lg font-medium transition-all ${
-                activeTab === "exports"
-                  ? "bg-white text-green-600 shadow-lg"
-                  : "text-white hover:bg-white hover:bg-opacity-10"
-              }`}
-            >
-              <FileDown className="w-4 h-4 inline-block mr-2" />
-              Exportaciones
-            </button>
+            {user.permissions?.canExportAeds && (
+              <button
+                onClick={() => setActiveTab("exports")}
+                className={`px-6 py-2 rounded-lg font-medium transition-all ${
+                  activeTab === "exports"
+                    ? "bg-white text-green-600 shadow-lg"
+                    : "text-white hover:bg-white hover:bg-opacity-10"
+                }`}
+              >
+                <FileDown className="w-4 h-4 inline-block mr-2" />
+                Exportaciones
+              </button>
+            )}
           </div>
         </div>
       </header>

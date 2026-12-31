@@ -6,6 +6,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { AuthError, requireAdmin } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
 import { PrismaBatchJobRepository } from "@/batch/infrastructure";
 import { BatchJobOrchestrator } from "@/batch/application";
@@ -26,6 +28,7 @@ const orchestrator = new BatchJobOrchestrator(repository);
  */
 export async function POST(request: NextRequest) {
   try {
+    const user = await requireAdmin(request);
     const body = await request.json();
 
     // Validate required fields
@@ -46,10 +49,6 @@ export async function POST(request: NextRequest) {
 
     if (!body.config) {
       return NextResponse.json({ success: false, error: "config is required" }, { status: 400 });
-    }
-
-    if (!body.createdBy) {
-      return NextResponse.json({ success: false, error: "createdBy is required" }, { status: 400 });
     }
 
     const useCase = new CreateBatchJobUseCase(orchestrator);
@@ -73,7 +72,7 @@ export async function POST(request: NextRequest) {
         notifyOnComplete: body.config.notifyOnComplete ?? false,
         notifyOnError: body.config.notifyOnError ?? false,
       },
-      createdBy: body.createdBy,
+      createdBy: user.userId,
       organizationId: body.organizationId,
       metadata: body.metadata,
       tags: body.tags,
@@ -94,6 +93,9 @@ export async function POST(request: NextRequest) {
       { status: result.started ? 202 : 201 }
     );
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error creating batch job:", error);
     return NextResponse.json(
       {
@@ -111,6 +113,7 @@ export async function POST(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   try {
+    await requireAdmin(request);
     const searchParams = request.nextUrl.searchParams;
 
     // Parse filters
@@ -168,6 +171,9 @@ export async function GET(request: NextRequest) {
       pagination: result.pagination,
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error listing batch jobs:", error);
     return NextResponse.json(
       {

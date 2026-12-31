@@ -18,13 +18,16 @@ const COOKIE_NAME = "auth-token";
 // Paths that require authentication (defense-in-depth)
 const PROTECTED_PATH_PREFIXES = [
   "/api/admin/",
-  "/api/batch/",
-  "/api/import/",
-  "/api/export/",
+  "/api/batch",
+  "/api/import",
+  "/api/export",
   "/api/verify",
   "/api/upload",
   "/api/deas",
 ];
+
+// Paths that additionally require the global ADMIN role
+const ADMIN_PATH_PREFIXES = ["/api/batch"];
 
 // Paths that are always public
 const PUBLIC_PATHS = [
@@ -96,7 +99,14 @@ export async function middleware(request: NextRequest) {
     }
 
     const encodedSecret = new TextEncoder().encode(secret);
-    await jwtVerify(token, encodedSecret);
+    const { payload } = await jwtVerify(token, encodedSecret);
+
+    if (
+      ADMIN_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix)) &&
+      payload.role !== "ADMIN"
+    ) {
+      return NextResponse.json({ error: "No tienes permisos para esta acción" }, { status: 403 });
+    }
   } catch {
     // Token invalid or expired
     return NextResponse.json({ error: "Sesión inválida o expirada" }, { status: 401 });

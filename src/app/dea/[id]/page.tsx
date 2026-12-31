@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { prisma } from "@/lib/db";
+import { safeJsonLd } from "@/lib/json-ld";
 import { filterAedByPublicationMode } from "@/lib/publication-filter";
 
 import DeaDetailClient from "./DeaDetailClient";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
     });
 
-    if (!aed || aed.publication_mode === "NONE") {
+    if (!aed || aed.status !== "PUBLISHED" || aed.publication_mode === "NONE") {
       return {
         title: "Desfibrilador no encontrado",
         robots: { index: false },
@@ -101,7 +102,9 @@ async function getPlaceJsonLd(id: string) {
       include: { location: true, schedule: true },
     });
 
-    if (!aed || aed.publication_mode === "NONE" || !aed.location) return null;
+    if (!aed || aed.status !== "PUBLISHED" || aed.publication_mode === "NONE" || !aed.location) {
+      return null;
+    }
 
     const loc = aed.location;
     const address = [loc.street_type, loc.street_name, loc.street_number].filter(Boolean).join(" ");
@@ -145,7 +148,8 @@ export default async function DeaDetailPage({ params }: Props) {
       {jsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          // Serialised for embedding inside a <script> tag
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
         />
       )}
       <DeaDetailClient />

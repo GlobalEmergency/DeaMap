@@ -4,6 +4,8 @@ import { CheckCircle, AlertTriangle, MapPin, Loader2, Search, Edit2, X, Check } 
 import { useState, useEffect, useRef } from "react";
 import ObservationsDisplay from "./ObservationsDisplay";
 
+import { escapeHtml } from "@/lib/escape-html";
+
 interface AddressValidationProps {
   _aedId: string;
   currentAddress?: Partial<AddressData>;
@@ -225,7 +227,7 @@ export default function AddressValidation({
           <div style="min-width: 200px;">
             <b style="color: #dc2626;">🔴 Ubicación Actual</b><br/>
             <div style="margin-top: 8px; font-size: 12px;">
-              ${addressForm.street_type || ""} ${addressForm.street_name || ""} ${addressForm.street_number || ""}<br/>
+              ${escapeHtml(addressForm.street_type)} ${escapeHtml(addressForm.street_name)} ${escapeHtml(addressForm.street_number)}<br/>
               <span style="font-family: monospace; color: #666;">
                 Lat: ${addressForm.latitude.toFixed(6)}<br/>
                 Lng: ${addressForm.longitude.toFixed(6)}
@@ -317,7 +319,7 @@ export default function AddressValidation({
           <div style="min-width: 200px;">
             <b style="color: #dc2626;">🔴 Ubicación Actual (BD)</b><br/>
             <div style="margin-top: 8px; font-size: 12px;">
-              ${addressForm.street_type || ""} ${addressForm.street_name || ""} ${addressForm.street_number || ""}<br/>
+              ${escapeHtml(addressForm.street_type)} ${escapeHtml(addressForm.street_name)} ${escapeHtml(addressForm.street_number)}<br/>
               <span style="font-family: monospace; color: #666;">
                 Lat: ${addressForm.latitude!.toFixed(6)}<br/>
                 Lng: ${addressForm.longitude!.toFixed(6)}
@@ -353,7 +355,7 @@ export default function AddressValidation({
           <div style="min-width: 200px;">
             <b style="color: #2563eb;">🔵 Ubicación Geocoder (${comparisonSource === "google" ? "Google Maps" : "OSM"})</b><br/>
             <div style="margin-top: 8px; font-size: 12px;">
-              ${suggestedAddress.street_type || ""} ${suggestedAddress.street_name || ""} ${suggestedAddress.street_number || ""}<br/>
+              ${escapeHtml(suggestedAddress.street_type)} ${escapeHtml(suggestedAddress.street_name)} ${escapeHtml(suggestedAddress.street_number)}<br/>
               <span style="font-family: monospace; color: #666;">
                 Lat: ${suggestedAddress.latitude.toFixed(6)}<br/>
                 Lng: ${suggestedAddress.longitude.toFixed(6)}

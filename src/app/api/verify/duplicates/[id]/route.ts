@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { requireAuth } from "@/lib/auth";
+import { AuthError, requireAdminOrAedPermission } from "@/lib/auth";
+import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
+import { getUserPermissionsForAed } from "@/lib/organization-permissions";
+import { toPublicAedRecord } from "@/lib/public-aed-record";
 import { validateStatusTransition } from "@/lib/aed-status";
 import { recordStatusChange, recordFieldChange, appendInternalNote } from "@/lib/audit";
 
@@ -17,8 +20,8 @@ interface RouteParams {
  */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
-    await requireAuth(request);
     const { id } = await params;
+    const { user, isGlobalAdmin } = await requireAdminOrAedPermission(request, id, "can_verify");
 
     // Obtener el DEA posible duplicado
     const aed = await prisma.aed.findUnique({
@@ -110,9 +113,20 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       }
     }
 
+    // The candidate's internal data follows its own permissions
+    let visibleCandidate: object | null = candidateAed ?? null;
+    if (candidateAed && !isGlobalAdmin) {
+      const { can_view_internal } = await getUserPermissionsForAed(user.userId, candidateAed.id);
+      if (!can_view_internal) {
+        const publicRecord =
+          candidateAed.status === "PUBLISHED" ? toPublicAedRecord(candidateAed) : null;
+        visibleCandidate = publicRecord && { images: [], ...publicRecord };
+      }
+    }
+
     return NextResponse.json({
       aed,
-      candidateAed,
+      candidateAed: visibleCandidate,
       comparison: {
         similarityScore,
         extractedCandidateName: candidateName,
@@ -120,6 +134,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       },
     });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error fetching duplicate details:", error);
     return NextResponse.json({ error: "Error al cargar detalles del duplicado" }, { status: 500 });
   }
@@ -132,8 +149,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
  */
 export async function PUT(request: NextRequest, { params }: RouteParams) {
   try {
-    const user = await requireAuth(request);
     const { id } = await params;
+    const { user } = await requireAdminOrAedPermission(request, id, "can_verify");
     const body = await request.json();
     const { action, notes } = body;
 
@@ -245,6 +262,9 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ error: "Acción no procesada" }, { status: 400 });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return apiError(error.message, error.statusCode);
+    }
     console.error("Error updating duplicate status:", error);
     return NextResponse.json(
       { error: "Error al actualizar estado del duplicado" },

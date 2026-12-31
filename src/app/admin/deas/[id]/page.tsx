@@ -35,6 +35,7 @@ import {
 import dynamic from "next/dynamic";
 import type { ImageProcessingResult } from "@/components/dea/DeaImageProcessor";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { useAuth } from "@/contexts/AuthContext";
 import { getStatusLabel, getStatusColor, AED_STATUS_OPTIONS } from "@/lib/aed-status-config";
 import { compressImageDataUrl } from "@/utils/imageCompression";
 
@@ -409,9 +410,12 @@ function EditableField({
 export default function AdminDeaDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const [data, setData] = useState<{ aed: AdminDeaData; counts: Record<string, number> } | null>(
     null
   );
+  const [canApprove, setCanApprove] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>("general");
@@ -487,6 +491,7 @@ export default function AdminDeaDetailPage() {
       const result = await response.json();
       if (!result.success) throw new Error(result.error || "Error desconocido");
       setData({ aed: result.data, counts: result.counts });
+      setCanApprove(result.metadata?.can_approve === true);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error desconocido");
     } finally {
@@ -1035,14 +1040,16 @@ export default function AdminDeaDetailPage() {
               )}
               {!isEditing ? (
                 <>
-                  <button
-                    onClick={() => setShowDeleteDialog(true)}
-                    disabled={isDeleting}
-                    className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    {isDeleting ? "Eliminando..." : "Eliminar"}
-                  </button>
+                  {isAdmin && (
+                    <button
+                      onClick={() => setShowDeleteDialog(true)}
+                      disabled={isDeleting}
+                      className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      {isDeleting ? "Eliminando..." : "Eliminar"}
+                    </button>
+                  )}
                   <button
                     onClick={() => setIsEditing(true)}
                     className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -1093,7 +1100,7 @@ export default function AdminDeaDetailPage() {
                 <h1 className="text-2xl font-bold text-gray-900 mb-2">{aed.name}</h1>
               )}
               <div className="flex flex-wrap items-center gap-2">
-                {isEditing ? (
+                {isEditing && isAdmin ? (
                   <input
                     type="text"
                     value={(getAedValue("code") as string) || ""}
@@ -1161,7 +1168,7 @@ export default function AdminDeaDetailPage() {
                   label="Estado"
                   value={getAedValue("status") as string}
                   onChange={(v) => handleAedChange("status", v)}
-                  isEditing={isEditing}
+                  isEditing={isEditing && canApprove}
                   type="select"
                   options={AED_STATUS_OPTIONS}
                   displayValue={getStatusBadge(aed.status) as unknown as string}
@@ -1170,7 +1177,7 @@ export default function AdminDeaDetailPage() {
                   label="Modo de publicación"
                   value={getAedValue("publication_mode") as string}
                   onChange={(v) => handleAedChange("publication_mode", v)}
-                  isEditing={isEditing}
+                  isEditing={isEditing && canApprove}
                   type="select"
                   options={[
                     { value: "NONE", label: "No visible" },
@@ -1178,6 +1185,7 @@ export default function AdminDeaDetailPage() {
                     { value: "BASIC_INFO", label: "Info básica" },
                     { value: "FULL", label: "Info completa" },
                   ]}
+                  displayValue={getPublicationModeBadge(aed.publication_mode) as unknown as string}
                 />
                 <EditableField
                   label="Acceso público"
@@ -1214,13 +1222,15 @@ export default function AdminDeaDetailPage() {
                       : undefined
                   }
                 />
-                <EditableField
-                  label="Requiere atención"
-                  value={getAedValue("requires_attention") as boolean}
-                  onChange={(v) => handleAedChange("requires_attention", v)}
-                  isEditing={isEditing}
-                  type="checkbox"
-                />
+                {isAdmin && (
+                  <EditableField
+                    label="Requiere atención"
+                    value={getAedValue("requires_attention") as boolean}
+                    onChange={(v) => handleAedChange("requires_attention", v)}
+                    isEditing={isEditing}
+                    type="checkbox"
+                  />
+                )}
               </div>
             </div>
 
