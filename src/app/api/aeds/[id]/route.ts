@@ -103,7 +103,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json({
       success: true,
-      data: filteredAed,
+      data: { ...filteredAed, last_verified_at: aed.last_verified_at },
       publication_mode: aed.publication_mode,
     });
   } catch (error) {

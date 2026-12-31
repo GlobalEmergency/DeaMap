@@ -192,9 +192,11 @@ export default function AedDetailModal({
               </div>
             </div>
 
-            <span className="inline-block px-4 py-2 bg-blue-100 text-blue-800 text-sm rounded-full font-medium">
-              {aed.establishment_type}
-            </span>
+            {aed.establishment_type?.trim() && (
+              <span className="inline-block px-4 py-2 bg-blue-100 text-blue-800 text-sm rounded-full font-medium">
+                {aed.establishment_type}
+              </span>
+            )}
           </div>
 
           {/* Details Grid */}

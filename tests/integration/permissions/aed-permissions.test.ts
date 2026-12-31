@@ -245,6 +245,20 @@ describe.skipIf(!DB_URL)("AED permissions", () => {
       expect(data.schedule.weekday_closing).toBe("21:00");
     });
 
+    it("sees when it was last checked, and nothing if it never was", async () => {
+      const { GET } = await import("@/app/api/aeds/[id]/route");
+      const lastCheck = async () => {
+        const res = await call(GET, "anonymous", `/api/aeds/${ids.aed}`, {
+          params: { id: ids.aed },
+        });
+        return JSON.parse(res.text).data.last_verified_at;
+      };
+      expect(await lastCheck()).toBeNull();
+      const checked = new Date("2026-03-20T10:00:00.000Z");
+      await prisma.aed.update({ where: { id: ids.aed }, data: { last_verified_at: checked } });
+      expect(await lastCheck()).toBe(checked.toISOString());
+    });
+
     it("finds it in the nearby search, the map, the list and the public API", async () => {
       const nearby = await import("@/app/api/aeds/nearby/route");
       const bounds = await import("@/app/api/aeds/by-bounds/route");

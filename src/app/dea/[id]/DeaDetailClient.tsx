@@ -87,12 +87,21 @@ export default function DeaDetailClient() {
     );
   }
 
-  const address = `${aed.location.street_type} ${aed.location.street_name}, ${aed.location.street_number || ""}`;
+  const street = [aed.location.street_type, aed.location.street_name].filter(Boolean).join(" ");
+  const address =
+    [street, aed.location.street_number].filter(Boolean).join(", ") || "Dirección no disponible";
+  const cityLine = [aed.location.postal_code, aed.location.city_name].filter(Boolean).join(" ");
   const is24h = aed.schedule?.has_24h_surveillance || false;
   const verifiedImages = aed.images || [];
   const hasImages = verifiedImages.length > 0;
   const currentImage = hasImages ? verifiedImages[currentImageIndex] : null;
   const currentImageUrl = currentImage?.processed_url || currentImage?.original_url || null;
+
+  const reportSubject = encodeURIComponent(`Problema con el DEA ${aed.name}`);
+  const reportBody = encodeURIComponent(
+    `Ficha: https://deamap.es/dea/${aed.id}\n\nQué ocurre (no incluyas información personal):\n`
+  );
+  const reportHref = `mailto:info@globalemergency.online?subject=${reportSubject}&body=${reportBody}`;
 
   // Image type labels in Spanish
   const imageTypeLabels: Record<string, string> = {
@@ -328,7 +337,7 @@ export default function DeaDetailClient() {
             <MapPin className="w-5 h-5 text-teal-500 mt-1 flex-shrink-0" />
             <div className="flex-1">
               <p className="text-white font-medium">{address}</p>
-              <p className="text-gray-400 text-sm">{aed.location.postal_code} Madrid</p>
+              {cityLine && <p className="text-gray-400 text-sm">{cityLine}</p>}
               <p className="text-gray-500 text-xs mt-1">{aed.location.district_name}</p>
               <p className="text-gray-500 text-xs mt-2">
                 📍 {aed.latitude.toFixed(6)}, {aed.longitude.toFixed(6)}
@@ -392,9 +401,11 @@ export default function DeaDetailClient() {
               <Users className="w-5 h-5 text-teal-400" />
             </div>
             <div className="flex-1">
-              <p className="text-white font-medium">Acceso Público</p>
+              <p className="text-white font-medium">
+                {aed.schedule?.has_restricted_access ? "Acceso restringido" : "Acceso"}
+              </p>
               <p className="text-gray-400 text-sm">
-                {aed.location.access_instructions || "No requiere solicitar al personal"}
+                {aed.location.access_instructions || "Sin información sobre el acceso"}
               </p>
             </div>
           </div>
@@ -406,12 +417,11 @@ export default function DeaDetailClient() {
             </div>
             <div className="flex-1">
               <p className="text-white font-medium">
-                Última revisión:{" "}
-                {aed.published_at
-                  ? new Date(aed.published_at).toLocaleDateString("es-ES")
-                  : "No disponible"}
+                Última verificación:{" "}
+                {aed.last_verified_at
+                  ? new Date(aed.last_verified_at).toLocaleDateString("es-ES")
+                  : "Sin verificar"}
               </p>
-              <p className="text-gray-400 text-sm">Estado verificado por la comunidad</p>
             </div>
           </div>
         </section>
@@ -453,10 +463,16 @@ export default function DeaDetailClient() {
         )}
 
         {/* Report Problem Button */}
-        <button className="w-full bg-transparent border border-red-500 text-red-500 py-3 rounded-lg font-medium hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center gap-2 mb-20">
+        <a
+          href={reportHref}
+          className="w-full bg-transparent border border-red-500 text-red-500 py-3 rounded-lg font-medium hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center gap-2"
+        >
           <AlertCircle className="w-5 h-5" />
           Reportar un problema
-        </button>
+        </a>
+        <p className="mt-2 mb-20 text-center text-sm text-gray-400">
+          También puedes escribir a info@globalemergency.online
+        </p>
       </div>
 
       {/* Bottom Action Buttons */}

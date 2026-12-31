@@ -73,6 +73,7 @@ export interface Aed {
   latitude: number;
   longitude: number;
   published_at: string | null;
+  last_verified_at?: string | null;
   publication_mode: "NONE" | "LOCATION_ONLY" | "BASIC_INFO" | "FULL";
   location: {
     street_type: string;
@@ -86,6 +87,7 @@ export interface Aed {
   };
   schedule: {
     has_24h_surveillance: boolean;
+    has_restricted_access?: boolean;
     weekday_opening: string | null;
     weekday_closing: string | null;
     saturday_opening: string | null;
