@@ -16,6 +16,7 @@ import {
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { hasPoint, mapDestination } from "@/lib/aed-point";
 import type { Aed } from "@/types/aed";
 
 export default function DeaDetailClient() {
@@ -51,11 +52,11 @@ export default function DeaDetailClient() {
   };
 
   const handleGetDirections = () => {
-    if (aed) {
-      window.open(
-        `https://www.google.com/maps/dir/?api=1&destination=${aed.latitude},${aed.longitude}`,
-        "_blank"
-      );
+    const destination = aed && mapDestination(aed);
+    if (destination) {
+      const url = new URL("https://www.google.com/maps/dir/?api=1");
+      url.searchParams.set("destination", destination);
+      window.open(url.toString(), "_blank");
     }
   };
 
@@ -339,20 +340,24 @@ export default function DeaDetailClient() {
               <p className="text-white font-medium">{address}</p>
               {cityLine && <p className="text-gray-400 text-sm">{cityLine}</p>}
               <p className="text-gray-500 text-xs mt-1">{aed.location.district_name}</p>
-              <p className="text-gray-500 text-xs mt-2">
-                📍 {aed.latitude.toFixed(6)}, {aed.longitude.toFixed(6)}
-              </p>
+              {hasPoint(aed) && (
+                <p className="text-gray-500 text-xs mt-2">
+                  📍 {aed.latitude.toFixed(6)}, {aed.longitude.toFixed(6)}
+                </p>
+              )}
             </div>
           </div>
 
           {/* Quick actions */}
-          <button
-            onClick={handleGetDirections}
-            className="w-full bg-teal-600 text-white py-3 rounded-lg font-medium hover:bg-teal-700 transition-colors flex items-center justify-center gap-2"
-          >
-            <Navigation className="w-5 h-5" />
-            Ver en el mapa
-          </button>
+          {hasPoint(aed) && (
+            <button
+              onClick={handleGetDirections}
+              className="w-full bg-teal-600 text-white py-3 rounded-lg font-medium hover:bg-teal-700 transition-colors flex items-center justify-center gap-2"
+            >
+              <Navigation className="w-5 h-5" />
+              Ver en el mapa
+            </button>
+          )}
         </section>
 
         {/* Details Section */}
@@ -478,13 +483,15 @@ export default function DeaDetailClient() {
       {/* Bottom Action Buttons */}
       <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 p-4 z-50">
         <div className="max-w-7xl mx-auto flex gap-3">
-          <button
-            onClick={handleGetDirections}
-            className="flex-1 bg-teal-500 text-white py-4 rounded-xl font-medium hover:bg-teal-600 transition-colors flex items-center justify-center gap-2"
-          >
-            <Navigation className="w-5 h-5" />
-            Cómo llegar
-          </button>
+          {mapDestination(aed) && (
+            <button
+              onClick={handleGetDirections}
+              className="flex-1 bg-teal-500 text-white py-4 rounded-xl font-medium hover:bg-teal-600 transition-colors flex items-center justify-center gap-2"
+            >
+              <Navigation className="w-5 h-5" />
+              Cómo llegar
+            </button>
+          )}
           <button
             onClick={handleCallEmergency}
             className="flex-1 bg-red-500 text-white py-4 rounded-xl font-medium hover:bg-red-600 transition-colors flex items-center justify-center gap-2"

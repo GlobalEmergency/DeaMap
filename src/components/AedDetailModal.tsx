@@ -13,6 +13,7 @@ import {
 import { useState, useEffect, useCallback } from "react";
 
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { hasPoint, mapDestination } from "@/lib/aed-point";
 import type { Aed } from "@/types/aed";
 
 interface AedDetailModalProps {
@@ -66,16 +67,17 @@ export default function AedDetailModal({
     [aed, trackDeaPhoneClick]
   );
 
+  const destination = aed && mapDestination(aed);
+  const directionsUrl = destination
+    ? `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: destination })}`
+    : null;
+
   const handleDirectionsClick = useCallback(() => {
-    if (aed) {
-      trackExternalLink(
-        `https://www.google.com/maps/search/?api=1&query=${aed.latitude},${aed.longitude}`,
-        "Cómo llegar",
-        "dea_modal"
-      );
+    if (directionsUrl) {
+      trackExternalLink(directionsUrl, "Cómo llegar", "dea_modal");
       onDirectionsClick?.();
     }
-  }, [aed, trackExternalLink, onDirectionsClick]);
+  }, [directionsUrl, trackExternalLink, onDirectionsClick]);
 
   const handleEmailClick = useCallback(
     (_email: string) => {
@@ -218,9 +220,11 @@ export default function AedDetailModal({
                     📍 {aed.location.access_instructions}
                   </p>
                 )}
-                <p className="text-xs text-gray-400 mt-2">
-                  Coordenadas: {aed.latitude.toFixed(6)}, {aed.longitude.toFixed(6)}
-                </p>
+                {hasPoint(aed) && (
+                  <p className="text-xs text-gray-400 mt-2">
+                    Coordenadas: {aed.latitude.toFixed(6)}, {aed.longitude.toFixed(6)}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -295,17 +299,19 @@ export default function AedDetailModal({
 
           {/* Action Buttons */}
           <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${aed.latitude},${aed.longitude}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-medium shadow-lg hover:shadow-xl transition-all active:scale-95"
-              style={{ minHeight: "48px" }}
-              onClick={handleDirectionsClick}
-            >
-              <NavigationIcon className="w-5 h-5" />
-              <span>Cómo llegar</span>
-            </a>
+            {directionsUrl && (
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-medium shadow-lg hover:shadow-xl transition-all active:scale-95"
+                style={{ minHeight: "48px" }}
+                onClick={handleDirectionsClick}
+              >
+                <NavigationIcon className="w-5 h-5" />
+                <span>Cómo llegar</span>
+              </a>
+            )}
 
             <button
               onClick={onClose}

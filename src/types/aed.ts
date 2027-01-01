@@ -70,8 +70,9 @@ export interface Aed {
   code: string;
   name: string;
   establishment_type: string;
-  latitude: number;
-  longitude: number;
+  /** Null in records without coordinates. */
+  latitude: number | null;
+  longitude: number | null;
   published_at: string | null;
   last_verified_at?: string | null;
   publication_mode: "NONE" | "LOCATION_ONLY" | "BASIC_INFO" | "FULL";
