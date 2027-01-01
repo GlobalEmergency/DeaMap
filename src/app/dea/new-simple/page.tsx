@@ -15,14 +15,18 @@ import {
   ExternalLink,
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useCallback } from "react";
 
+import { useAuth } from "@/contexts/AuthContext";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { useDeaImages } from "@/hooks/useDeaImages";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import type { AddressData } from "@/hooks/useGeolocation";
 import { buildAedPayload } from "@/lib/build-aed-payload";
+import { clearDraft, saveDraft, takeDraft } from "@/lib/form-draft";
+import { RETURN_MARK } from "@/lib/return-path";
 
 // Dynamic import to avoid SSR issues with Leaflet
 const LocationPickerMap = dynamic(() => import("@/components/LocationPickerMap"), {
@@ -41,6 +45,7 @@ type Step = 1 | 2;
 
 export default function NewSimpleDeaPage() {
   const router = useRouter();
+  const { user, loading: authLoading, refreshUser } = useAuth();
   const { trackFormStart, trackFormFieldFocus, trackFormSubmit, trackButtonClick, trackModalOpen } =
     useAnalytics();
 
@@ -48,6 +53,8 @@ export default function NewSimpleDeaPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [photoResult, setPhotoResult] = useState({ saved: 0, failed: 0 });
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [formStarted, setFormStarted] = useState(false);
   const [showExtraDetails, setShowExtraDetails] = useState(false);
 
@@ -100,6 +107,8 @@ export default function NewSimpleDeaPage() {
 
   const {
     images,
+    preparing,
+    rejected,
     fileInputRef,
     canAddMore,
     openFilePicker,
@@ -107,6 +116,22 @@ export default function NewSimpleDeaPage() {
     removeImage,
     uploadAll,
   } = useDeaImages();
+
+  // The draft only comes back on the return from signing in. Any other visit drops it.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(RETURN_MARK)) {
+      clearDraft();
+      return;
+    }
+    url.searchParams.delete(RETURN_MARK);
+    window.history.replaceState(null, "", url);
+
+    const draft = takeDraft();
+    if (!draft) return;
+    setFormData((prev) => ({ ...prev, ...draft.formData }));
+    setStep(draft.step);
+  }, []);
 
   // Propagate geolocation errors to main error state
   useEffect(() => {
@@ -148,19 +173,22 @@ export default function NewSimpleDeaPage() {
   const handleSubmit = async () => {
     setLoading(true);
     setError(null);
+    setSessionExpired(false);
 
     try {
-      // Upload images (presigned URLs — works for anonymous and authenticated users)
+      // Photos need a session (presigned URLs, directly to storage)
       let uploadedImages: { original_url: string; type: string; order: number }[] = [];
+      let failed = 0;
 
-      if (images.length > 0) {
-        const { uploaded, failedCount } = await uploadAll();
-        uploadedImages = uploaded;
-        if (failedCount > 0) {
-          setError(
-            `No se pudieron subir ${failedCount} de ${images.length} foto(s). El DEA se enviará con las fotos que se subieron correctamente.`
-          );
+      if (user && images.length > 0) {
+        const result = await uploadAll();
+        if (result.sessionExpired) {
+          setSessionExpired(true);
+          await refreshUser();
+          return;
         }
+        uploadedImages = result.uploaded;
+        failed = result.failedCount;
       }
 
       const payload = buildAedPayload(formData, uploadedImages);
@@ -177,6 +205,7 @@ export default function NewSimpleDeaPage() {
         throw new Error(data.message || "Error al crear el DEA");
       }
 
+      setPhotoResult({ saved: uploadedImages.length, failed });
       trackFormSubmit("add_dea_simple_v2", true);
       trackModalOpen("dea_success");
       setShowSuccess(true);
@@ -460,92 +489,118 @@ export default function NewSimpleDeaPage() {
                   <Camera className="w-4 h-4" />
                   Fotos del DEA
                 </h3>
-                <span className="text-xs text-gray-400">{images.length}/5</span>
+                {user && <span className="text-xs text-gray-400">{images.length}/5</span>}
               </div>
 
-              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 space-y-2">
-                <p className="font-semibold">
-                  Las fotos ayudan a quien necesite encontrar el DEA en una emergencia:
+              {!user && !authLoading && (
+                <p className="text-sm text-gray-600">
+                  Para añadir fotos hay que{" "}
+                  <Link
+                    href="/login?volver=/dea/new-simple"
+                    onClick={() => saveDraft({ formData, step })}
+                    className="text-emerald-700 font-medium underline"
+                  >
+                    Iniciar sesión
+                  </Link>{" "}
+                  (si no tienes cuenta, puedes crearla desde ahí). También puedes enviar el DEA sin
+                  foto.
                 </p>
-                <ul className="list-disc list-inside space-y-1 text-emerald-700">
-                  <li>
-                    <strong>Entrada al edificio</strong> — fachada o acceso desde la calle
-                  </li>
-                  <li>
-                    <strong>Interior con el DEA visible</strong> — dónde está exactamente dentro
-                  </li>
-                  <li>Señalización, carteles o indicaciones si las hay</li>
-                </ul>
-                <a
-                  href="/dea/example-verified"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-medium underline underline-offset-2"
-                  onClick={() => trackButtonClick("view_example_dea", "photos_section")}
-                >
-                  <ExternalLink className="w-3 h-3" />
-                  Ver un ejemplo de DEA bien documentado
-                </a>
-              </div>
+              )}
 
-              {images.length > 0 && (
-                <div className="grid grid-cols-3 gap-2">
-                  {images.map((img, i) => (
-                    <div
-                      key={i}
-                      className="relative aspect-square rounded-lg overflow-hidden border border-gray-200 group"
+              {user && (
+                <>
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 space-y-2">
+                    <p className="font-semibold">
+                      Las fotos ayudan a quien necesite encontrar el DEA en una emergencia:
+                    </p>
+                    <ul className="list-disc list-inside space-y-1 text-emerald-700">
+                      <li>
+                        <strong>Entrada al edificio</strong> — fachada o acceso desde la calle
+                      </li>
+                      <li>
+                        <strong>Interior con el DEA visible</strong> — dónde está exactamente dentro
+                      </li>
+                      <li>Señalización, carteles o indicaciones si las hay</li>
+                    </ul>
+                    <a
+                      href="/dea/example-verified"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-medium underline underline-offset-2"
+                      onClick={() => trackButtonClick("view_example_dea", "photos_section")}
                     >
-                      <img
-                        src={img.preview}
-                        alt={`Foto ${i + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                      {img.uploading && (
-                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                          <Loader2 className="w-5 h-5 text-white animate-spin" />
+                      <ExternalLink className="w-3 h-3" />
+                      Ver un ejemplo de DEA bien documentado
+                    </a>
+                  </div>
+
+                  {images.length > 0 && (
+                    <div className="grid grid-cols-3 gap-2">
+                      {images.map((img, i) => (
+                        <div
+                          key={i}
+                          className="relative aspect-square rounded-lg overflow-hidden border border-gray-200 group"
+                        >
+                          <img
+                            src={img.preview}
+                            alt={`Foto ${i + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          {img.uploading && (
+                            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                              <Loader2 className="w-5 h-5 text-white animate-spin" />
+                            </div>
+                          )}
+                          {img.error && (
+                            <div className="absolute inset-0 bg-red-500/40 flex items-center justify-center">
+                              <span className="text-white text-xs">Error</span>
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => removeImage(i)}
+                            className="absolute top-1 right-1 p-0.5 bg-black/60 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                          {i === 0 && (
+                            <span className="absolute bottom-1 left-1 text-[10px] bg-black/60 text-white px-1.5 py-0.5 rounded">
+                              Principal
+                            </span>
+                          )}
                         </div>
-                      )}
-                      {img.error && (
-                        <div className="absolute inset-0 bg-red-500/40 flex items-center justify-center">
-                          <span className="text-white text-xs">Error</span>
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => removeImage(i)}
-                        className="absolute top-1 right-1 p-0.5 bg-black/60 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                      {i === 0 && (
-                        <span className="absolute bottom-1 left-1 text-[10px] bg-black/60 text-white px-1.5 py-0.5 rounded">
-                          Principal
-                        </span>
-                      )}
+                      ))}
                     </div>
-                  ))}
-                </div>
-              )}
+                  )}
 
-              {canAddMore && (
-                <button
-                  type="button"
-                  onClick={openFilePicker}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-emerald-400 hover:text-emerald-600 transition-colors"
-                >
-                  <Camera className="w-4 h-4" />
-                  {images.length === 0 ? "Añadir foto del DEA" : "Añadir otra foto"}
-                </button>
-              )}
+                  {canAddMore && (
+                    <button
+                      type="button"
+                      onClick={openFilePicker}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-emerald-400 hover:text-emerald-600 transition-colors"
+                    >
+                      <Camera className="w-4 h-4" />
+                      {images.length === 0 ? "Añadir foto del DEA" : "Añadir otra foto"}
+                    </button>
+                  )}
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleFileSelect}
-                className="hidden"
-              />
+                  {rejected > 0 && (
+                    <p className="text-sm text-amber-800">
+                      {rejected} foto(s) no se ha podido preparar y no se enviará. Prueba con otra
+                      en formato JPG.
+                    </p>
+                  )}
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleFileSelect}
+                    className="hidden"
+                  />
+                </>
+              )}
             </div>
 
             {/* Extra details (collapsible) */}
@@ -640,6 +695,16 @@ export default function NewSimpleDeaPage() {
               </span>
             </div>
 
+            {sessionExpired && (
+              <p
+                role="alert"
+                className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800"
+              >
+                Tu sesión ha caducado y el DEA todavía no se ha enviado. Inicia sesión de nuevo y
+                vuelve a elegir las fotos, o pulsa Enviar DEA para mandarlo sin foto.
+              </p>
+            )}
+
             {/* Action buttons */}
             <div className="flex gap-3">
               <button
@@ -654,7 +719,7 @@ export default function NewSimpleDeaPage() {
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={!canSubmit || loading}
+                disabled={!canSubmit || loading || preparing}
                 className="flex-[2] flex items-center justify-center gap-2 px-4 py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-colors shadow-sm"
               >
                 {loading ? (
@@ -662,6 +727,8 @@ export default function NewSimpleDeaPage() {
                     <Loader2 className="w-5 h-5 animate-spin" />
                     Guardando...
                   </>
+                ) : preparing ? (
+                  "Preparando fotos..."
                 ) : (
                   "Enviar DEA"
                 )}
@@ -706,9 +773,20 @@ export default function NewSimpleDeaPage() {
 
             <p className="text-gray-500 mb-6 leading-relaxed">
               El DEA ha sido registrado y está pendiente de verificación.{" "}
-              {images.length > 0 && "Las fotos que subiste ayudarán mucho a agilizar el proceso. "}
+              {photoResult.saved > 0 &&
+                "Las fotos que subiste ayudarán mucho a agilizar el proceso. "}
               Un administrador lo revisará pronto.
             </p>
+
+            {photoResult.failed > 0 && (
+              <p
+                role="status"
+                className="mb-6 p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800"
+              >
+                Atención: {photoResult.failed} de {photoResult.saved + photoResult.failed} foto(s)
+                no se han podido subir. El DEA se ha registrado sin ellas.
+              </p>
+            )}
 
             <button
               onClick={handleSuccessClose}

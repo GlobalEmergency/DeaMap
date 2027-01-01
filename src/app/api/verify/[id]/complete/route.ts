@@ -5,8 +5,13 @@ import { apiError } from "@/lib/api-error";
 import { prisma } from "@/lib/db";
 import { uploadToS3 } from "@/lib/s3";
 import { buildImageKey, extractExtension } from "@/lib/s3-utils";
-import { processVerificationImages, type ImageToProcess } from "@/lib/imageProcessing";
+import {
+  downloadImage,
+  processVerificationImages,
+  type ImageToProcess,
+} from "@/lib/imageProcessing";
 import { recordStatusChange } from "@/lib/audit";
+import { mayHaveExternalPhotos } from "@/lib/photo-origin";
 import { invalidateAedCaches } from "@/lib/cache-invalidation";
 import type { AedStatus } from "@/generated/client/enums";
 import type { ProcessedImageData } from "@/types/verification";
@@ -58,6 +63,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     console.log(`📋 Imágenes a procesar: ${processedImages.length}`);
 
+    const allowExternal = mayHaveExternalPhotos(validation.aed.source_origin);
+
     // Procesar cada imagen
     const imagesToProcess: ImageToProcess[] = [];
 
@@ -73,6 +80,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       imagesToProcess.push({
         imageId: processedImg.image_id,
         originalUrl: imageRecord.original_url,
+        allowExternal,
         cropData: processedImg.crop_data,
         blurAreas: processedImg.blur_areas,
         arrowData: processedImg.arrow_data,
@@ -110,12 +118,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         console.log(`☁️ Descargando y re-subiendo imagen original ${imageId}...`);
 
         // Descargar imagen original
-        const originalResponse = await fetch(imageRecord.original_url);
-        if (!originalResponse.ok) {
-          throw new Error(`Failed to download original image: ${originalResponse.statusText}`);
-        }
-        const originalArrayBuffer = await originalResponse.arrayBuffer();
-        const originalBuffer = Buffer.from(originalArrayBuffer);
+        const originalBuffer = await downloadImage(imageRecord.original_url, { allowExternal });
 
         // Subir imagen original a S3 con formato estructurado
         const originalKey = buildImageKey(id, imageId, "original", extension);

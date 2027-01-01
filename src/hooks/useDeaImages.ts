@@ -26,17 +26,18 @@ const MAX_DIMENSION = 2048;
 const JPEG_QUALITY = 0.82;
 
 /**
- * Compress an image client-side using the Canvas API.
+ * Re-encode an image as JPEG using the Canvas API, at most MAX_DIMENSION on the
+ * longest side.
  *
- * Resizes to fit within MAX_DIMENSION on the longest side and re-encodes
- * as JPEG. This reduces typical mobile photos from 5-15 MB to 200 KB-2 MB,
- * making uploads faster and avoiding the Vercel 4.5 MB body-size limit.
+ * The original file is never uploaded: re-encoding is what drops its metadata
+ * (EXIF, including the GPS position). If it cannot be done, the photo is
+ * rejected. It also keeps typical mobile photos well under the size limits.
  */
 function compressImage(file: File): Promise<File> {
   return new Promise((resolve, reject) => {
-    // Skip non-image files
+    const fail = () => reject(new Error("No se pudo preparar la imagen"));
     if (!file.type.startsWith("image/")) {
-      resolve(file);
+      fail();
       return;
     }
 
@@ -46,58 +47,27 @@ function compressImage(file: File): Promise<File> {
     img.onload = () => {
       URL.revokeObjectURL(url);
 
-      let { width, height } = img;
-
-      // Only resize if larger than max dimension
-      if (width <= MAX_DIMENSION && height <= MAX_DIMENSION) {
-        // Still re-encode as JPEG for consistent format and smaller size
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve(file);
-          return;
-        }
-        ctx.drawImage(img, 0, 0);
-        canvas.toBlob(
-          (blob) => {
-            if (!blob || blob.size >= file.size) {
-              // Compression didn't help, keep original
-              resolve(file);
-              return;
-            }
-            const name = file.name.replace(/\.[^.]+$/, ".jpg");
-            resolve(new File([blob], name, { type: "image/jpeg" }));
-          },
-          "image/jpeg",
-          JPEG_QUALITY
-        );
-        return;
-      }
-
-      // Scale proportionally
-      const ratio = Math.min(MAX_DIMENSION / width, MAX_DIMENSION / height);
-      width = Math.round(width * ratio);
-      height = Math.round(height * ratio);
-
+      const ratio = Math.min(1, MAX_DIMENSION / img.width, MAX_DIMENSION / img.height);
       const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
+      canvas.width = Math.round(img.width * ratio);
+      canvas.height = Math.round(img.height * ratio);
       const ctx = canvas.getContext("2d");
       if (!ctx) {
-        resolve(file);
+        fail();
         return;
       }
-      ctx.drawImage(img, 0, 0, width, height);
+      // JPEG has no transparency: without this it would turn black
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
       canvas.toBlob(
         (blob) => {
-          if (!blob) {
-            resolve(file);
+          if (!blob || blob.type !== "image/jpeg") {
+            fail();
             return;
           }
-          const name = file.name.replace(/\.[^.]+$/, ".jpg");
+          const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
           resolve(new File([blob], name, { type: "image/jpeg" }));
         },
         "image/jpeg",
@@ -107,12 +77,14 @@ function compressImage(file: File): Promise<File> {
 
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("No se pudo leer la imagen"));
+      fail();
     };
 
     img.src = url;
   });
 }
+
+class SessionExpiredError extends Error {}
 
 /**
  * Upload a single file to S3 using a presigned URL.
@@ -121,6 +93,7 @@ function compressImage(file: File): Promise<File> {
  * 2. PUT the file directly to S3 (no body-size limit from Vercel).
  * 3. Return the public URL.
  *
+ * Both endpoints need a session.
  * Falls back to the legacy /api/upload endpoint if presigning fails,
  * so existing deployments without @aws-sdk/s3-request-presigner still work.
  */
@@ -130,11 +103,12 @@ async function uploadFileToS3(file: File): Promise<string> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      filename: file.name,
-      contentType: file.type || "image/jpeg",
-      prefix: "dea-community",
+      contentType: file.type,
+      size: file.size,
     }),
   });
+
+  if (presignRes.status === 401) throw new SessionExpiredError();
 
   if (!presignRes.ok) {
     // Fallback: legacy server-side upload (may 413 for large files)
@@ -146,7 +120,7 @@ async function uploadFileToS3(file: File): Promise<string> {
   // 2. PUT directly to S3
   const putRes = await fetch(uploadUrl, {
     method: "PUT",
-    headers: { "Content-Type": file.type || "image/jpeg" },
+    headers: { "Content-Type": file.type },
     body: file,
   });
 
@@ -164,6 +138,7 @@ async function uploadFileLegacy(file: File): Promise<string> {
   body.append("prefix", "dea-community");
 
   const res = await fetch("/api/upload", { method: "POST", body });
+  if (res.status === 401) throw new SessionExpiredError();
   if (!res.ok) throw new Error("Error al subir imagen");
 
   const data = await res.json();
@@ -177,12 +152,14 @@ async function uploadFileLegacy(file: File): Promise<string> {
  * Does NOT know about forms or AED creation.
  *
  * Upload strategy:
- * 1. Images are compressed client-side (max 2048px, JPEG 82%)
+ * 1. Images are re-encoded client-side (max 2048px, JPEG 82%, no metadata)
  * 2. Uploaded directly to S3 via presigned URLs (bypasses Vercel 4.5 MB limit)
  * 3. Falls back to /api/upload if presigning is unavailable
  */
 export function useDeaImages() {
   const [images, setImages] = useState<DeaImage[]>([]);
+  const [preparing, setPreparing] = useState(0);
+  const [rejected, setRejected] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   /** Open the native file picker */
@@ -195,10 +172,11 @@ export function useDeaImages() {
     const files = e.target.files;
     if (!files) return;
 
-    // Compress images before creating previews
-    const compressed = await Promise.all(
-      (Array.from(files) as File[]).map((file) => compressImage(file).catch(() => file))
-    );
+    // Until the photos are ready the form must not be sent, or it would go without them
+    setPreparing((n) => n + 1);
+    const results = await Promise.allSettled((Array.from(files) as File[]).map(compressImage));
+    const compressed = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    setRejected(results.length - compressed.length);
 
     const newImages: DeaImage[] = compressed.map((file) => ({
       file,
@@ -215,6 +193,7 @@ export function useDeaImages() {
       }
       return combined.slice(0, MAX_IMAGES);
     });
+    setPreparing((n) => n - 1);
 
     // Reset input so the same file can be re-selected
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -242,6 +221,7 @@ export function useDeaImages() {
   const uploadAll = useCallback(async (): Promise<{
     uploaded: UploadedImagePayload[];
     failedCount: number;
+    sessionExpired: boolean;
   }> => {
     const results: UploadedImagePayload[] = [];
     let failedCount = 0;
@@ -275,7 +255,11 @@ export function useDeaImages() {
         setImages((prev) =>
           prev.map((item, idx) => (idx === i ? { ...item, uploading: false, url } : item))
         );
-      } catch {
+      } catch (error) {
+        if (error instanceof SessionExpiredError) {
+          setImages((prev) => prev.map((item) => ({ ...item, uploading: false })));
+          return { uploaded: results, failedCount, sessionExpired: true };
+        }
         failedCount++;
         setImages((prev) =>
           prev.map((item, idx) =>
@@ -285,11 +269,13 @@ export function useDeaImages() {
       }
     }
 
-    return { uploaded: results, failedCount };
+    return { uploaded: results, failedCount, sessionExpired: false };
   }, [images]);
 
   return {
     images,
+    preparing: preparing > 0,
+    rejected,
     fileInputRef,
     canAddMore: images.length < MAX_IMAGES,
     openFilePicker,

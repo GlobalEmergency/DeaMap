@@ -28,6 +28,24 @@ export function getS3Client(): S3Client {
   return _s3Client;
 }
 
+let _presignClient: S3Client | null = null;
+
+/**
+ * Client for upload URLs that the browser uses. By default the SDK adds to them
+ * the checksum of an empty body, which has nothing to do with the file.
+ */
+export function getS3PresignClient(): S3Client {
+  _presignClient ??= new S3Client({
+    region: getS3Region(),
+    credentials: {
+      accessKeyId: process.env.AWS_ACCESS_KEY_ID || "",
+      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "",
+    },
+    requestChecksumCalculation: "WHEN_REQUIRED",
+  });
+  return _presignClient;
+}
+
 /** Returns the configured S3 bucket name, throwing if not set. */
 export function getS3BucketName(): string {
   const bucketName = process.env.AWS_S3_BUCKET_NAME;

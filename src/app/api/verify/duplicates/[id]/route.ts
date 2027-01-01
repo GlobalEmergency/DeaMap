@@ -121,7 +121,22 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       if (!can_view_internal) {
         const publicRecord =
           candidateAed.status === "PUBLISHED" ? toPublicAedRecord(candidateAed) : null;
-        visibleCandidate = publicRecord && { images: [], ...publicRecord };
+        // Photos still to be reviewed may show faces or plates: only the
+        // verified ones, in their processed version
+        const images = candidateAed.images.flatMap((image) =>
+          image.is_verified && image.processed_url && publicRecord && "images" in publicRecord
+            ? [
+                {
+                  id: image.id,
+                  type: image.type,
+                  order: image.order,
+                  original_url: image.processed_url,
+                  processed_url: image.processed_url,
+                },
+              ]
+            : []
+        );
+        visibleCandidate = publicRecord && { ...publicRecord, images };
       }
     }
 

@@ -76,6 +76,7 @@ export default function VerifyPage({ params }: VerifyPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
+  const [photoWarnings, setPhotoWarnings] = useState<string[]>([]);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [showRejectDialog, setShowRejectDialog] = useState(false);
   // Client-only temp image URLs — never sent to the server
@@ -201,6 +202,13 @@ export default function VerifyPage({ params }: VerifyPageProps) {
 
       if (!response.ok) {
         throw new Error("Error al completar verificación");
+      }
+
+      // With photos that failed, stay: whoever verifies has to read which ones
+      const { warnings = [] } = await response.json();
+      if (warnings.length > 0) {
+        setPhotoWarnings(warnings);
+        return;
       }
 
       // Redirect to verify list after short delay
@@ -984,10 +992,34 @@ export default function VerifyPage({ params }: VerifyPageProps) {
               </div>
               <h2 className="text-3xl font-bold text-gray-900 mb-4">✅ Verificación Completada</h2>
               <p className="text-gray-600 mb-6">El DEA ha sido verificado exitosamente.</p>
-              <div className="text-sm text-gray-500">
-                <p>Redirigiendo a la lista...</p>
-                <Loader2 className="w-4 h-4 animate-spin mx-auto mt-2" />
-              </div>
+              {photoWarnings.length > 0 ? (
+                <>
+                  <div
+                    role="alert"
+                    className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg text-left text-sm text-amber-800"
+                  >
+                    <p className="font-semibold mb-2">
+                      Estas fotos no se han podido procesar y siguen sin revisar:
+                    </p>
+                    <ul className="list-disc list-inside break-words">
+                      {photoWarnings.map((warning) => (
+                        <li key={warning}>{warning}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <button
+                    onClick={() => router.push("/verify")}
+                    className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+                  >
+                    Volver a la lista
+                  </button>
+                </>
+              ) : (
+                <div className="text-sm text-gray-500">
+                  <p>Redirigiendo a la lista...</p>
+                  <Loader2 className="w-4 h-4 animate-spin mx-auto mt-2" />
+                </div>
+              )}
             </div>
           </div>
         );

@@ -4,6 +4,7 @@ import { AuthError, getUserFromRequest, requireAuth } from "@/lib/auth";
 import { apiError } from "@/lib/api-error";
 import { getUserPermissionsForAed } from "@/lib/organization-permissions";
 import { prisma } from "@/lib/db";
+import { isOwnStorageUrl } from "@/lib/photo-origin";
 import { toPublicAedRecord } from "@/lib/public-aed-record";
 import { validateStatusTransition } from "@/lib/aed-status";
 import { recordStatusChange } from "@/lib/audit";
@@ -128,6 +129,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     // Extraer deleteImageIds, addImages y rejection_reason del body
     const { deleteImageIds, addImages, rejection_reason, ...updateFields } = body;
+    if (addImages?.some((img: AedImageInput) => !isOwnStorageUrl(img.original_url))) {
+      throw new AuthError("Dirección de foto no permitida", 400);
+    }
 
     let canVerify = true;
     if (user.role !== "ADMIN") {

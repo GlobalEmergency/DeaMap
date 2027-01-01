@@ -6,6 +6,8 @@
 import sharp from "sharp";
 import type { BlurArea, CropData, ArrowData } from "@/types/shared";
 import { ARROW_CONFIG } from "@/utils/arrowConstants";
+import { isOwnStorageUrl } from "@/lib/photo-origin";
+import { safeDownload, UnsafeUrlError } from "@/lib/safe-download";
 
 export interface ProcessImageOptions {
   imageBuffer: Buffer;
@@ -15,17 +17,31 @@ export interface ProcessImageOptions {
 }
 
 /**
- * Descarga una imagen desde una URL
+ * Descarga una imagen desde una URL.
+ *
+ * Solo de nuestro almacén. Las fichas importadas pueden conservar la dirección
+ * de origen de su foto: esas se piden con `allowExternal` y pasan por la
+ * descarga protegida.
  */
-export async function downloadImage(url: string): Promise<Buffer> {
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(`Failed to download image: ${response.statusText}`);
+export async function downloadImage(
+  url: string,
+  { allowExternal = false }: { allowExternal?: boolean } = {}
+): Promise<Buffer> {
+  if (isOwnStorageUrl(url)) {
+    const response = await fetch(url, { redirect: "error" });
+    if (!response.ok) {
+      throw new Error(`Failed to download image: ${response.status}`);
+    }
+    return Buffer.from(await response.arrayBuffer());
   }
 
-  const arrayBuffer = await response.arrayBuffer();
-  return Buffer.from(arrayBuffer);
+  if (!allowExternal) throw new UnsafeUrlError();
+
+  const { status, buffer } = await safeDownload(url);
+  if (status !== 200) {
+    throw new Error(`Failed to download image: ${status}`);
+  }
+  return buffer;
 }
 
 /**
@@ -179,6 +195,8 @@ function generateArrowSVG(arrowData: ArrowData, width: number, height: number): 
 export interface ImageToProcess {
   imageId: string;
   originalUrl: string;
+  /** Only for imported AEDs: their photo may live where it was imported from */
+  allowExternal?: boolean;
   cropData?: CropData;
   blurAreas?: BlurArea[];
   arrowData?: ArrowData;
@@ -200,7 +218,9 @@ export async function processVerificationImages(
 
     try {
       // Descargar imagen original
-      const imageBuffer = await downloadImage(img.originalUrl);
+      const imageBuffer = await downloadImage(img.originalUrl, {
+        allowExternal: img.allowExternal,
+      });
 
       // Procesar imagen
       const processedBuffer = await processImage({

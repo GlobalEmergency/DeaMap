@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 
+import { clearDraft } from "@/lib/form-draft";
 import type { LoginRequest, RegisterRequest, UserPublic } from "@/types";
 
 interface AuthContextType {
@@ -77,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
+    clearDraft();
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
   };

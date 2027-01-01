@@ -14,6 +14,7 @@ import { prisma } from "@/lib/db";
 import { uploadToS3 } from "@/lib/s3";
 import { buildImageKey, extractExtension } from "@/lib/s3-utils";
 import { processImage, downloadImage } from "@/lib/imageProcessing";
+import { mayHaveExternalPhotos } from "@/lib/photo-origin";
 import { recordFieldChange } from "@/lib/audit";
 import type { CropData, ArrowData, BlurArea } from "@/types/shared";
 
@@ -70,10 +71,19 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         );
       }
 
+      if (!existingImage.original_url) {
+        return NextResponse.json(
+          { success: false, error: "Esta foto no tiene fichero y no se puede procesar" },
+          { status: 422 }
+        );
+      }
+
       console.log(`🔄 Admin processing existing image ${imageId} for AED ${aedId}`);
       existingDbImageId = imageId;
       extension = extractExtension(existingImage.original_url);
-      originalBuffer = await downloadImage(existingImage.original_url);
+      originalBuffer = await downloadImage(existingImage.original_url, {
+        allowExternal: mayHaveExternalPhotos(aed.source_origin),
+      });
     } else if (newImageDataUrl) {
       // Process new upload
       const matches = newImageDataUrl.match(/^data:([^;]+);base64,(.+)$/);

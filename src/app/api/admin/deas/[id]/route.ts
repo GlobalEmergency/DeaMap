@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, requireAdminOrAedPermission, AuthError } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { isOwnStorageUrl } from "@/lib/photo-origin";
 import { uploadToS3 } from "@/lib/s3";
 import { validateStatusTransition } from "@/lib/aed-status";
 import { recordStatusChange } from "@/lib/audit";
@@ -545,6 +546,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         }
 
         let originalUrl = img.url;
+
+        if (!img.url.startsWith("data:") && !isOwnStorageUrl(img.url)) {
+          return NextResponse.json(
+            { success: false, error: "Dirección de foto no permitida" },
+            { status: 400 }
+          );
+        }
 
         if (img.url.startsWith("data:")) {
           const matches = img.url.match(/^data:([^;]+);base64,(.+)$/);

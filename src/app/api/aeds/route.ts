@@ -13,6 +13,7 @@ import { createRateLimiter } from "@/lib/rate-limit";
 import { recordStatusChange } from "@/lib/audit";
 import { getInternalCacheHeaders } from "@/lib/cache-headers";
 import { invalidateAedCaches } from "@/lib/cache-invalidation";
+import { isCommunityPhotoUrl } from "@/lib/photo-origin";
 import { filterAedByPublicationMode } from "@/lib/publication-filter";
 import type { AedFullData } from "@/lib/publication-filter";
 import { getDuplicateDetector } from "@/duplicate-detection/infrastructure/factory";
@@ -330,6 +331,12 @@ export async function POST(request: NextRequest) {
               error: "Invalid image",
               message: "Each image must have an original_url",
             },
+            { status: 400 }
+          );
+        }
+        if (!isCommunityPhotoUrl(img.original_url)) {
+          return NextResponse.json(
+            { success: false, error: "Invalid image", message: "Photo address not allowed" },
             { status: 400 }
           );
         }

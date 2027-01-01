@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { keepReturnPath, returnPath } from "@/lib/return-path";
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -21,6 +22,12 @@ export default function RegisterForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [formStarted, setFormStarted] = useState(false);
+  const [loginHref, setLoginHref] = useState("/login");
+
+  // After mounting: the address of the page is not known when rendering on the server
+  useEffect(() => {
+    setLoginHref(keepReturnPath("/login", window.location.search));
+  }, []);
 
   // Track form start when user first interacts
   useEffect(() => {
@@ -54,7 +61,7 @@ export default function RegisterForm() {
       });
       trackAuthSubmit("register", true);
       trackFormSubmit("register", true);
-      router.push("/");
+      router.push(returnPath(window.location.search));
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Error al registrar usuario";
       trackAuthSubmit("register", false, errorMessage);
@@ -153,7 +160,7 @@ export default function RegisterForm() {
       <p className="mt-4 text-center text-sm text-gray-600">
         ¿Ya tienes cuenta?{" "}
         <Link
-          href="/login"
+          href={loginHref}
           className="text-blue-600 hover:text-blue-800 font-medium"
           onClick={() => trackAuthClick("login")}
         >
