@@ -2,11 +2,10 @@ import { Globe, Heart, MapPin, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { prisma } from "@/lib/db";
 import { countryFromCode, countryPath } from "@/lib/geography";
 import { safeJsonLd } from "@/lib/json-ld";
-
-export const revalidate = 86400;
+import { counted, countryTotals, formatNumber } from "@/lib/places";
+import { getPlaceIndex } from "@/lib/places-data";
 
 export const metadata: Metadata = {
   title: "Desfibriladores en el mundo - Directorio por país",
@@ -34,22 +33,13 @@ interface CountryStats {
 }
 
 async function getCountryStats(): Promise<CountryStats[]> {
-  try {
-    return (await prisma.$queryRaw`
-      SELECT a.country_code, COUNT(*)::int as "aed_count",
-             COUNT(DISTINCT l.city_name)::int as "city_count"
-      FROM aeds a
-      JOIN aed_locations l ON l.id = a.location_id
-      WHERE a.status = 'PUBLISHED'
-        AND a.publication_mode != 'NONE'
-        AND l.city_name IS NOT NULL
-        AND l.city_name != ''
-      GROUP BY a.country_code
-      ORDER BY COUNT(*) DESC
-    `) as CountryStats[];
-  } catch {
-    return [];
-  }
+  const index = await getPlaceIndex();
+  return [...index.values()]
+    .map((country) => {
+      const totals = countryTotals(country);
+      return { country_code: country.code, aed_count: totals.aeds, city_count: totals.cities };
+    })
+    .sort((a, b) => b.aed_count - a.aed_count);
 }
 
 export default async function LocationsIndexPage() {
@@ -85,20 +75,24 @@ export default async function LocationsIndexPage() {
       {/* Hero */}
       <section className="bg-gradient-to-br from-blue-600 to-blue-800 text-white py-16">
         <div className="container mx-auto px-4 max-w-5xl">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Directorio de desfibriladores</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 break-words">
+            Directorio de desfibriladores
+          </h1>
           <p className="text-xl text-blue-100 mb-6 max-w-2xl">
             Encuentra desfibriladores (DEA) en todo el mundo. Navega por país, región y ciudad.
           </p>
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <Heart className="w-5 h-5 text-red-300" />
-              <span className="font-semibold text-lg">{totalAeds.toLocaleString("es-ES")}</span>
-              <span className="text-blue-200">DEAs registrados</span>
+              <span className="font-semibold text-lg">{formatNumber(totalAeds)}</span>
+              <span className="text-blue-200">
+                {totalAeds === 1 ? "DEA registrado" : "DEAs registrados"}
+              </span>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <MapPin className="w-5 h-5 text-green-300" />
-              <span className="font-semibold text-lg">{totalCities.toLocaleString("es-ES")}</span>
-              <span className="text-blue-200">ciudades</span>
+              <span className="font-semibold text-lg">{formatNumber(totalCities)}</span>
+              <span className="text-blue-200">{totalCities === 1 ? "ciudad" : "ciudades"}</span>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <Globe className="w-5 h-5 text-yellow-300" />
@@ -135,11 +129,11 @@ export default async function LocationsIndexPage() {
                   <div className="flex gap-4 text-sm text-gray-500">
                     <span className="flex items-center gap-1">
                       <Heart className="w-3.5 h-3.5 text-red-400" />
-                      {s.aed_count.toLocaleString("es-ES")} DEAs
+                      {counted(s.aed_count, "DEA", "DEAs")}
                     </span>
                     <span className="flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-blue-400" />
-                      {s.city_count.toLocaleString("es-ES")} ciudad{s.city_count !== 1 ? "es" : ""}
+                      {counted(s.city_count, "ciudad", "ciudades")}
                     </span>
                   </div>
                 </Link>
@@ -153,8 +147,8 @@ export default async function LocationsIndexPage() {
             <h2>Mapa mundial de desfibriladores</h2>
             <p>
               DeaMap es el directorio colaborativo de desfibriladores más completo, con{" "}
-              <strong>{totalAeds.toLocaleString("es-ES")} DEAs</strong> registrados en{" "}
-              <strong>{totalCities.toLocaleString("es-ES")} ciudades</strong> de{" "}
+              <strong>{counted(totalAeds, "DEA", "DEAs")}</strong> registrados en{" "}
+              <strong>{counted(totalCities, "ciudad", "ciudades")}</strong> de{" "}
               <strong>
                 {stats.length} país{stats.length !== 1 ? "es" : ""}
               </strong>

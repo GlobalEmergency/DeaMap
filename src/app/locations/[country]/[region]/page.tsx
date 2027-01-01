@@ -1,152 +1,46 @@
 import { Heart, MapPin, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { cache } from "react";
+import { notFound, permanentRedirect } from "next/navigation";
 
-import { prisma } from "@/lib/db";
-import {
-  COMMUNITIES,
-  COMMUNITY_BY_SLUG,
-  countryFromSlug,
-  toSlug,
-  cityPath,
-  communityPath,
-  countryPath,
-} from "@/lib/geography";
+import { communityPath, countryPath } from "@/lib/geography";
 import { safeJsonLd } from "@/lib/json-ld";
-
-export const revalidate = 86400;
-export const dynamicParams = true;
+import {
+  citiesOf,
+  cityPlacePath,
+  counted,
+  formatNumber,
+  resolveRegionPage,
+  withPage,
+  type RegionPlaces,
+} from "@/lib/places";
+import { getPlaceIndex } from "@/lib/places-data";
 
 interface Props {
   params: Promise<{ country: string; region: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 }
 
-interface CityInRegion {
-  city_name: string;
-  count: number;
-}
-
-/**
- * Get cities in a region using admin_level_1 as primary source,
- * falling back to INE province codes for records not yet enriched (Spain only).
- */
-const getRegionCities = cache(
-  async (communityName: string, ineCodes: string[]): Promise<CityInRegion[]> => {
-    try {
-      if (ineCodes.length > 0) {
-        // Spain: match by admin_level_1 OR INE fallback
-        return (await prisma.$queryRaw`
-          SELECT l.city_name, COUNT(*)::int as "count"
-          FROM aeds a
-          JOIN aed_locations l ON l.id = a.location_id
-          WHERE a.status = 'PUBLISHED'
-            AND a.publication_mode != 'NONE'
-            AND l.city_name IS NOT NULL
-            AND l.city_name != ''
-            AND (
-              l.admin_level_1 = ${communityName}
-              OR (l.admin_level_1 IS NULL AND COALESCE(LEFT(NULLIF(l.city_code, ''), 2), LEFT(NULLIF(l.postal_code, ''), 2)) = ANY(${ineCodes}))
-            )
-          GROUP BY l.city_name
-          ORDER BY COUNT(*) DESC
-        `) as CityInRegion[];
-      }
-      // Non-Spain: match by admin_level_1, or by city_name for city-states without region data
-      return (await prisma.$queryRaw`
-        SELECT l.city_name, COUNT(*)::int as "count"
-        FROM aeds a
-        JOIN aed_locations l ON l.id = a.location_id
-        WHERE a.status = 'PUBLISHED'
-          AND a.publication_mode != 'NONE'
-          AND l.city_name IS NOT NULL
-          AND l.city_name != ''
-          AND (
-            l.admin_level_1 = ${communityName}
-            OR (l.admin_level_1 IS NULL AND l.city_name = ${communityName})
-          )
-        GROUP BY l.city_name
-        ORDER BY COUNT(*) DESC
-      `) as CityInRegion[];
-    } catch {
-      return [];
-    }
-  }
-);
-
-export async function generateStaticParams() {
-  return COMMUNITIES.map((c) => ({ country: "spain", region: c.slug }));
-}
-
-/**
- * Resolve region info from slug. For Spain, uses static COMMUNITY_BY_SLUG.
- * For other countries, queries admin_level_1 from the database.
- */
-const resolveRegion = cache(
-  async (
-    regionSlug: string,
-    countryCode: string
-  ): Promise<{ name: string; ineCodes: string[] } | null> => {
-    // Try static Spanish community first
-    const community = COMMUNITY_BY_SLUG.get(regionSlug);
-    if (community) return { name: community.name, ineCodes: community.provinceIneCodes };
-
-    // For non-Spain (or unknown Spanish regions), query DB for admin_level_1
-    try {
-      const result = (await prisma.$queryRaw`
-        SELECT DISTINCT l.admin_level_1
-        FROM aeds a
-        JOIN aed_locations l ON l.id = a.location_id
-        WHERE a.status = 'PUBLISHED'
-          AND a.publication_mode != 'NONE'
-          AND a.country_code = ${countryCode}
-          AND l.admin_level_1 IS NOT NULL
-      `) as { admin_level_1: string }[];
-
-      const match = result.find((r) => toSlug(r.admin_level_1) === regionSlug);
-      if (match) return { name: match.admin_level_1, ineCodes: [] };
-    } catch {
-      // Fall through
-    }
-
-    // Fallback: for countries without admin_level_1 (city-states, unenriched),
-    // check if the slug matches a city_name directly
-    try {
-      const cityResult = (await prisma.$queryRaw`
-        SELECT DISTINCT l.city_name
-        FROM aeds a
-        JOIN aed_locations l ON l.id = a.location_id
-        WHERE a.status = 'PUBLISHED'
-          AND a.publication_mode != 'NONE'
-          AND a.country_code = ${countryCode}
-          AND l.city_name IS NOT NULL
-          AND l.admin_level_1 IS NULL
-      `) as { city_name: string }[];
-
-      const cityMatch = cityResult.find((r) => toSlug(r.city_name) === regionSlug);
-      if (cityMatch) return { name: cityMatch.city_name, ineCodes: [] };
-    } catch {
-      // Fall through
-    }
-    return null;
-  }
-);
+const listCities = (region: RegionPlaces) =>
+  citiesOf(region).map((city) => ({
+    city_name: city.name,
+    count: city.count,
+    path: cityPlacePath(city),
+  }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country: countrySlug, region: regionSlug } = await params;
-  const country = countryFromSlug(countrySlug);
-  if (!country) return { title: "Región no encontrada | DeaMap" };
+  const resolved = resolveRegionPage(await getPlaceIndex(), countrySlug, regionSlug);
+  if (resolved.type !== "ok") return { title: "Región no encontrada | DeaMap" };
+  const { country, region } = resolved;
 
-  const region = await resolveRegion(regionSlug, country.code);
-  if (!region) return { title: "Región no encontrada | DeaMap" };
-
-  const cities = await getRegionCities(region.name, region.ineCodes);
+  const cities = listCities(region);
   const totalCount = cities.reduce((sum, c) => sum + c.count, 0);
 
-  const title = `Desfibriladores en ${region.name} — ${totalCount.toLocaleString("es-ES")} DEAs en ${cities.length} ciudades`;
-  const description = `Encuentra ${totalCount.toLocaleString("es-ES")} desfibriladores (DEA) en ${region.name}, ${country.name}. Directorio de ${cities.length} ciudades con ubicaciones y horarios de acceso.`;
-  const canonical = communityPath(countrySlug, regionSlug);
+  const inCities = counted(cities.length, "ciudad", "ciudades");
+  const title = `Desfibriladores en ${region.name} — ${counted(totalCount, "DEA", "DEAs")} en ${inCities}`;
+  const description = `Encuentra ${counted(totalCount, "desfibrilador (DEA)", "desfibriladores (DEA)")} en ${region.name}, ${country.name}. Directorio de ${inCities} con ubicaciones y horarios de acceso.`;
+  const canonical = resolved.path;
 
   return {
     title,
@@ -163,16 +57,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function RegionPage({ params }: Props) {
+export default async function RegionPage({ params, searchParams }: Props) {
   const { country: countrySlug, region: regionSlug } = await params;
-  const country = countryFromSlug(countrySlug);
-  if (!country) notFound();
-
-  const region = await resolveRegion(regionSlug, country.code);
-  if (!region) notFound();
+  const resolved = resolveRegionPage(await getPlaceIndex(), countrySlug, regionSlug);
+  if (resolved.type === "redirect") {
+    permanentRedirect(withPage(resolved.to, (await searchParams).page));
+  }
+  if (resolved.type === "notfound") notFound();
+  const { country, region } = resolved;
 
   const regionName = region.name;
-  const cities = await getRegionCities(regionName, region.ineCodes);
+  const cities = listCities(region);
   const totalCount = cities.reduce((sum, c) => sum + c.count, 0);
   const avg = cities.length > 0 ? Math.round(totalCount / cities.length) : 0;
 
@@ -212,7 +107,7 @@ export default async function RegionPage({ params }: Props) {
           itemListElement: cities.map((c, i) => ({
             "@type": "ListItem",
             position: i + 1,
-            url: `https://deamap.es${cityPath(countrySlug, regionSlug, c.city_name)}`,
+            url: `https://deamap.es${c.path}`,
             name: `Desfibriladores en ${c.city_name}`,
           })),
         }
@@ -236,7 +131,7 @@ export default async function RegionPage({ params }: Props) {
       {/* Hero */}
       <section className="bg-gradient-to-br from-blue-600 to-blue-800 text-white py-16">
         <div className="container mx-auto px-4 max-w-5xl">
-          <div className="flex items-center gap-2 text-blue-200 text-sm mb-4">
+          <div className="flex flex-wrap items-center gap-2 text-blue-200 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">
               DeaMap
             </Link>
@@ -252,23 +147,27 @@ export default async function RegionPage({ params }: Props) {
             <span className="text-white">{regionName}</span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Desfibriladores en {regionName}</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 break-words">
+            Desfibriladores en {regionName}
+          </h1>
           <p className="text-xl text-blue-100 mb-6 max-w-2xl">
             {totalCount > 0
-              ? `${totalCount.toLocaleString("es-ES")} desfibriladores (DEA) en ${cities.length} ciudad${cities.length !== 1 ? "es" : ""} de ${regionName}.`
+              ? `${counted(totalCount, "desfibrilador (DEA)", "desfibriladores (DEA)")} en ${counted(cities.length, "ciudad", "ciudades")} de ${regionName}.`
               : `Directorio de desfibriladores en ${regionName}. Próximamente con datos actualizados.`}
           </p>
 
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <Heart className="w-5 h-5 text-red-300" />
-              <span className="font-semibold text-lg">{totalCount.toLocaleString("es-ES")}</span>
-              <span className="text-blue-200">DEAs registrados</span>
+              <span className="font-semibold text-lg">{formatNumber(totalCount)}</span>
+              <span className="text-blue-200">
+                {totalCount === 1 ? "DEA registrado" : "DEAs registrados"}
+              </span>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <MapPin className="w-5 h-5 text-green-300" />
-              <span className="font-semibold text-lg">{cities.length}</span>
-              <span className="text-blue-200">ciudad{cities.length !== 1 ? "es" : ""}</span>
+              <span className="font-semibold text-lg">{formatNumber(cities.length)}</span>
+              <span className="text-blue-200">{cities.length === 1 ? "ciudad" : "ciudades"}</span>
             </div>
           </div>
         </div>
@@ -276,7 +175,7 @@ export default async function RegionPage({ params }: Props) {
 
       {/* CTA */}
       <section className="bg-white border-b shadow-sm">
-        <div className="container mx-auto px-4 max-w-5xl py-4 flex items-center justify-between">
+        <div className="container mx-auto px-4 max-w-5xl py-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-gray-600 text-sm">Busca el desfibrilador más cercano a tu ubicación</p>
           <Link
             href="/"
@@ -292,11 +191,11 @@ export default async function RegionPage({ params }: Props) {
       <div className="container mx-auto px-4 max-w-5xl py-8">
         {cities.length > 0 ? (
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {cities.map(({ city_name, count }) => (
+            {cities.map(({ city_name, count, path }) => (
               <Link
-                key={city_name}
-                href={cityPath(countrySlug, regionSlug, city_name)}
-                className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-all hover:border-blue-300 group flex items-center justify-between"
+                key={path}
+                href={path}
+                className="min-w-0 bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-all hover:border-blue-300 group flex items-center justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <MapPin className="w-5 h-5 text-blue-600 flex-shrink-0" />
@@ -305,7 +204,7 @@ export default async function RegionPage({ params }: Props) {
                       {city_name}
                     </h3>
                     <p className="text-sm text-gray-500">
-                      {count} desfibrilador{count !== 1 ? "es" : ""}
+                      {counted(count, "desfibrilador", "desfibriladores")}
                     </p>
                   </div>
                 </div>
@@ -340,29 +239,27 @@ export default async function RegionPage({ params }: Props) {
             <p>
               {regionName} cuenta con{" "}
               <strong>
-                {totalCount.toLocaleString("es-ES")} desfibriladores externos automáticos (DEA)
+                {counted(
+                  totalCount,
+                  "desfibrilador externo automático (DEA)",
+                  "desfibriladores externos automáticos (DEA)"
+                )}
               </strong>{" "}
               registrados en DeaMap
               {cities.length > 0 && (
                 <>
-                  , distribuidos en{" "}
-                  <strong>
-                    {cities.length} ciudad{cities.length !== 1 ? "es" : ""}
-                  </strong>
+                  , distribuidos en <strong>{counted(cities.length, "ciudad", "ciudades")}</strong>
                 </>
               )}
-              . Esto supone una media de <strong>{avg} DEAs por ciudad</strong>.
+              . Esto supone una media de <strong>{counted(avg, "DEA", "DEAs")} por ciudad</strong>.
               {topCity && (
                 <>
                   {" "}
                   La ciudad con mayor cobertura es{" "}
-                  <Link
-                    href={cityPath(countrySlug, regionSlug, topCity.city_name)}
-                    className="text-blue-600 hover:underline"
-                  >
+                  <Link href={topCity.path} className="text-blue-600 hover:underline">
                     {topCity.city_name}
                   </Link>{" "}
-                  con {topCity.count.toLocaleString("es-ES")} desfibriladores.
+                  con {counted(topCity.count, "desfibrilador", "desfibriladores")}.
                 </>
               )}
             </p>

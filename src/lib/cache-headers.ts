@@ -6,7 +6,7 @@
  * | /api/aeds/*        | App (map, list)    | 5 min (anon), none (auth)  |
  * | /api/v1/*          | External consumers | 1h                         |
  * | /api/v1/openapi    | Developers         | 24h                        |
- * | /locations/* (ISR) | SEO / crawlers     | 24h (managed by Next.js)   |
+ * | /locations/*       | SEO / crawlers     | per request, cached index  |
  *
  * Both Cache-Control and CDN-Cache-Control are set because Next.js 15
  * may override Cache-Control on route handlers. CDN-Cache-Control is

@@ -3,124 +3,62 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { PUBLISHED_AED_WHERE } from "@/lib/aed-status";
-import { prisma } from "@/lib/db";
-import {
-  countryFromSlug,
-  toSlug,
-  communityPath,
-  cityPath,
-  slugToApproxCityName,
-  resolveRegionSlug,
-  resolveRegionName,
-} from "@/lib/geography";
+import { communityPath } from "@/lib/geography";
 import { safeJsonLd } from "@/lib/json-ld";
-
-export const revalidate = 86400;
-export const dynamicParams = true;
+import {
+  counted,
+  countryTotals,
+  formatNumber,
+  regionsOf,
+  resolveCountryPage,
+  withPage,
+  type RegionPlaces,
+} from "@/lib/places";
+import { getPlaceIndex } from "@/lib/places-data";
 
 interface Props {
   params: Promise<{ country: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 }
 
-interface CommunityStats {
-  name: string;
-  slug: string;
-  totalAeds: number;
-  cityCount: number;
+const toStats = (region: RegionPlaces) => ({
+  name: region.name,
+  slug: region.slug,
+  totalAeds: region.total,
+  cityCount: region.cities.size,
+});
+
+async function getCountryStats(countryCode: string) {
+  const country = (await getPlaceIndex()).get(countryCode);
+  const all = country ? regionsOf(country) : [];
+  const primary = all.filter((r) => r.primary);
+  // A country without any region (city-states) lists its localities as before.
+  const communities = (primary.length ? primary : all).map(toStats);
+  const otherLocalities = (primary.length ? all.filter((r) => !r.primary) : []).map(toStats);
+  const totals = country ? countryTotals(country) : { aeds: 0, cities: 0 };
+  const totalAeds = totals.aeds;
+  const totalCities = totals.cities;
+
+  return { communities, otherLocalities, totalAeds, totalCities };
 }
 
-async function getCountryStats(countryCode: string): Promise<{
-  communities: CommunityStats[];
-  totalAeds: number;
-  totalCities: number;
-}> {
-  try {
-    const raw = (await prisma.$queryRaw`
-      SELECT l.admin_level_1,
-             COALESCE(LEFT(NULLIF(l.city_code, ''), 2), LEFT(NULLIF(l.postal_code, ''), 2)) as "ine_code",
-             l.city_name,
-             COUNT(*)::int as "aed_count"
-      FROM aeds a
-      JOIN aed_locations l ON l.id = a.location_id
-      WHERE a.status = 'PUBLISHED'
-        AND a.publication_mode != 'NONE'
-        AND a.country_code = ${countryCode}
-        AND l.city_name IS NOT NULL
-        AND l.city_name != ''
-      GROUP BY l.admin_level_1, COALESCE(LEFT(NULLIF(l.city_code, ''), 2), LEFT(NULLIF(l.postal_code, ''), 2)), l.city_name
-    `) as {
-      admin_level_1: string | null;
-      ine_code: string | null;
-      city_name: string;
-      aed_count: number;
-    }[];
-
-    const communityAgg = new Map<
-      string,
-      { name: string; totalAeds: number; cities: Set<string> }
-    >();
-
-    for (const row of raw) {
-      const regionSlug = resolveRegionSlug(row.admin_level_1, row.ine_code);
-      const regionName = resolveRegionName(row.admin_level_1, row.ine_code);
-      if (regionSlug && regionName) {
-        // Records with a known region → group by region
-        const existing = communityAgg.get(regionSlug) || {
-          name: regionName,
-          totalAeds: 0,
-          cities: new Set<string>(),
-        };
-        existing.totalAeds += row.aed_count;
-        existing.cities.add(row.city_name);
-        communityAgg.set(regionSlug, existing);
-      } else {
-        // Records without region (e.g., city-states, unenriched) → group by city directly
-        const citySlug = toSlug(row.city_name);
-        const existing = communityAgg.get(citySlug) || {
-          name: row.city_name,
-          totalAeds: 0,
-          cities: new Set<string>(),
-        };
-        existing.totalAeds += row.aed_count;
-        existing.cities.add(row.city_name);
-        communityAgg.set(citySlug, existing);
-      }
-    }
-
-    const communities: CommunityStats[] = [...communityAgg.entries()]
-      .map(([slug, agg]) => ({
-        name: agg.name,
-        slug,
-        totalAeds: agg.totalAeds,
-        cityCount: agg.cities.size,
-      }))
-      .sort((a, b) => b.totalAeds - a.totalAeds);
-
-    const totalAeds = communities.reduce((sum, c) => sum + c.totalAeds, 0);
-    const totalCities = communities.reduce((sum, c) => sum + c.cityCount, 0);
-
-    return { communities, totalAeds, totalCities };
-  } catch {
-    return { communities: [], totalAeds: 0, totalCities: 0 };
-  }
-}
-
-export async function generateStaticParams() {
-  // Spain is always pre-rendered; other countries are rendered on-demand via dynamicParams
-  return [{ country: "spain" }];
-}
+const countedRegions = (count: number, spain: boolean) =>
+  spain
+    ? counted(count, "comunidad autónoma", "comunidades autónomas")
+    : counted(count, "región", "regiones");
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country: slug } = await params;
-  const country = countryFromSlug(slug);
-  if (!country) return { title: "País no encontrado | DeaMap" };
+  const resolved = resolveCountryPage(await getPlaceIndex(), slug);
+  if (resolved.type !== "ok") return { title: "País no encontrado | DeaMap" };
+  const { country } = resolved;
 
   const isSpain = country.code === "ES";
   const { totalAeds, totalCities, communities } = await getCountryStats(country.code);
-  const regionLabel = isSpain ? "comunidades autónomas" : "regiones";
-  const title = `Desfibriladores en ${country.name} — ${totalAeds.toLocaleString("es-ES")} DEAs en ${totalCities} ciudades`;
-  const description = `Directorio de ${totalAeds.toLocaleString("es-ES")} desfibriladores (DEA) en ${country.name}, distribuidos en ${communities.length} ${regionLabel} y ${totalCities} ciudades. Encuentra el más cercano.`;
+  const regions = countedRegions(communities.length, isSpain);
+  const cities = counted(totalCities, "ciudad", "ciudades");
+  const title = `Desfibriladores en ${country.name} — ${counted(totalAeds, "DEA", "DEAs")} en ${cities}`;
+  const description = `Directorio de ${counted(totalAeds, "desfibrilador (DEA)", "desfibriladores (DEA)")} en ${country.name}, distribuidos en ${regions} y ${cities}. Encuentra el más cercano.`;
 
   return {
     title,
@@ -136,48 +74,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/**
- * Legacy redirect: /locations/madrid → /locations/spain/comunidad-de-madrid/madrid
- * When slug is not a known country, try to resolve it as a city name.
- */
-async function tryLegacyCityRedirect(citySlug: string): Promise<never> {
-  const cityName = slugToApproxCityName(citySlug);
-
-  const aed = await prisma.aed.findFirst({
-    where: {
-      ...PUBLISHED_AED_WHERE,
-      location: { city_name: { equals: cityName, mode: "insensitive" } },
-    },
-    include: { location: { select: { city_name: true, city_code: true, admin_level_1: true } } },
-  });
-
-  if (aed?.location?.city_name) {
-    // Resolve region: admin_level_1 (Nominatim) → city_code INE fallback
-    const regionSlug = resolveRegionSlug(
-      aed.location.admin_level_1 ?? null,
-      aed.location.city_code?.substring(0, 2) ?? null
-    );
-    if (regionSlug) {
-      permanentRedirect(cityPath("spain", regionSlug, aed.location.city_name));
-    }
-  }
-
-  notFound();
-}
-
-export default async function CountryPage({ params }: Props) {
+export default async function CountryPage({ params, searchParams }: Props) {
   const { country: slug } = await params;
-  const country = countryFromSlug(slug);
-  if (!country) {
-    await tryLegacyCityRedirect(slug);
-    notFound(); // unreachable — tryLegacyCityRedirect always redirects or calls notFound
+  const resolved = resolveCountryPage(await getPlaceIndex(), slug);
+  if (resolved.type === "redirect") {
+    permanentRedirect(withPage(resolved.to, (await searchParams).page));
   }
+  if (resolved.type === "notfound") notFound();
+  const { country } = resolved;
 
   const isSpain = country.code === "ES";
-  const regionLabel = isSpain ? "comunidades autónomas" : "regiones";
   const regionLabelSingular = isSpain ? "comunidad autónoma" : "región";
 
-  const { communities, totalAeds, totalCities } = await getCountryStats(country.code);
+  const { communities, otherLocalities, totalAeds, totalCities } = await getCountryStats(
+    country.code
+  );
+
+  const regionLabel =
+    communities.length === 1 ? regionLabelSingular : isSpain ? "comunidades autónomas" : "regiones";
+  const regions = countedRegions(communities.length, isSpain);
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -226,7 +141,7 @@ export default async function CountryPage({ params }: Props) {
       {/* Hero */}
       <section className="bg-gradient-to-br from-blue-600 to-blue-800 text-white py-16">
         <div className="container mx-auto px-4 max-w-5xl">
-          <div className="flex items-center gap-2 text-blue-200 text-sm mb-4">
+          <div className="flex flex-wrap items-center gap-2 text-blue-200 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">
               DeaMap
             </Link>
@@ -238,7 +153,9 @@ export default async function CountryPage({ params }: Props) {
             <span className="text-white">{country.name}</span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Desfibriladores en {country.name}</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 break-words">
+            Desfibriladores en {country.name}
+          </h1>
           <p className="text-xl text-blue-100 mb-6 max-w-2xl">
             Directorio completo de desfibriladores (DEA) por {regionLabelSingular}. Localiza el más
             cercano a tu ubicación.
@@ -247,18 +164,20 @@ export default async function CountryPage({ params }: Props) {
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <Heart className="w-5 h-5 text-red-300" />
-              <span className="font-semibold text-lg">{totalAeds.toLocaleString("es-ES")}</span>
-              <span className="text-blue-200">DEAs registrados</span>
+              <span className="font-semibold text-lg">{formatNumber(totalAeds)}</span>
+              <span className="text-blue-200">
+                {totalAeds === 1 ? "DEA registrado" : "DEAs registrados"}
+              </span>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <Building2 className="w-5 h-5 text-yellow-300" />
-              <span className="font-semibold text-lg">{communities.length}</span>
+              <span className="font-semibold text-lg">{formatNumber(communities.length)}</span>
               <span className="text-blue-200">{regionLabel}</span>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <MapPin className="w-5 h-5 text-green-300" />
-              <span className="font-semibold text-lg">{totalCities.toLocaleString("es-ES")}</span>
-              <span className="text-blue-200">ciudades</span>
+              <span className="font-semibold text-lg">{formatNumber(totalCities)}</span>
+              <span className="text-blue-200">{totalCities === 1 ? "ciudad" : "ciudades"}</span>
             </div>
           </div>
         </div>
@@ -286,16 +205,35 @@ export default async function CountryPage({ params }: Props) {
               <div className="flex gap-4 text-sm text-gray-500">
                 <span className="flex items-center gap-1">
                   <Heart className="w-3.5 h-3.5 text-red-400" />
-                  {c.totalAeds.toLocaleString("es-ES")} DEAs
+                  {counted(c.totalAeds, "DEA", "DEAs")}
                 </span>
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-blue-400" />
-                  {c.cityCount} ciudad{c.cityCount !== 1 ? "es" : ""}
+                  {counted(c.cityCount, "ciudad", "ciudades")}
                 </span>
               </div>
             </Link>
           ))}
         </div>
+
+        {otherLocalities.length > 0 && (
+          <section className="mt-10">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Otras localidades</h2>
+            <ul className="flex flex-wrap gap-2">
+              {otherLocalities.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={communityPath(slug, c.slug)}
+                    className="inline-flex items-center gap-1 bg-white border border-gray-200 text-gray-700 text-sm px-3 py-1 rounded-full hover:border-blue-300"
+                  >
+                    {c.name}
+                    <span className="text-gray-500 text-xs">({formatNumber(c.totalAeds)})</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* SEO Content */}
         <section className="mt-12 bg-white rounded-xl border border-gray-200 p-8">
@@ -304,13 +242,15 @@ export default async function CountryPage({ params }: Props) {
             <p>
               {country.name} cuenta con{" "}
               <strong>
-                {totalAeds.toLocaleString("es-ES")} desfibriladores externos automáticos (DEA)
+                {counted(
+                  totalAeds,
+                  "desfibrilador externo automático (DEA)",
+                  "desfibriladores externos automáticos (DEA)"
+                )}
               </strong>{" "}
-              registrados en DeaMap, distribuidos en{" "}
-              <strong>
-                {communities.length} {regionLabel}
-              </strong>{" "}
-              y <strong>{totalCities} ciudades</strong>. Las comunidades con mayor cobertura son{" "}
+              registrados en DeaMap, distribuidos en <strong>{regions}</strong> y{" "}
+              <strong>{counted(totalCities, "ciudad", "ciudades")}</strong>.{" "}
+              {isSpain ? "Las comunidades" : "Las regiones"} con mayor cobertura son{" "}
               {communities.slice(0, 3).map((c, i) => (
                 <span key={c.slug}>
                   {i > 0 && (i === 2 ? " y " : ", ")}
@@ -320,7 +260,7 @@ export default async function CountryPage({ params }: Props) {
                   >
                     {c.name}
                   </Link>{" "}
-                  ({c.totalAeds.toLocaleString("es-ES")} DEAs)
+                  ({counted(c.totalAeds, "DEA", "DEAs")})
                 </span>
               ))}
               .

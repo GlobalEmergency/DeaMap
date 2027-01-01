@@ -43,7 +43,7 @@ import {
   DEFAULT_CHUNK_MAX_RECORDS,
 } from "@/import/constants";
 import { appendInternalNote, recordStatusChange } from "@/lib/audit";
-import { invalidateAllAedCaches } from "@/lib/cache-invalidation";
+import { invalidateAllAedCaches, invalidatePlaces } from "@/lib/cache-invalidation";
 import { SYSTEM_USER_UUID } from "@/constants/system";
 
 // ============================================================
@@ -186,10 +186,10 @@ export class ExternalSyncService {
     this.subscribeEvents(engine, dataSource.name);
 
     // 5. Process first chunk
-    const chunk = await engine.processChunk(processor, {
-      maxDurationMs,
-      maxRecords: maxRecordsPerChunk,
-    });
+    // Every chunk may publish, move or update AEDs, also when it fails halfway.
+    const chunk = await engine
+      .processChunk(processor, { maxDurationMs, maxRecords: maxRecordsPerChunk })
+      .finally(invalidatePlaces);
 
     // Release cache memory if job is done
     if (chunk.done) clearCache();
@@ -311,10 +311,10 @@ export class ExternalSyncService {
     this.subscribeEvents(engine, syncContext.dataSourceName);
 
     // 3. Process next chunk
-    const chunk = await engine.processChunk(processor, {
-      maxDurationMs,
-      maxRecords: maxRecordsPerChunk,
-    });
+    // Every chunk may publish, move or update AEDs, also when it fails halfway.
+    const chunk = await engine
+      .processChunk(processor, { maxDurationMs, maxRecords: maxRecordsPerChunk })
+      .finally(invalidatePlaces);
 
     const progress = await stateStore.getProgress(jobId);
 
@@ -705,6 +705,7 @@ export class ExternalSyncService {
 
       // Update records_deactivated counter
       if (deactivatedCount > 0) {
+        invalidatePlaces();
         await this.prisma.externalDataSource.update({
           where: { id: dataSourceId },
           data: { records_deactivated: { increment: deactivatedCount } },

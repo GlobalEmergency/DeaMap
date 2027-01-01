@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { AuthError, requireAdminOrAedPermission } from "@/lib/auth";
 import { apiError } from "@/lib/api-error";
+import { invalidateAedCaches } from "@/lib/cache-invalidation";
 import { prisma } from "@/lib/db";
 import { getUserPermissionsForAed } from "@/lib/organization-permissions";
 import { toPublicAedRecord } from "@/lib/public-aed-record";
@@ -252,6 +253,8 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
         return updated;
       });
+
+      invalidateAedCaches(id);
 
       return NextResponse.json({
         success: true,

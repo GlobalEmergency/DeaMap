@@ -1,127 +1,40 @@
 import { Heart, MapPin, Clock, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 
 import { PUBLISHED_AED_WHERE } from "@/lib/aed-status";
 import { prisma } from "@/lib/db";
-import {
-  COMMUNITY_BY_SLUG,
-  countryFromSlug,
-  cityPath,
-  communityPath,
-  countryPath,
-  slugToApproxCityName,
-  toSlug,
-} from "@/lib/geography";
+import { communityPath, countryPath } from "@/lib/geography";
 import { safeJsonLd } from "@/lib/json-ld";
+import {
+  counted,
+  formatNumber,
+  pageNumber,
+  resolveCityPage,
+  withPage,
+  type CityPlace,
+} from "@/lib/places";
+import { getCityAedIds, getCityDistricts, getPlaceIndex } from "@/lib/places-data";
 
 const ITEMS_PER_PAGE = 50;
 
-export const dynamicParams = true;
-export const revalidate = 86400;
-
 interface Props {
   params: Promise<{ country: string; region: string; city: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 }
 
-/**
- * Resolve region display name from slug. Checks static communities first,
- * then queries DB for matching admin_level_1.
- */
-const resolveRegionDisplayName = cache(
-  async (regionSlug: string, countryCode: string): Promise<string | null> => {
-    const community = COMMUNITY_BY_SLUG.get(regionSlug);
-    if (community) return community.name;
-
-    try {
-      const result = (await prisma.$queryRaw`
-        SELECT DISTINCT l.admin_level_1
-        FROM aeds a
-        JOIN aed_locations l ON l.id = a.location_id
-        WHERE a.status = 'PUBLISHED'
-          AND a.publication_mode != 'NONE'
-          AND a.country_code = ${countryCode}
-          AND l.admin_level_1 IS NOT NULL
-      `) as { admin_level_1: string }[];
-
-      const match = result.find((r) => toSlug(r.admin_level_1) === regionSlug);
-      if (match) return match.admin_level_1;
-    } catch {
-      // Fall through
-    }
-
-    // Fallback: city-states without admin_level_1
-    try {
-      const cityResult = (await prisma.$queryRaw`
-        SELECT DISTINCT l.city_name
-        FROM aeds a
-        JOIN aed_locations l ON l.id = a.location_id
-        WHERE a.status = 'PUBLISHED'
-          AND a.publication_mode != 'NONE'
-          AND a.country_code = ${countryCode}
-          AND l.city_name IS NOT NULL
-          AND l.admin_level_1 IS NULL
-      `) as { city_name: string }[];
-
-      const cityMatch = cityResult.find((r) => toSlug(r.city_name) === regionSlug);
-      if (cityMatch) return cityMatch.city_name;
-    } catch {
-      // Fall through
-    }
-    return null;
-  }
-);
-
-const resolveCityName = cache(async (citySlug: string): Promise<string | null> => {
-  const approxName = slugToApproxCityName(citySlug);
-
-  // Exact match only (case-insensitive). No `contains` — it can match
-  // wrong cities (e.g., slug "tor" matching "Torrevieja" instead of "Tor").
-  const match = await prisma.aed.findFirst({
-    where: {
-      ...PUBLISHED_AED_WHERE,
-      location: { city_name: { equals: approxName, mode: "insensitive" } },
-    },
-    include: { location: { select: { city_name: true } } },
-  });
-
-  return match?.location?.city_name ?? null;
+const getCityStats = cache(async (city: CityPlace) => {
+  const districtCounts = await getCityDistricts(city);
+  const totalCount = districtCounts.reduce((sum, d) => sum + d.count, 0);
+  return { totalCount, districtCounts };
 });
 
-interface DistrictCount {
-  district_name: string | null;
-  count: number;
-}
-
-const getCityStats = cache(async (cityName: string) => {
-  try {
-    const districtCounts = (await prisma.$queryRaw`
-      SELECT l.district_name, COUNT(*)::int as "count"
-      FROM aeds a
-      JOIN aed_locations l ON l.id = a.location_id
-      WHERE a.status = 'PUBLISHED'
-        AND a.publication_mode != 'NONE'
-        AND LOWER(l.city_name) = LOWER(${cityName})
-      GROUP BY l.district_name
-      ORDER BY COUNT(*) DESC
-    `) as DistrictCount[];
-
-    const totalCount = districtCounts.reduce((sum, d) => sum + d.count, 0);
-    return { totalCount, districtCounts };
-  } catch {
-    return { totalCount: 0, districtCounts: [] };
-  }
-});
-
-async function getCityAeds(cityName: string, page: number) {
+async function getCityAeds(city: CityPlace, page: number) {
+  const ids = await getCityAedIds(city, (page - 1) * ITEMS_PER_PAGE, ITEMS_PER_PAGE);
   return prisma.aed.findMany({
-    where: {
-      ...PUBLISHED_AED_WHERE,
-      location: { city_name: { equals: cityName, mode: "insensitive" } },
-    },
+    where: { ...PUBLISHED_AED_WHERE, id: { in: ids } },
     select: {
       id: true,
       name: true,
@@ -147,30 +60,27 @@ async function getCityAeds(cityName: string, page: number) {
         },
       },
     },
-    orderBy: [{ location: { district_name: "asc" } }, { name: "asc" }],
-    skip: (page - 1) * ITEMS_PER_PAGE,
-    take: ITEMS_PER_PAGE,
+    orderBy: [{ location: { district_name: "asc" } }, { name: "asc" }, { id: "asc" }],
   });
 }
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { country: countrySlug, region: regionSlug, city: citySlug } = await params;
   const { page: pageParam } = await searchParams;
-  const country = countryFromSlug(countrySlug);
-  if (!country) return { title: "Ciudad no encontrada | DeaMap" };
+  const resolved = resolveCityPage(await getPlaceIndex(), countrySlug, regionSlug, citySlug);
+  if (resolved.type !== "ok") return { title: "Ciudad no encontrada | DeaMap" };
+  const { region, city, path: canonical } = resolved;
+  const cityName = city.name;
+  const regionDisplayName = region.name;
 
-  const regionDisplayName = await resolveRegionDisplayName(regionSlug, country.code);
-  if (!regionDisplayName) return { title: "Ciudad no encontrada | DeaMap" };
-
-  const cityName = await resolveCityName(citySlug);
-  if (!cityName) return { title: "Ciudad no encontrada | DeaMap" };
-
-  const currentPage = Math.max(1, parseInt(pageParam || "1", 10) || 1);
-  const { totalCount } = await getCityStats(cityName);
-  const canonical = cityPath(countrySlug, regionSlug, cityName);
+  const currentPage = pageNumber(pageParam);
+  const { totalCount } = await getCityStats(city);
+  if (currentPage > Math.ceil(totalCount / ITEMS_PER_PAGE)) {
+    return { title: "Página no encontrada | DeaMap" };
+  }
   const pageSuffix = currentPage > 1 ? ` - Página ${currentPage}` : "";
-  const title = `Desfibriladores en ${cityName} - ${totalCount} DEAs disponibles${pageSuffix}`;
-  const description = `Encuentra ${totalCount} desfibriladores (DEA) en ${cityName}, ${regionDisplayName}. Mapa interactivo, ubicaciones y horarios de acceso.`;
+  const title = `Desfibriladores en ${cityName} - ${counted(totalCount, "DEA disponible", "DEAs disponibles")}${pageSuffix}`;
+  const description = `Encuentra ${counted(totalCount, "desfibrilador (DEA)", "desfibriladores (DEA)")} en ${cityName}, ${regionDisplayName}. Mapa interactivo, ubicaciones y horarios de acceso.`;
   const canonicalUrl = currentPage > 1 ? `${canonical}?page=${currentPage}` : canonical;
 
   return {
@@ -191,20 +101,19 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function CityDeaPage({ params, searchParams }: Props) {
   const { country: countrySlug, region: regionSlug, city: citySlug } = await params;
   const { page: pageParam } = await searchParams;
-  const country = countryFromSlug(countrySlug);
-  if (!country) notFound();
+  const resolved = resolveCityPage(await getPlaceIndex(), countrySlug, regionSlug, citySlug);
+  if (resolved.type === "notfound") notFound();
+  if (resolved.type === "redirect") permanentRedirect(withPage(resolved.to, pageParam));
+  const { country, region, city, path: cityUrl } = resolved;
+  const cityName = city.name;
+  const regionDisplayName = region.name;
 
-  const regionDisplayName = await resolveRegionDisplayName(regionSlug, country.code);
-  if (!regionDisplayName) notFound();
-
-  const cityName = await resolveCityName(citySlug);
-  if (!cityName) notFound();
-
-  const currentPage = Math.max(1, parseInt(pageParam || "1", 10) || 1);
-  const { totalCount, districtCounts } = await getCityStats(cityName);
+  const currentPage = pageNumber(pageParam);
+  const { totalCount, districtCounts } = await getCityStats(city);
   const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
-  const aeds = await getCityAeds(cityName, currentPage);
-  const cityUrl = cityPath(countrySlug, regionSlug, cityName);
+  // Also a city left without AEDs since the index was read: it has no page to show.
+  if (currentPage > totalPages) notFound();
+  const aeds = await getCityAeds(city, currentPage);
 
   const byDistrict = new Map<string, typeof aeds>();
   for (const aed of aeds) {
@@ -327,17 +236,25 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
             <span className="text-white">{cityName}</span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Desfibriladores en {cityName}</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 break-words">
+            Desfibriladores en {cityName}
+          </h1>
           <p className="text-xl text-blue-100 mb-6 max-w-2xl">
-            {totalCount} desfibriladores (DEA) registrados en {cityName}, {regionDisplayName}.
-            Localiza el más cercano a ti.
+            {counted(
+              totalCount,
+              "desfibrilador (DEA) registrado",
+              "desfibriladores (DEA) registrados"
+            )}{" "}
+            en {cityName}, {regionDisplayName}. Localiza el más cercano a ti.
           </p>
 
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <Heart className="w-5 h-5 text-red-300" />
-              <span className="font-semibold text-lg">{totalCount}</span>
-              <span className="text-blue-200">DEAs registrados</span>
+              <span className="font-semibold text-lg">{formatNumber(totalCount)}</span>
+              <span className="text-blue-200">
+                {totalCount === 1 ? "DEA registrado" : "DEAs registrados"}
+              </span>
             </div>
             {districtCounts.length > 1 && (
               <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
@@ -352,7 +269,7 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
 
       {/* CTA */}
       <section className="bg-white border-b shadow-sm">
-        <div className="container mx-auto px-4 max-w-5xl py-4 flex items-center justify-between">
+        <div className="container mx-auto px-4 max-w-5xl py-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-gray-600 text-sm">Busca el desfibrilador más cercano a tu ubicación</p>
           <Link
             href="/"
@@ -376,7 +293,7 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
                   className="inline-flex items-center gap-1 bg-gray-100 text-gray-700 text-sm px-3 py-1 rounded-full"
                 >
                   {district_name || "Otros"}
-                  <span className="text-gray-500 text-xs">({count})</span>
+                  <span className="text-gray-500 text-xs">({formatNumber(count)})</span>
                 </span>
               ))}
             </div>
@@ -388,8 +305,9 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
       <div className="container mx-auto px-4 max-w-5xl py-8">
         {totalPages > 1 && (
           <p className="text-sm text-gray-500 mb-6">
-            Mostrando {(currentPage - 1) * ITEMS_PER_PAGE + 1}-
-            {Math.min(currentPage * ITEMS_PER_PAGE, totalCount)} de {totalCount} desfibriladores
+            Mostrando {formatNumber((currentPage - 1) * ITEMS_PER_PAGE + 1)}-
+            {formatNumber(Math.min(currentPage * ITEMS_PER_PAGE, totalCount))} de{" "}
+            {counted(totalCount, "desfibrilador", "desfibriladores")}
           </p>
         )}
 
@@ -399,7 +317,7 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
               <MapPin className="w-5 h-5 text-blue-600" />
               {district}
               <span className="text-sm font-normal text-gray-500 ml-2">
-                ({districtAeds.length} DEA{districtAeds.length !== 1 ? "s" : ""})
+                ({counted(districtAeds.length, "DEA", "DEAs")})
               </span>
             </h2>
             <div className="grid gap-4 md:grid-cols-2">
@@ -455,7 +373,10 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <nav className="flex items-center justify-center gap-2 mt-8" aria-label="Paginación">
+          <nav
+            className="flex flex-wrap items-center justify-center gap-2 mt-8"
+            aria-label="Paginación"
+          >
             {currentPage > 1 && (
               <Link
                 href={`${cityUrl}${currentPage === 2 ? "" : `?page=${currentPage - 1}`}`}
@@ -508,11 +429,18 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
             <div className="prose prose-gray max-w-none">
               <p>
                 En {cityName} ({regionDisplayName}) hay actualmente{" "}
-                <strong>{totalCount} desfibriladores externos automáticos (DEA)</strong> registrados
-                en DeaMap
+                <strong>
+                  {counted(
+                    totalCount,
+                    "desfibrilador externo automático (DEA)",
+                    "desfibriladores externos automáticos (DEA)"
+                  )}
+                </strong>{" "}
+                registrados en DeaMap
                 {districtCounts.length > 1 && (
                   <>
-                    , distribuidos en <strong>{districtCounts.length} distritos</strong>
+                    , distribuidos en{" "}
+                    <strong>{formatNumber(districtCounts.length)} distritos</strong>
                   </>
                 )}
                 . Estos dispositivos son esenciales para atender paradas cardíacas, ya que pueden

@@ -68,10 +68,10 @@ const nextConfig: NextConfig = {
         source: "/_next/static/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
-      // Public static files (icons, manifests, images)
+      // Public static files (icons, manifests, images). Not the sitemap: it is built on request
+      // and this header would also make its errors cacheable.
       {
-        source:
-          "/:path(favicon.ico|og-image.png|manifest.json|robots.txt|sitemap.xml|llms.txt|llms-full.txt)",
+        source: "/:path(favicon.ico|og-image.png|manifest.json|robots.txt|llms.txt|llms-full.txt)",
         headers: [
           { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
         ],

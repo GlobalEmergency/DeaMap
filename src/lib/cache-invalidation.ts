@@ -5,20 +5,34 @@
  * API route handlers that set their own Cache-Control headers. Route
  * handler freshness is managed by TTLs in cache-headers.ts.
  *
- * - Single AED change: invalidate v1 detail + stats + v1 city endpoint
- * - Bulk operations: invalidate all v1 endpoints + ISR location pages
+ * The sitemap and the location pages render on request from one cached place
+ * index, so expiring its tag is all they need.
  */
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+
+import { PLACES_TAG } from "@/lib/places";
+
+/**
+ * Expire the place index at once: the next visit reads the database again. (updateTag is only
+ * available in Server Actions.) Never makes the write that triggered it fail.
+ */
+export function invalidatePlaces(): void {
+  try {
+    revalidateTag(PLACES_TAG, { expire: 0 });
+  } catch (error) {
+    console.warn("Place index not invalidated:", error);
+  }
+}
 
 /**
  * Invalidate caches after a single AED is created or updated.
- * Only targets ISR pages and v1 detail — internal API routes rely on
- * their 5 min TTL for natural freshness.
+ * Internal API routes rely on their 5 min TTL for natural freshness.
  */
 export function invalidateAedCaches(aedId: string): void {
   revalidatePath(`/api/v1/aeds/${aedId}`, "page");
   revalidatePath("/api/v1/aeds/stats", "page");
+  invalidatePlaces();
 }
 
 /**
@@ -29,8 +43,5 @@ export function invalidateAllAedCaches(): void {
   // Public API v1 endpoints
   revalidatePath("/api/v1/aeds/stats", "page");
   revalidatePath("/api/v1/aeds/nearby", "page");
-
-  // ISR location pages
-  revalidatePath("/locations/spain", "layout");
-  revalidatePath("/sitemap.xml", "page");
+  invalidatePlaces();
 }

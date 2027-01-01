@@ -177,18 +177,6 @@ export function communityPath(countrySlug: string, community: Community | string
   return `/locations/${countrySlug}/${slug}`;
 }
 
-export function cityPath(countrySlug: string, communitySlug: string, cityName: string): string {
-  return `/locations/${countrySlug}/${communitySlug}/${toSlug(cityName)}`;
-}
-
-export function absoluteCityUrl(
-  countrySlug: string,
-  communitySlug: string,
-  cityName: string
-): string {
-  return `https://deamap.es${cityPath(countrySlug, communitySlug, cityName)}`;
-}
-
 // --- Lookup helpers ---
 
 /** Normalize a string for accent-insensitive matching */
@@ -210,9 +198,11 @@ function normalizeForMatch(s: string): string {
 const COMMUNITY_ALIASES: Record<string, string> = {
   "community of madrid": "Comunidad de Madrid",
   catalonia: "Cataluña",
-  "valencian community": "Comunitat Valenciana",
+  "comunitat valenciana": "Comunidad Valenciana",
+  "valencian community": "Comunidad Valenciana",
   "basque country": "País Vasco",
-  "balearic islands": "Illes Balears",
+  "illes balears": "Islas Baleares",
+  "balearic islands": "Islas Baleares",
   "canary islands": "Canarias",
   "region of murcia": "Región de Murcia",
   "castile and leon": "Castilla y León",
@@ -259,74 +249,6 @@ export function communityForIneCode(ineCode: string): Community | undefined {
  */
 export function communityForAdminLevel1(adminLevel1: string): Community | undefined {
   return COMMUNITY_BY_NAME.get(normalizeForMatch(adminLevel1));
-}
-
-/**
- * Generate a URL-safe slug from any admin_level_1 name.
- * Used for countries without a static community map (non-Spain).
- */
-export function regionSlugFromAdminLevel1(adminLevel1: string): string {
-  return toSlug(adminLevel1);
-}
-
-/**
- * Resolve a region slug from admin_level_1 OR ine_code, with fallback chain.
- * This is the primary function for determining the region in geographic queries.
- *
- * Priority: admin_level_1 → ine_code → null
- */
-export function resolveRegionSlug(
-  adminLevel1: string | null,
-  ineCode: string | null
-): string | null {
-  if (adminLevel1) {
-    const community = communityForAdminLevel1(adminLevel1);
-    if (community) return community.slug;
-    // For non-Spain countries, generate slug dynamically
-    return regionSlugFromAdminLevel1(adminLevel1);
-  }
-  if (ineCode) {
-    const community = communityForIneCode(ineCode);
-    if (community) return community.slug;
-  }
-  return null;
-}
-
-/**
- * Resolve a region display name from admin_level_1 OR ine_code.
- */
-export function resolveRegionName(
-  adminLevel1: string | null,
-  ineCode: string | null
-): string | null {
-  if (adminLevel1) {
-    const community = communityForAdminLevel1(adminLevel1);
-    if (community) return community.name;
-    return adminLevel1; // Use raw name for non-Spain countries
-  }
-  if (ineCode) {
-    const community = communityForIneCode(ineCode);
-    if (community) return community.name;
-  }
-  return null;
-}
-
-/** Given a province INE code, build the full path for a city in that province */
-export function cityPathFromIne(ineCode: string, cityName: string): string {
-  const community = communityForIneCode(ineCode);
-  if (!community) return `/locations/spain/${toSlug(cityName)}`;
-  return cityPath("spain", community.slug, cityName);
-}
-
-/**
- * Best-effort reverse of `toSlug()` for city names.
- * Since `toSlug()` strips accents (NFD normalization), this is lossy —
- * use it as a hint for DB lookups, never as the canonical name.
- */
-export function slugToApproxCityName(slug: string): string {
-  return decodeURIComponent(slug)
-    .replace(/-/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 /** Get the province for a given INE code (re-export for convenience) */

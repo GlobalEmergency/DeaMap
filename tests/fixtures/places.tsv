@@ -1,0 +1,3020 @@
+pais	region	ine	ciudad	n
+ES	Comunidad de Madrid	07	Madrid	4068
+ES	Comunidad de Madrid	28	Madrid	3281
+ES	Cataluña	08	Barcelona	1730
+AT	NULL	NULL	Viena	815
+ES	Andalucía	NULL	Málaga	507
+ES	País Vasco	NULL	Bilbao	396
+ES	Comunidad de Madrid	00	Alcobendas	272
+ES	Comunidad de Madrid	00	Alcalá de Henares	270
+ES	Comunidad de Madrid	NULL	Madrid	261
+UY	Montevideo	NULL	Montevideo	258
+ES	País Vasco	NULL	Vitoria-Gasteiz	252
+ES	Cataluña	25	Lleida	228
+ES	País Vasco	NULL	Donostia / San Sebastián	220
+ES	Castilla y León	47	VALLADOLID	204
+ES	Galicia	NULL	CORUÑA, A	198
+CH	Basilea-Ciudad	40	Basel	194
+ES	Comunidad de Madrid	06	Getafe	193
+ES	Galicia	NULL	VIGO	191
+ES	Comunidad de Madrid	11	Pozuelo de Alarcón	176
+ES	Comunidad de Madrid	07	Leganés	174
+ES	Comunidad de Madrid	12	Rozas de Madrid, Las	174
+ES	Comunidad de Madrid	09	Móstoles	173
+ES	Comunidad de Madrid	05	Fuenlabrada	161
+ES	Comunidad de Madrid	14	Torrejón de Ardoz	157
+ES	Cataluña	08	Hospitalet de Llobregat, l'	152
+ES	Galicia	NULL	LUGO	145
+ES	Comunidad de Madrid	90	Tres Cantos	145
+ES	Cataluña	43	Tarragona	142
+ES	Castilla y León	37	SALAMANCA	137
+ES	Cataluña	08	Sabadell	134
+ES	Comunidad de Madrid	12	Rivas-Vaciamadrid	132
+ES	Comunidad de Madrid	00	Alcorcón	129
+ES	Cataluña	08	Badalona	129
+ES	Galicia	NULL	SANTIAGO	128
+ES	Castilla y León	09	BURGOS	121
+ES	Comunidad de Madrid	08	Majadahonda	117
+ES	Comunidad de Madrid	13	San Fernando de Henares	115
+ES	Cataluña	08	Terrassa	113
+ES	Cataluña	08	Sant Cugat del Vallès	109
+ES	Comunidad de Madrid	02	Boadilla del Monte	105
+ES	NULL	NULL	VALLADOLID	105
+ES	Galicia	NULL	OURENSE	103
+ES	Cataluña	08	Prat de Llobregat, el	102
+ES	País Vasco	NULL	Barakaldo	98
+ES	Comunidad de Madrid	13	San Sebastián de los Reyes	97
+ES	Comunidad de Madrid	04	Coslada	97
+ES	Cataluña	08	Igualada	93
+ES	Comunidad de Madrid	01	Arganda del Rey	91
+ES	País Vasco	NULL	Irun	89
+ES	Cataluña	08	Cornellà de Llobregat	85
+ES	Comunidad de Madrid	04	Colmenar Viejo	83
+ES	Comunidad de Madrid	11	Pinto	81
+ES	Cataluña	43	Reus	80
+ES	Cataluña	08	Mataró	76
+ES	Cataluña	08	Sant Boi de Llobregat	74
+ES	Cataluña	08	Sitges	71
+ES	NULL	NULL	BURGOS	70
+ES	Canarias	NULL	Santa Cruz de Tenerife	69
+ES	Cataluña	08	Vic	69
+ES	Cataluña	17	Girona	67
+ES	Galicia	NULL	PONTEVEDRA	67
+ES	Cataluña	08	Rubí	65
+ES	Comunidad de Madrid	16	Valdemoro	63
+ES	Castilla y León	40	SEGOVIA	62
+ES	Comunidad de Madrid	10	Parla	61
+ES	Cataluña	43	Vila-seca	60
+ES	Comunidad de Madrid	01	Aranjuez	58
+ES	País Vasco	20	Arrasate / Mondragón	57
+ES	Comunidad de Madrid	NULL	Fuenlabrada	57
+ES	Comunidad de Madrid	18	Villaviciosa de Odón	55
+ES	Cataluña	08	Granollers	55
+ES	Comunidad de Madrid	NULL	Móstoles	54
+ES	Galicia	NULL	FERROL	53
+ES	País Vasco	NULL	Getxo	53
+ES	Cataluña	08	Manresa	53
+ES	NULL	NULL	LEON	52
+ES	Comunidad de Madrid	04	Collado Villalba	52
+ES	Cataluña	08	Barberà del Vallès	51
+ES	Comunidad de Madrid	NULL	Leganés	51
+ES	Cataluña	08	Vilanova i la Geltrú	51
+ES	Cataluña	08	Castellbisbal	51
+ES	Cataluña	43	Tortosa	50
+ES	Cataluña	08	Mollet del Vallès	49
+ES	Comunidad de Madrid	NULL	Alcalá de Henares	49
+ES	Comunidad de Madrid	NULL	Getafe	46
+ES	NULL	NULL	SALAMANCA	45
+ES	País Vasco	48	Santurtzi	44
+ES	Castilla y León	05	AVILA	44
+ES	País Vasco	48	Basauri	44
+ES	Castilla y León	34	PALENCIA	43
+ES	Comunidad de Madrid	17	Villanueva de la Cañada	43
+ES	Cataluña	08	Cerdanyola del Vallès	43
+ES	Cataluña	17	Lloret de Mar	43
+ES	Comunidad de Madrid	01	Arroyomolinos	42
+ES	Galicia	NULL	VILAGARCIA DE AROUSA	42
+ES	País Vasco	48	Portugalete	41
+ES	Cataluña	08	Malgrat de Mar	41
+ES	Castilla y León	24	LEON	41
+ES	País Vasco	48	Leioa	41
+BE	Bruselas-Capital	10	Bruxelles	40
+ES	Cataluña	08	Santa Perpètua de Mogoda	40
+ES	Cataluña	08	Sant Feliu de Llobregat	40
+ES	Cataluña	08	Vilafranca del Penedès	40
+ES	Galicia	NULL	PORRIÑO, O	39
+ES	País Vasco	48	Sestao	38
+ES	Cataluña	08	Viladecans	36
+ES	Cataluña	08	Sant Joan Despí	35
+ES	País Vasco	48	Durango	35
+ES	País Vasco	20	Errenteria	35
+ES	Cataluña	43	Salou	35
+ES	Cataluña	08	Sant Just Desvern	35
+ES	País Vasco	48	Erandio	34
+ES	Cataluña	08	Gavà	34
+ES	Castilla y León	49	ZAMORA	33
+ES	País Vasco	48	Derio	33
+ES	Cataluña	08	Sant Esteve Sesrovires	33
+ES	Galicia	NULL	ARTEIXO	33
+ES	País Vasco	48	Zamudio	32
+ES	Cataluña	08	Tordera	32
+ES	Cataluña	08	Montcada i Reixac	32
+ES	Cataluña	08	Franqueses del Vallès, les	32
+ES	Comunidad de Madrid	NULL	Alcorcón	32
+ES	Comunidad de Madrid	04	Ciempozuelos	32
+ES	Cataluña	08	Santa Coloma de Gramenet	31
+ES	Cataluña	17	Figueres	31
+ES	Cataluña	08	Ripollet	31
+ES	Cataluña	08	Sant Vicenç dels Horts	30
+ES	Cataluña	17	Blanes	30
+ES	País Vasco	20	Hernani	30
+ES	Cataluña	08	Esplugues de Llobregat	30
+ES	Comunidad de Madrid	13	San Lorenzo de El Escorial	30
+ES	Comunidad de Madrid	09	Navalcarnero	29
+ES	Comunidad de Madrid	02	Brunete	29
+ES	Cataluña	08	Palau-solità i Plegamans	29
+ES	Castilla y León	42	SORIA	29
+ES	Comunidad de Madrid	08	Mejorada del Campo	29
+ES	Cataluña	17	Castell d'Aro, Platja d'Aro i s'Agaró	28
+ES	Cataluña	17	Roses	28
+ES	Comunidad de Madrid	NULL	Parla	28
+ES	Cataluña	08	Castellar del Vallès	28
+ES	Comunidad de Madrid	06	Guadarrama	28
+ES	Comunidad de Madrid	15	Torrelodones	28
+ES	Comunidad de Madrid	28	Torrejón de Ardoz	28
+ES	Galicia	NULL	BOIRO	27
+ES	País Vasco	48	Amorebieta-Etxano	27
+ES	Comunidad de Madrid	07	Loeches	27
+ES	País Vasco	20	Hondarribia	26
+ES	País Vasco	01	Laudio/Llodio	26
+ES	Cataluña	08	Martorell	26
+ES	País Vasco	NULL	Elgoibar	26
+ES	Cataluña	08	Sant Celoni	26
+ES	Castilla y León	09	ARANDA DE DUERO	26
+ES	NULL	NULL	MIRANDA DE EBRO	26
+ES	Cataluña	08	Montornès del Vallès	26
+ES	Galicia	NULL	NIGRAN	25
+ES	Cataluña	08	Parets del Vallès	25
+ES	Comunidad de Madrid	NULL	Coslada	25
+ES	Comunidad de Madrid	06	Galapagar	25
+ES	NULL	NULL	SORIA	25
+ES	NULL	NULL	SEGOVIA	25
+ES	Cataluña	08	Sant Adrià de Besòs	24
+ES	Cataluña	43	Constantí	24
+ES	Cataluña	43	Valls	24
+ES	Comunidad de Madrid	00	Algete	24
+ES	Comunidad de Madrid	17	Villanueva del Pardillo	24
+ES	Cataluña	25	Tàrrega	24
+ES	País Vasco	48	Galdakao	24
+ES	País Vasco	20	Azpeitia	24
+ES	Galicia	NULL	MONFORTE	24
+ES	Cataluña	17	Palamós	23
+ES	Cataluña	08	Lliçà de Vall	23
+ES	Cataluña	08	Molins de Rei	23
+ES	Comunidad de Madrid	NULL	San Sebastián de los Reyes	23
+ES	Comunidad de Madrid	06	Griñón	23
+ES	Galicia	NULL	NARON	23
+ES	País Vasco	48	Ermua	23
+ES	Cataluña	08	Sant Sadurní d'Anoia	23
+ES	Cataluña	25	Balaguer	23
+ES	Cataluña	08	Santa Margarida i els Monjos	23
+ES	NULL	NULL	ZAMORA	23
+ES	Comunidad de Madrid	08	Meco	23
+ES	País Vasco	20	Eibar	23
+ES	Cataluña	43	Vandellòs i l'Hospitalet de l'Infant	22
+ES	Castilla y León	09	MIRANDA DE EBRO	22
+ES	Cataluña	08	Castelldefels	22
+ES	Cataluña	17	Palafrugell	22
+ES	Cataluña	17	Olot	22
+ES	País Vasco	20	Oiartzun	22
+ES	Galicia	NULL	CULLEREDO	22
+ES	Cataluña	08	Masnou, el	21
+FR	Gran Este	57	Thionville	21
+ES	Cataluña	08	Abrera	21
+ES	Cataluña	08	Sant Fruitós de Bages	20
+ES	Galicia	NULL	MOS	20
+ES	País Vasco	NULL	Bergara	20
+ES	Cataluña	17	Banyoles	20
+ES	Cataluña	08	Sant Quirze del Vallès	20
+FR	Gran Este	57	Stiring-Wendel	20
+ES	Comunidad de Madrid	NULL	Alcobendas	20
+ES	País Vasco	48	Valle de Trápaga-Trapagaran	20
+ES	País Vasco	48	Mungia	19
+ES	Cataluña	25	Cervera	19
+ES	Castilla y León	24	PONFERRADA	19
+ES	Cataluña	08	Sant Antoni de Vilamajor	19
+ES	Cataluña	17	Sant Feliu de Guíxols	19
+ES	País Vasco	48	Arrigorriaga	18
+ES	Comunidad de Madrid	05	Daganzo de Arriba	18
+ES	País Vasco	20	Azkoitia	18
+ES	Galicia	NULL	SAN CIBRAO DAS VIÑAS	18
+ES	Cataluña	25	Seu d'Urgell, la	18
+ES	Cataluña	08	Polinyà	18
+ES	País Vasco	20	Andoain	18
+ES	Cataluña	43	Vendrell, el	18
+ES	Comunidad de Madrid	10	Paracuellos de Jarama	18
+ES	Cataluña	08	Olèrdola	18
+ES	Comunidad de Madrid	17	Villalbilla	18
+ES	País Vasco	48	Loiu	18
+ES	Cataluña	43	Santa Oliva	17
+ES	Cataluña	08	Lliçà d'Amunt	17
+ES	Comunidad de Madrid	NULL	Rivas-Vaciamadrid	17
+ES	Cataluña	08	Torelló	17
+ES	País Vasco	20	Tolosa	17
+ES	Cataluña	17	Santa Coloma de Farners	17
+ES	NULL	NULL	PALENCIA	17
+ES	Cataluña	08	Cervelló	17
+ES	Cataluña	17	Caldes de Malavella	17
+ES	Cataluña	08	Argentona	17
+ES	Cataluña	17	Calonge i Sant Antoni	16
+ES	Cataluña	43	Ràpita, la	16
+ES	Castilla y León	47	ARROYO	16
+ES	Cataluña	43	Amposta	16
+ES	País Vasco	48	Bilbao	16
+ES	País Vasco	48	Iurreta	16
+ES	País Vasco	NULL	Sopela	16
+ES	País Vasco	48	Abadiño	16
+ES	País Vasco	NULL	Amurrio	15
+FR	Gran Este	57	Morhange	15
+ES	Comunidad de Madrid	07	Humanes de Madrid	15
+ES	Comunidad de Madrid	28	Collado Villalba	15
+ES	Galicia	NULL	ESTRADA, A	15
+ES	Cataluña	08	Sant Andreu de la Barca	15
+ES	NULL	NULL	ARANDA DE DUERO	15
+ES	País Vasco	48	Balmaseda	15
+ES	NULL	NULL	AVILA	15
+ES	Cataluña	08	Manlleu	15
+ES	Comunidad de Madrid	08	Manzanares el Real	15
+ES	Cataluña	08	Arenys de Mar	14
+ES	Cataluña	17	Jonquera, la	14
+ES	Cataluña	43	Cambrils	14
+ES	Cataluña	17	Bisbal d'Empordà, la	14
+ES	País Vasco	NULL	Oñati	14
+ES	Cataluña	25	Mollerussa	14
+UY	Lavalleja	30	Minas	14
+ES	NULL	NULL	PONFERRADA	14
+ES	Galicia	NULL	GROVE, O	14
+ES	País Vasco	20	Usurbil	14
+ES	Cataluña	43	Montblanc	14
+ES	Galicia	NULL	RIBADEO	14
+ES	País Vasco	48	Zierbena	14
+ES	País Vasco	48	Sondika	14
+ES	País Vasco	20	Lasarte-Oria	14
+ES	Cataluña	08	Montmeló	14
+ES	Galicia	NULL	LALIN	14
+ES	Cataluña	08	Pallejà	14
+ES	Cataluña	08	Vilassar de Dalt	14
+ES	País Vasco	20	Zarautz	14
+ES	País Vasco	01	Arratzua-Ubarrundia	14
+ES	País Vasco	20	Zumarraga	13
+ES	Cataluña	08	Gironella	13
+FR	Gran Este	57	Yutz	13
+ES	Cataluña	08	Ametlla del Vallès, l'	13
+ES	NULL	NULL	VILLADANGOS DEL PARAMO	13
+ES	Cataluña	08	Martorelles	13
+ES	Galicia	NULL	POBRA DO CARAMIÑAL	13
+ES	País Vasco	20	Pasaia	13
+ES	País Vasco	48	Gernika-Lumo	13
+ES	Comunidad de Madrid	NULL	Majadahonda	13
+ES	Cataluña	08	Sant Pere de Ribes	13
+ES	Cataluña	17	Riudellots de la Selva	13
+ES	Comunidad de Madrid	14	Soto del Real	13
+ES	Comunidad de Madrid	NULL	Las Rozas de Madrid	13
+ES	Galicia	NULL	PEREIRO DE AGUIAR	13
+ES	Cataluña	08	Roca del Vallès, la	13
+ES	Galicia	NULL	CARBALLO	13
+ES	Cataluña	08	Gurb	13
+ES	Galicia	NULL	AMES	13
+FR	Gran Este	57	Amnéville	12
+ES	Galicia	NULL	PONTES, AS	12
+FR	Gran Este	57	Forbach	12
+ES	Galicia	NULL	PONTEAREAS	12
+CH	Basilea-Campiña	40	Basel	12
+ES	Galicia	NULL	CEDEIRA	12
+ES	Galicia	NULL	MUGARDOS	12
+ES	Castilla y León	49	BENAVENTE	12
+UY	Salto	50	Salto	12
+ES	Comunidad de Madrid	28	Arganda del Rey	12
+ES	País Vasco	48	Elorrio	12
+ES	País Vasco	01	Legutio	12
+ES	Cataluña	08	Santa Maria de Palautordera	12
+ES	País Vasco	20	Ordizia	12
+ES	Galicia	NULL	SARRIA	12
+ES	Cataluña	08	Vilassar de Mar	12
+ES	Cataluña	08	Palafolls	12
+ES	País Vasco	20	Aretxabaleta	12
+ES	Castilla y León	47	MEDINA DEL CAMPO	12
+ES	Cataluña	17	Escala, l'	12
+ES	Cataluña	25	Bellpuig	12
+ES	País Vasco	48	Ortuella	12
+ES	Comunidad de Madrid	NULL	Colmenar Viejo	12
+ES	Galicia	NULL	FENE	12
+ES	País Vasco	NULL	Deba	12
+ES	Cataluña	08	Premià de Mar	12
+ES	Cataluña	08	Cabrera de Mar	12
+ES	Cataluña	08	Sentmenat	12
+ES	Cataluña	25	Naut Aran	12
+ES	Comunidad de Madrid	NULL	Valdemoro	12
+ES	Castilla y León	40	SAN ILDEFONSO O LA GRANJA	12
+ES	Cataluña	43	Arboç, l'	12
+ES	Cataluña	08	Òdena	12
+ES	Comunidad de Madrid	04	Collado Mediano	12
+ES	País Vasco	01	Iruraiz-Gauna	11
+ES	Cataluña	17	Peralada	11
+ES	Cataluña	08	Garriga, la	11
+ES	Comunidad de Madrid	00	Aldea del Fresno	11
+ES	País Vasco	20	Orio	11
+ES	Comunidad de Madrid	00	Álamo, El	11
+ES	Comunidad de Madrid	13	San Martín de la Vega	11
+ES	Cataluña	25	Guissona	11
+UY	Maldonado	20	Punta del Este	11
+ES	Cataluña	25	Vielha e Mijaran	11
+ES	Cataluña	43	Selva del Camp, la	11
+ES	Cataluña	17	Vilobí d'Onyar	11
+ES	Galicia	NULL	VILABOA	11
+ES	Galicia	NULL	REDONDELA	11
+ES	Cataluña	08	Súria	11
+ES	Comunidad de Madrid	28	San Fernando de Henares	11
+ES	Comunidad de Madrid	NULL	Algete	11
+ES	Comunidad de Madrid	09	Morata de Tajuña	11
+ES	País Vasco	48	Bermeo	11
+ES	Galicia	NULL	RIBEIRA	11
+ES	Comunidad de Madrid	28	Pinto	11
+ES	Cataluña	25	Borges Blanques, les	11
+ES	Galicia	15	VEDRA	10
+ES	Cataluña	25	Montferrer i Castellbò	10
+ES	País Vasco	20	Idiazabal	10
+ES	Cataluña	43	Deltebre	10
+CH	Basilea-Ciudad	41	Riehen	10
+FR	Gran Este	57	Sarreguemines	10
+ES	Comunidad de Madrid	16	Valdeolmos-Alalpardo	10
+ES	Cataluña	08	Calella	10
+ES	NULL	NULL	OLMEDO	10
+ES	Cataluña	08	Centelles	10
+ES	Galicia	NULL	BERGONDO	10
+ES	País Vasco	48	Igorre	10
+ES	Cataluña	17	Cassà de la Selva	10
+ES	Comunidad de Madrid	01	Alpedrete	10
+ES	Cataluña	08	Llinars del Vallès	10
+FR	Gran Este	57	Sarrebourg	10
+ES	Cataluña	08	Canet de Mar	10
+ES	Galicia	NULL	CERCEDA	10
+ES	Cataluña	17	Pals	10
+ES	Comunidad de Madrid	16	Valdemorillo	10
+ES	Cataluña	08	Matadepera	10
+ES	Cataluña	43	Morell, el	10
+ES	Cataluña	43	Ulldecona	10
+ES	Cataluña	43	Alcanar	10
+ES	Cataluña	43	Gandesa	10
+ES	Comunidad de Madrid	14	Sevilla la Nueva	10
+ES	Cataluña	17	Torroella de Montgrí	10
+ES	Cataluña	08	Sant Llorenç Savall	10
+ES	Galicia	NULL	FOZ	10
+ES	Cataluña	08	Masquefa	10
+FR	Gran Este	57	Sainte-Marie-aux-Chênes	10
+FR	Gran Este	57	Marange-Silvange	10
+ES	Cataluña	08	Pineda de Mar	10
+ES	Galicia	NULL	VIVEIRO	10
+ES	Cataluña	17	Sant Joan de les Abadesses	10
+ES	Comunidad de Madrid	NULL	Pozuelo de Alarcón	10
+ES	Galicia	NULL	VILALBA	10
+ES	Cataluña	43	Espluga de Francolí, l'	9
+ES	Cataluña	08	Pacs del Penedès	9
+ES	País Vasco	NULL	Lantarón	9
+ES	Galicia	NULL	CERVO	9
+ES	Cataluña	08	Santpedor	9
+ES	Cataluña	25	Alcarràs	9
+ES	Galicia	NULL	RIANXO	9
+ES	Cataluña	08	Cardedeu	9
+ES	País Vasco	NULL	Zalla	9
+ES	País Vasco	NULL	Beasain	9
+ES	Cataluña	08	Vacarisses	9
+ES	NULL	NULL	AGUILAR DE CAMPOO	9
+ES	Cataluña	17	Begur	9
+ES	Galicia	NULL	OUTEIRO DE REI	9
+ES	Cataluña	08	Teià	9
+ES	Galicia	NULL	VALDOVIÑO	9
+ES	País Vasco	48	Lezama	9
+ES	Cataluña	08	Esparreguera	9
+ES	País Vasco	NULL	Plentzia	9
+ES	País Vasco	20	Ibarra	9
+ES	Cataluña	08	Sallent	9
+ES	Galicia	NULL	OLEIROS	9
+ES	Cataluña	43	Bisbal del Penedès, la	9
+UY	Maldonado	20	Maldonado	9
+ES	País Vasco	48	Berango	9
+ES	Comunidad de Madrid	NULL	Humanes de Madrid	9
+ES	Cataluña	17	Riudarenes	9
+ES	Cataluña	43	Banyeres del Penedès	9
+ES	Cataluña	08	Vilanova del Camí	9
+ES	País Vasco	48	Etxebarri	9
+ES	Cataluña	08	Navàs	9
+ES	Cataluña	17	Tossa de Mar	9
+ES	Cataluña	25	Lladorre	9
+ES	Galicia	NULL	CARBALLIÑO, O	9
+ES	País Vasco	NULL	Legazpi	9
+ES	Cataluña	17	Puigcerdà	9
+ES	NULL	NULL	BOECILLO	9
+ES	Comunidad de Madrid	03	Camarma de Esteruelas	9
+ES	Cataluña	08	Olesa de Montserrat	9
+ES	Galicia	NULL	PADRON	9
+ES	Cataluña	25	Alpicat	9
+UY	Paysandú	60	Paysandú	9
+ES	Galicia	NULL	SILLEDA	9
+ES	Comunidad de Madrid	12	San Agustín del Guadalix	9
+ES	Castilla y León	37	CARBAJOSA DE LA SAGRADA	9
+UY	Colonia	70	Colonia del Sacramento	9
+ES	Cataluña	08	Berga	9
+ES	Cataluña	08	Sant Andreu de Llavaneres	9
+ES	Galicia	NULL	PINO, O	9
+FR	Gran Este	57	Richemont	8
+ES	Cataluña	43	Santa Coloma de Queralt	8
+ES	Cataluña	08	Sant Vicenç de Montalt	8
+ES	Cataluña	08	Seva	8
+ES	Comunidad de Madrid	05	Escorial, El	8
+ES	Castilla y León	47	LAGUNA DE DUERO	8
+ES	Cataluña	25	Almacelles	8
+ES	Comunidad de Madrid	28	Aranjuez	8
+ES	País Vasco	48	Lemoa	8
+ES	Cataluña	17	Port de la Selva, el	8
+ES	Galicia	NULL	CEE	8
+ES	NULL	NULL	ARROYO	8
+ES	Cataluña	25	Pobla de Segur, la	8
+ES	NULL	NULL	VILLAMURIEL DE CERRATO	8
+ES	Cataluña	08	Sant Martí de Tous	8
+ES	Cataluña	08	Caldes de Montbui	8
+FR	Gran Este	57	Petite-Rosselle	8
+ES	NULL	NULL	JUZBADO	8
+ES	Cataluña	08	Balsareny	8
+ES	Cataluña	17	Salt	8
+ES	Cataluña	08	Vallirana	8
+ES	Galicia	NULL	TOMIÑO	8
+ES	Comunidad de Madrid	13	San Martín de Valdeiglesias	8
+ES	Cataluña	08	Gualba	8
+ES	País Vasco	NULL	Güeñes	8
+FR	Gran Este	57	Bousse	8
+ES	Cataluña	25	Tremp	8
+ES	Castilla y León	49	TORO	8
+ES	Galicia	NULL	MARIN	8
+ES	Comunidad de Madrid	00	Ajalvir	8
+ES	Galicia	27	BURELA	8
+ES	Galicia	NULL	NOIA	8
+ES	País Vasco	20	Zumaia	8
+ES	Galicia	NULL	VERIN	8
+ES	Cataluña	17	Llançà	8
+ES	Comunidad de Madrid	03	Cercedilla	8
+ES	Cataluña	17	Amer	8
+ES	País Vasco	01	Iruña Oka/Iruña de Oca	8
+ES	Cataluña	08	Pobla de Claramunt, la	8
+ES	Galicia	NULL	VALGA	8
+ES	Galicia	NULL	ALLARIZ	8
+ES	Galicia	NULL	TUI	8
+ES	Comunidad de Madrid	14	Torrejón de la Calzada	8
+ES	Cataluña	17	Vall d'en Bas, la	8
+ES	Cataluña	08	Canovelles	8
+ES	Comunidad de Madrid	17	Villamanta	8
+ES	NULL	NULL	OLVEGA	7
+ES	Cataluña	25	Vall de Boí, la	7
+ES	Cataluña	17	Ripoll	7
+ES	Cataluña	43	Canonja, la	7
+ES	NULL	NULL	VALVERDE DEL MAJANO	7
+ES	Cataluña	08	Viladecavalls	7
+ES	Cataluña	08	Santa Susanna	7
+ES	Cataluña	08	Sant Salvador de Guardiola	7
+ES	Cataluña	17	Celrà	7
+ES	Comunidad de Madrid	05	Fresno de Torote	7
+ES	Cataluña	08	Monistrol de Montserrat	7
+ES	País Vasco	20	Antzuola	7
+ES	Galicia	32	VILAMARIN	7
+ES	País Vasco	20	Astigarraga	7
+ES	Cataluña	43	Ampolla, l'	7
+ES	Cataluña	08	Cardona	7
+ES	Cataluña	25	Linyola	7
+ES	Cataluña	17	Cadaqués	7
+ES	Cataluña	17	Sant Joan les Fonts	7
+ES	Cataluña	08	Avinyonet del Penedès	7
+ES	Cataluña	43	Torredembarra	7
+ES	Cataluña	08	Sant Vicenç de Torelló	7
+ES	Cataluña	08	Santa Eulàlia de Ronçana	7
+ES	Cataluña	17	Preses, les	7
+BE	Bruselas-Capital	11	Bruxelles	7
+ES	Galicia	NULL	LARACHA	7
+ES	Castilla y León	05	AREVALO	7
+ES	Galicia	NULL	OUTES	7
+ES	Cataluña	08	Cubelles	7
+ES	Cataluña	43	Catllar, el	7
+ES	País Vasco	20	Eskoriatza	7
+ES	Galicia	NULL	ORDES	7
+ES	Comunidad de Madrid	15	Torrelaguna	7
+ES	Cataluña	17	Arbúcies	7
+ES	Galicia	NULL	SANTA COMBA	7
+ES	NULL	NULL	BENAVENTE	7
+ES	Galicia	NULL	ARZUA	7
+ES	Cataluña	25	Soses	7
+ES	Cataluña	08	Castellgalí	7
+ES	Galicia	32	BARBADAS	7
+ES	Cataluña	17	Vilafant	7
+ES	Galicia	NULL	BETANZOS	7
+ES	Cataluña	08	Granada, la	7
+ES	País Vasco	20	Urnieta	7
+ES	NULL	NULL	CASTAÑARES	7
+ES	Galicia	NULL	MOAÑA	7
+ES	Comunidad de Madrid	04	Cobeña	7
+ES	Cataluña	43	Bellvei	7
+ES	País Vasco	NULL	Asparrena	7
+ES	NULL	NULL	ALMAZAN	7
+ES	Galicia	NULL	POIO	7
+ES	Galicia	NULL	GONDOMAR	7
+ES	Cataluña	08	Capellades	7
+ES	Galicia	NULL	SANXENXO	7
+ES	Cataluña	25	Miralcamp	7
+ES	País Vasco	01	Oyón-Oion	7
+ES	Galicia	NULL	CALDAS DE REIS	7
+ES	Castilla y León	40	FUENTEPELAYO	6
+ES	Cataluña	17	Castelló d'Empúries	6
+ES	Cataluña	08	Sant Iscle de Vallalta	6
+ES	Cataluña	25	Solsona	6
+FR	Gran Este	57	Serémange-Erzange	6
+ES	Cataluña	25	Artesa de Segre	6
+ES	Cataluña	08	Esquirol, l'	6
+ES	NULL	NULL	QUINTANILLA-SOBRESIERRA	6
+ES	Cataluña	08	Sant Pere de Torelló	6
+ES	NULL	NULL	COCA	6
+ES	NULL	NULL	Montevideo	6
+ES	Cataluña	25	Odèn	6
+ES	Galicia	NULL	MELIDE	6
+ES	Cataluña	17	Riells i Viabrea	6
+ES	Cataluña	17	Vilamalla	6
+ES	Galicia	NULL	BARCO DE VALDEORRAS, O	6
+ES	Cataluña	17	Queralbs	6
+ES	Cataluña	43	Sénia, la	6
+ES	NULL	NULL	ESPINAR (EL)	6
+ES	Castilla y León	01	MIRANDA DE EBRO	6
+FR	Gran Este	57	Courcelles-Chaussy	6
+ES	Cataluña	43	Albinyana	6
+ES	Cataluña	08	Bigues i Riells del Fai	6
+ES	Castilla y León	47	ZARATAN	6
+ES	Cataluña	08	Sant Pere de Vilamajor	6
+ES	País Vasco	48	Zaldibar	6
+ES	NULL	NULL	VALSAIN	6
+ES	Comunidad de Madrid	07	Hoyo de Manzanares	6
+ES	Cataluña	08	Llagosta, la	6
+FR	Gran Este	57	Basse-Ham	6
+ES	NULL	NULL	DUEÑAS	6
+ES	Comunidad de Madrid	NULL	NULL	6
+ES	Comunidad de Madrid	02	Buitrago del Lozoya	6
+ES	Cataluña	08	Castellví de Rosanes	6
+ES	Cataluña	17	Fornells de la Selva	6
+ES	Galicia	NULL	GUARDA, A	6
+ES	Cataluña	43	Riudoms	6
+ES	Comunidad de Madrid	06	Fuentidueña de Tajo	6
+ES	Galicia	NULL	SOUTOMAIOR	6
+ES	Cataluña	43	Roquetes	6
+ES	Cataluña	08	Torrelles de Llobregat	6
+ES	Cataluña	43	Calafell	6
+ES	NULL	NULL	ONZONILLA	6
+ES	Cataluña	08	Cabrera d'Anoia	6
+ES	Galicia	NULL	SADA	6
+ES	País Vasco	NULL	Abanto y Ciérvana-Abanto Zierbena	6
+ES	Galicia	NULL	MEIS	6
+ES	Cataluña	08	Alella	6
+ES	Galicia	NULL	CAMBRE	6
+ES	Cataluña	08	Avinyó	6
+ES	Galicia	NULL	CAMBADOS	6
+ES	Cataluña	25	Palau d'Anglesola, el	6
+ES	NULL	NULL	QUINTANADUEÑAS	6
+ES	País Vasco	48	Berriz	6
+ES	NULL	NULL	ISCAR	6
+ES	País Vasco	48	Larrabetzu	6
+ES	Comunidad de Madrid	18	Zarzalejo	6
+ES	Galicia	NULL	TEO	6
+ES	Cataluña	08	Roda de Ter	6
+ES	País Vasco	20	Getaria	6
+ES	Cataluña	25	Sort	6
+ES	Galicia	NULL	CORISTANCO	6
+ES	Comunidad de Madrid	18	Villarejo de Salvanés	6
+ES	Cataluña	17	Maçanet de la Selva	6
+ES	Comunidad de Madrid	NULL	Alpedrete	6
+ES	Galicia	NULL	MALPICA DE BERGANTIÑOS	6
+ES	Cataluña	08	Puig-reig	6
+ES	Cataluña	08	Mediona	6
+ES	Comunidad de Madrid	08	Miraflores de la Sierra	6
+ES	País Vasco	NULL	Laguardia	6
+ES	Comunidad de Madrid	28	Mejorada del Campo	6
+ES	Cataluña	43	Sant Jaume d'Enveja	6
+ES	Castilla y León	47	BOECILLO	6
+ES	Galicia	NULL	ABEGONDO	6
+ES	Castilla y León	40	VALVERDE DEL MAJANO	5
+FR	Gran Este	57	Fontoy	5
+ES	Cataluña	17	Pont de Molins	5
+ES	Cataluña	08	Ullastrell	5
+ES	Cataluña	08	Sant Vicenç de Castellet	5
+FR	Gran Este	57	Baerenthal	5
+ES	Galicia	NULL	CASTRO DE REI	5
+ES	Castilla y León	37	BEJAR	5
+ES	Cataluña	43	Móra d'Ebre	5
+ES	NULL	NULL	TORO	5
+ES	Comunidad de Madrid	04	Colmenarejo	5
+ES	Comunidad de Madrid	16	Velilla de San Antonio	5
+ES	Cataluña	08	Folgueroles	5
+ES	Cataluña	08	Pont de Vilomara i Rocafort, el	5
+ES	Cataluña	17	Bescanó	5
+ES	Cataluña	08	Sant Quirze de Besora	5
+ES	Cataluña	08	Artés	5
+ES	Cataluña	17	Hostalric	5
+ES	Galicia	NULL	MIÑO	5
+ES	Comunidad de Madrid	02	Berrueco, El	5
+ES	Cataluña	17	Toses	5
+ES	Comunidad de Madrid	04	Colmenar del Arroyo	5
+ES	Comunidad de Madrid	03	Cabrera, La	5
+ES	Cataluña	08	Badia del Vallès	5
+ES	Cataluña	25	Torrefarrera	5
+ES	País Vasco	NULL	Lezo	5
+ES	País Vasco	48	Muskiz	5
+ES	NULL	NULL	SAN ILDEFONSO O LA GRANJA	5
+ES	País Vasco	48	Lekeitio	5
+ES	Cataluña	17	Mont-ras	5
+ES	NULL	NULL	FREGENEDA (LA)	5
+ES	País Vasco	20	Beasain	5
+ES	Comunidad de Madrid	28	El Molar	5
+ES	NULL	NULL	MARUGAN	5
+ES	Cataluña	25	Sidamon	5
+ES	NULL	NULL	CORESES	5
+ES	Galicia	NULL	VIMIANZO	5
+ES	Cataluña	25	Sant Martí de Riucorb	5
+ES	Comunidad de Madrid	09	Moralzarzal	5
+ES	Cataluña	08	Dosrius	5
+ES	País Vasco	20	Berastegi	5
+ES	Comunidad de Madrid	06	Guadalix de la Sierra	5
+ES	NULL	NULL	BAÑEZA (LA)	5
+ES	NULL	NULL	SANTA MARTA DE TORMES	5
+ES	Cataluña	25	Térmens	5
+ES	Cataluña	17	Cornellà del Terri	5
+ES	Cataluña	08	Masies de Roda, les	5
+ES	Galicia	NULL	SALCEDA DE CASELAS	5
+ES	País Vasco	48	Boroa	5
+ES	Cataluña	17	Sils	5
+FR	Gran Este	57	Moyeuvre-Grande	5
+ES	Cataluña	43	Cunit	5
+ES	Cataluña	17	Vilablareix	5
+ES	Comunidad de Madrid	NULL	Villanueva de la Cañada	5
+ES	Galicia	15	NEDA	5
+ES	País Vasco	20	Asteasu	5
+ES	Cataluña	25	Bellver de Cerdanya	5
+ES	NULL	NULL	SAN ROMAN DE BEMBIBRE	5
+ES	País Vasco	20	Irura	5
+ES	Comunidad de Madrid	28	Paracuellos de Jarama	5
+FR	Gran Este	57	Fameck	5
+ES	Castilla y León	47	TUDELA DE DUERO	5
+ES	Comunidad de Madrid	14	Talamanca de Jarama	5
+ES	País Vasco	20	Ezkio-Itsaso	5
+ES	Galicia	NULL	XINZO DE LIMIA	5
+FR	Gran Este	57	Uckange	5
+ES	Castilla y León	34	DUEÑAS	5
+ES	Cataluña	08	Calaf	5
+ES	Galicia	NULL	CHANTADA	5
+ES	Cataluña	08	Castellterçol	5
+ES	Galicia	NULL	RUA, A	5
+ES	Galicia	NULL	OROSO	5
+ES	Cataluña	08	Tiana	5
+ES	Castilla y León	37	PEÑARANDA DE BRACAMONTE	5
+UY	Durazno	NULL	Centenario	5
+ES	Comunidad de Madrid	15	Torres de la Alameda	5
+ES	Comunidad de Madrid	28	San Martín de la Vega	5
+ES	País Vasco	01	Zigoitia	5
+ES	Cataluña	17	Breda	5
+ES	Galicia	36	COVELO, O	5
+ES	Galicia	NULL	BUEU	5
+ES	Cataluña	08	Piera	5
+ES	Comunidad de Madrid	28	Villalbilla	5
+ES	Cataluña	25	Rosselló	5
+ES	Cataluña	08	Gelida	5
+ES	País Vasco	20	Legorreta	5
+ES	NULL	NULL	VILLARCAYO	5
+ES	Comunidad de Madrid	03	Casarrubuelos	5
+ES	NULL	NULL	VENTA DE BAÑOS	5
+ES	Comunidad de Madrid	28	Camarma de Esteruelas	5
+ES	País Vasco	20	Olaberria	5
+ES	Comunidad de Madrid	09	Navacerrada	5
+ES	NULL	NULL	PORTILLO	5
+FR	Gran Este	57	Ay-sur-Moselle	5
+ES	Cataluña	43	Ametlla de Mar, l'	5
+ES	Cataluña	08	Montgat	5
+ES	Cataluña	08	Sant Fost de Campsentelles	5
+ES	NULL	NULL	AGREDA	4
+ES	Cataluña	25	Pont de Suert, el	4
+UY	Río Negro	65	Fray Bentos	4
+ES	Cataluña	25	Vilanova de la Barca	4
+ES	NULL	NULL	VIGO	4
+FR	Gran Este	57	Porcelette	4
+ES	País Vasco	20	Soraluze-Placencia de las Armas	4
+ES	NULL	NULL	GARRAY	4
+ES	Cataluña	08	Sant Pere de Riudebitlles	4
+ES	NULL	NULL	TABLADILLO	4
+ES	Cataluña	17	Forallac	4
+ES	Cataluña	08	Borredà	4
+ES	País Vasco	48	Karrantza Harana/Valle de Carranza	4
+ES	NULL	NULL	IBEAS DE JUARROS	4
+ES	Cataluña	43	Botarell	4
+ES	Cataluña	08	Balenyà	4
+ES	Cataluña	08	Olost	4
+ES	Galicia	NULL	PONTE-CALDELAS	4
+ES	Cataluña	08	Tona	4
+ES	Cataluña	25	Alguaire	4
+ES	Comunidad de Madrid	28	Tres Cantos	4
+ES	Cataluña	25	Golmés	4
+ES	Cataluña	43	Montbrió del Camp	4
+ES	Castilla y León	09	SALAS DE LOS INFANTES	4
+ES	Galicia	NULL	LOBIOS	4
+ES	Cataluña	25	Baix Pallars	4
+ES	Castilla y León	05	TIEMBLO (EL)	4
+ES	Cataluña	17	Montagut i Oix	4
+ES	País Vasco	20	Aduna	4
+ES	Cataluña	17	Sant Gregori	4
+FR	Gran Este	57	Argancy	4
+ES	Castilla y León	49	LEON	4
+ES	Cataluña	17	Porqueres	4
+ES	Galicia	NULL	PALAS DE REI	4
+ES	NULL	NULL	MEDINA DEL CAMPO	4
+ES	Galicia	32	COLES	4
+ES	Cataluña	08	Navarcles	4
+ES	Comunidad de Madrid	03	Cenicientos	4
+ES	Castilla y León	40	VALSAIN	4
+ES	País Vasco	48	Urduliz	4
+ES	Castilla y León	NULL	SANCHONUÑO	4
+ES	Cataluña	17	Sarrià de Ter	4
+ES	Cataluña	17	Camprodon	4
+ES	Cataluña	25	Gimenells i el Pla de la Font	4
+ES	Cataluña	25	Alcoletge	4
+ES	Cataluña	17	Vall de Bianya, la	4
+ES	Cataluña	43	Perafort	4
+ES	País Vasco	48	Busturia	4
+ES	Cataluña	17	Santa Cristina d'Aro	4
+ES	Cataluña	25	Sarroca de Bellera	4
+ES	Comunidad Valenciana	12	Castello de la Plana	4
+ES	Galicia	NULL	VILAMARTIN DE VALDEORRAS	4
+ES	Comunidad de Madrid	28	San Martín de Valdeiglesias	4
+ES	NULL	NULL	ASTORGA	4
+ES	Cataluña	25	Vilaller	4
+ES	Castilla y León	42	BURGO DE OSMA (EL)	4
+ES	Cataluña	25	Oliana	4
+ES	Cataluña	25	Sudanell	4
+ES	Cataluña	43	Morera de Montsant, la	4
+ES	Comunidad de Madrid	NULL	El Boalo-Cerceda-Mataelpino	4
+ES	Castilla y León	47	TORRELOBATON	4
+ES	NULL	NULL	CANDELEDA	4
+ES	NULL	NULL	COVARRUBIAS	4
+ES	Cataluña	43	Riba-roja d'Ebre	4
+ES	Cataluña	08	Collbató	4
+ES	Comunidad de Madrid	05	Fuente el Saz de Jarama	4
+ES	Castilla y León	24	BAÑEZA (LA)	4
+ES	País Vasco	20	Lazkao	4
+ES	País Vasco	48	Ea	4
+UY	Canelones	90	Santa Lucía	4
+ES	NULL	NULL	VILLAQUILAMBRE	4
+ES	Galicia	NULL	SOMOZAS	4
+ES	Galicia	NULL	PONTEDEUME	4
+ES	NULL	NULL	VIRGEN DEL CAMINO (LA)	4
+ES	Cataluña	08	Vallbona d'Anoia	4
+ES	Comunidad Valenciana	12	Benicarló	4
+ES	Cataluña	43	Santa Bàrbara	4
+ES	País Vasco	01	Campezo/Kanpezu	4
+ES	Cataluña	17	Sant Hilari Sacalm	4
+ES	Cataluña	17	Sant Julià de Ramis	4
+ES	Cataluña	08	Casserres	4
+ES	Galicia	NULL	NEGREIRA	4
+ES	Cataluña	08	Corbera de Llobregat	4
+ES	Castilla y León	47	PEÑAFIEL	4
+ES	Cataluña	25	Camarasa	4
+ES	NULL	NULL	MOJADOS	4
+ES	Cataluña	08	Santa Coloma de Cervelló	4
+ES	Galicia	NULL	XOVE	4
+ES	Cataluña	43	Aldea, l'	4
+ES	Comunidad de Madrid	28	Ciempozuelos	4
+ES	País Vasco	NULL	Agurain/Salvatierra	4
+ES	Galicia	NULL	MUROS	4
+ES	Cataluña	17	Quart	4
+ES	Galicia	15	BAÑA, A	4
+ES	País Vasco	48	Urduña/Orduña	4
+ES	Galicia	NULL	CANGAS	4
+ES	Cataluña	17	Vilademuls	4
+ES	Comunidad de Madrid	05	Estremera	4
+ES	Cataluña	08	Taradell	4
+ES	Comunidad de Madrid	03	Cadalso de los Vidrios	4
+ES	Cataluña	08	Font-rubí	4
+FR	Gran Este	57	Tressange	4
+ES	Comunidad de Madrid	11	Quijorna	4
+ES	Comunidad de Madrid	16	Valdilecha	4
+ES	Comunidad de Madrid	NULL	San Lorenzo de El Escorial	4
+ES	Cataluña	17	Cellera de Ter, la	4
+ES	Castilla y León	09	MEDINA DE POMAR	4
+ES	Galicia	NULL	DUMBRIA	4
+FR	Gran Este	57	Trémery	4
+ES	Cataluña	25	Tornabous	4
+ES	Cataluña	43	Freginals	4
+ES	Cataluña	08	Calldetenes	4
+ES	Cataluña	08	Castellolí	4
+ES	Galicia	NULL	PORTO DO SON	4
+UY	Canelones	15	Aeropuerto Internacional de Carrasco	4
+ES	Cataluña	43	Mont-roig del Camp	4
+ES	Cataluña	25	Montoliu de Lleida	4
+FR	Gran Este	57	Château-Salins	4
+ES	Cataluña	17	Colera	4
+ES	País Vasco	48	Markina-Xemein	4
+ES	País Vasco	20	Zizurkil	4
+ES	Cataluña	08	Sant Joan de Vilatorrada	4
+ES	Cataluña	17	Llagostera	4
+UY	Soriano	75	Mercedes	4
+ES	Comunidad de Madrid	28	Villanueva del Pardillo	4
+ES	Cataluña	17	Anglès	4
+ES	Cataluña	25	Bossòst	4
+ES	Cataluña	08	Vilobí del Penedès	4
+ES	Cataluña	25	Torres de Segre	4
+ES	Galicia	NULL	BARREIROS	4
+ES	Cataluña	25	Aitona	4
+ES	Comunidad de Madrid	28	Fuente el Saz de Jarama	4
+ES	Cataluña	17	Sant Jaume de Llierca	4
+ES	Cataluña	43	Batea	4
+ES	Cataluña	08	Castellbell i el Vilar	4
+ES	Comunidad Valenciana	12	Almassora	4
+ES	Cataluña	25	Ivars d'Urgell	4
+ES	Cataluña	43	Falset	4
+ES	Cataluña	25	Agramunt	4
+ES	Cataluña	25	Alins	4
+ES	Cataluña	25	Vall de Cardós	4
+ES	País Vasco	48	Galdames	4
+ES	Cataluña	25	Benavent de Segrià	4
+ES	Cataluña	43	Vinyols i els Arcs	4
+ES	Castilla y León	09	LEON	4
+ES	NULL	NULL	LERMA	4
+ES	NULL	NULL	SANCHONUÑO	4
+ES	Comunidad de Madrid	02	Bustarviejo	4
+ES	Galicia	NULL	CELANOVA	4
+ES	País Vasco	48	Orozko	4
+ES	Comunidad Valenciana	12	Borriana	4
+ES	Cataluña	17	Viladrau	4
+ES	País Vasco	48	Etxebarria	4
+ES	NULL	NULL	LAGUNA DE DUERO	4
+ES	Cataluña	43	Pla de Santa Maria, el	4
+ES	Cataluña	08	Subirats	4
+ES	Comunidad de Madrid	28	Torrelodones	4
+CH	Basilea-Ciudad	41	Bettingen	4
+ES	Cataluña	17	Cruïlles, Monells i Sant Sadurní de l'Heura	4
+ES	Galicia	NULL	PONTENOVA, A	4
+ES	Cataluña	43	Pontils	4
+ES	Comunidad de Madrid	28	Torres de la Alameda	3
+ES	NULL	NULL	OENCIA	3
+UY	Canelones	90	Canelones	3
+ES	Cataluña	08	Arenys de Munt	3
+ES	Galicia	36	ILLA DE AROUSA, A	3
+ES	Comunidad de Madrid	28	Velilla de San Antonio	3
+ES	Cataluña	08	Cercs	3
+ES	País Vasco	48	Dima	3
+ES	Comunidad de Madrid	NULL	Collado Mediano	3
+FR	Gran Este	57	Retonfey	3
+ES	Cataluña	08	Sant Llorenç d'Hortons	3
+ES	Cataluña	17	Campllong	3
+ES	Comunidad de Madrid	28	Colmenar de Oreja	3
+ES	País Vasco	48	Artea	3
+ES	NULL	NULL	VILLARES DE LA REINA	3
+ES	Cataluña	17	Agullana	3
+ES	País Vasco	48	Mallabia	3
+ES	Cataluña	17	Corçà	3
+ES	Galicia	NULL	BEGONTE	3
+ES	País Vasco	20	Alegia	3
+ES	Galicia	NULL	BRION	3
+ES	Galicia	NULL	RIBADUMIA	3
+ES	Cataluña	25	Bellvís	3
+ES	Cataluña	17	Ribes de Freser	3
+ES	Castilla y León	47	VILLABAÑEZ	3
+ES	País Vasco	48	Alonsotegi	3
+ES	Cataluña	43	Vilanova d'Escornalbou	3
+ES	País Vasco	20	Villabona	3
+ES	Cataluña	08	Molsosa, la	3
+ES	Castilla y León	24	ASTORGA	3
+ES	Comunidad de Madrid	28	Villaviciosa de Odón	3
+ES	NULL	NULL	SALAS DE LOS INFANTES	3
+ES	NULL	NULL	VILLAREJO DE ORBIGO	3
+ES	Cataluña	43	Cabra del Camp	3
+ES	Cataluña	43	Cornudella de Montsant	3
+ES	Galicia	NULL	RIBADAVIA	3
+ES	Galicia	36	CATOIRA	3
+ES	Galicia	NULL	CABANAS	3
+ES	Cataluña	43	Roda de Berà	3
+ES	Cataluña	08	Hostalets de Pierola, els	3
+ES	Galicia	NULL	MONDOÑEDO	3
+ES	Galicia	NULL	BOQUEIXON	3
+ES	Castilla y León	05	FONTIVEROS	3
+ES	País Vasco	01	Alegría-Dulantzi	3
+ES	Galicia	NULL	PONTECESO	3
+FR	Gran Este	57	Schœneck	3
+ES	Cataluña	25	Almenar	3
+ES	Cataluña	25	Maials	3
+ES	Cataluña	25	Bellcaire d'Urgell	3
+ES	NULL	NULL	ALDEAMAYOR DE SAN MARTIN	3
+ES	NULL	NULL	CARBAJOSA DE LA SAGRADA	3
+ES	NULL	NULL	NARROS DE CUELLAR	3
+ES	Galicia	NULL	FRIOL	3
+FR	Gran Este	57	La Maxe	3
+ES	Galicia	NULL	CAMARIÑAS	3
+ES	Cataluña	25	Albesa	3
+ES	Galicia	NULL	PORTOMARIN	3
+ES	Galicia	NULL	LAZA	3
+ES	NULL	NULL	PANCORBO	3
+ES	Galicia	NULL	NOGUEIRA DE RAMUIN	3
+ES	Cataluña	43	Secuita, la	3
+UY	Canelones	91	La Tahona	3
+ES	Cataluña	25	Talarn	3
+ES	NULL	NULL	SECA (LA)	3
+ES	País Vasco	48	Muxika	3
+ES	Cataluña	25	Arbeca	3
+ES	Cataluña	08	Jorba	3
+ES	Comunidad de Madrid	28	Daganzo de Arriba	3
+ES	Castilla y León	40	COCA	3
+ES	NULL	NULL	BARCO DE AVILA (EL)	3
+ES	Cataluña	08	Cabanyes, les	3
+ES	NULL	NULL	SARRACIN	3
+ES	NULL	NULL	FONCEBADON	3
+ES	Castilla y León	47	SECA (LA)	3
+ES	Cataluña	43	Pratdip	3
+ES	Cataluña	17	Alp	3
+ES	Cataluña	25	Albagés, l'	3
+ES	NULL	NULL	BAÑA (LA)	3
+FR	Gran Este	57	Morsbach	3
+ES	Comunidad de Madrid	03	Campo Real	3
+ES	Cataluña	43	Pallaresos, els	3
+ES	NULL	NULL	NAVALMANZANO	3
+ES	País Vasco	NULL	Berantevilla	3
+ES	Cataluña	17	Llers	3
+ES	Castilla y León	40	NAVALMANZANO	3
+ES	NULL	NULL	VILLANUEVA DE DUERO	3
+ES	Cataluña	43	Borges del Camp, les	3
+ES	Cataluña	17	Sant Ferriol	3
+ES	Cataluña	25	Juncosa	3
+ES	NULL	NULL	BRIEVA-VICOLOZANO	3
+ES	NULL	NULL	SIMANCAS	3
+ES	Cataluña	25	Os de Balaguer	3
+ES	Cataluña	43	Alfara de Carles	3
+ES	NULL	NULL	SANTO TOMAS DE LAS OLLAS	3
+ES	Andalucía	NULL	NULL	3
+ES	Cataluña	08	Sant Cebrià de Vallalta	3
+ES	Comunidad de Madrid	11	Perales de Tajuña	3
+ES	Cataluña	08	Fogars de Montclús	3
+ES	NULL	NULL	ZARATAN	3
+ES	Cataluña	08	Santa Maria d'Oló	3
+ES	Cataluña	08	Sant Bartomeu del Grau	3
+ES	Cataluña	43	Sarral	3
+ES	Cataluña	17	Portbou	3
+ES	Cataluña	17	Sant Pau de Segúries	3
+ES	NULL	NULL	SANTOVENIA DE PISUERGA	3
+FR	Gran Este	57	Aumetz	3
+ES	País Vasco	20	Donostia / San Sebastián	3
+ES	Cataluña	43	Piles, les	3
+ES	Cataluña	43	Alforja	3
+ES	Cataluña	25	Albi, l'	3
+ES	Cataluña	17	Sant Pere Pescador	3
+ES	Castilla y León	49	VILLARALBO	3
+ES	Comunidad de Madrid	28	Pedrezuela	3
+ES	NULL	NULL	BABILAFUENTE	3
+FR	Gran Este	57	Jury	3
+ES	Galicia	NULL	SANDIAS	3
+FR	Gran Este	57	Rettel	3
+ES	Comunidad de Madrid	28	Moralzarzal	3
+ES	Galicia	NULL	ZAS	3
+ES	NULL	NULL	BURGO DE OSMA (EL)	3
+ES	Comunidad Valenciana	12	Vall d'Uixó	3
+ES	Cataluña	08	Begues	3
+ES	Galicia	NULL	PEDRAFITA	3
+ES	Cataluña	25	Anglesola	3
+ES	NULL	NULL	TORDESILLAS	3
+ES	NULL	NULL	TRIGUEROS DEL VALLE	3
+ES	Cataluña	08	Carme	3
+ES	País Vasco	48	Aulesti	3
+ES	Galicia	NULL	LOURENZA	3
+ES	Galicia	NULL	BAÑOS DE MOLGAS	3
+ES	Galicia	NULL	CARRAL	3
+ES	Cataluña	08	Perafita	3
+ES	Cataluña	17	Brunyola i Sant Martí Sapresa	3
+ES	NULL	NULL	BEMBIBRE	3
+ES	Comunidad Valenciana	12	Castello de la Plana (Diputación)	3
+ES	Castilla y León	42	GOLMAYO	3
+ES	País Vasco	NULL	Urkabustaiz	3
+ES	Cataluña	08	Saldes	3
+ES	Cataluña	43	Tivissa	3
+ES	Comunidad de Madrid	13	Santa María de la Alameda	3
+ES	Cataluña	08	Papiol, el	3
+ES	Cataluña	25	Peramola	3
+FR	Gran Este	57	Valmont	3
+ES	Cataluña	25	Granja d'Escarp, la	3
+ES	Cataluña	17	Sant Feliu de Buixalleu	3
+ES	Cataluña	43	Corbera d'Ebre	3
+ES	Galicia	27	PARADELA	3
+ES	Comunidad de Madrid	28	Cobeña	3
+ES	País Vasco	20	Altzo	3
+ES	Cataluña	17	Campdevànol	3
+FR	Gran Este	57	Grosbliederstroff	3
+ES	NULL	NULL	FUENTEPELAYO	3
+ES	Cataluña	25	Seròs	3
+ES	Cataluña	43	Xerta	3
+ES	Cataluña	08	Torrelavit	3
+ES	Cataluña	25	Penelles	3
+ES	Castilla y León	NULL	SALAMANCA	3
+UY	San José	80	San José	3
+ES	Comunidad de Madrid	28	Ajalvir	3
+ES	Comunidad de Madrid	NULL	Valdemorillo	3
+ES	NULL	NULL	MUDRIAN	3
+ES	Cataluña	25	Avellanes i Santa Linya, les	3
+ES	NULL	NULL	MONTORIO	3
+ES	Cataluña	08	Sant Quintí de Mediona	3
+ES	Cataluña	08	Vallgorguina	3
+ES	Galicia	NULL	BARALLA	3
+ES	Comunidad de Madrid	NULL	El Escorial	3
+ES	Cataluña	17	Setcases	3
+ES	País Vasco	20	Elgeta	3
+ES	Cataluña	08	Castellcir	3
+ES	Galicia	NULL	LAXE	3
+ES	Cataluña	25	Torre de Cabdella, la	3
+ES	Cataluña	25	Sunyer	3
+ES	País Vasco	NULL	Urretxu	3
+ES	Comunidad de Madrid	28	Meco	3
+ES	Cataluña	17	Besalú	3
+ES	Cataluña	25	Alcanó	3
+ES	Cataluña	25	Àger	3
+FR	Gran Este	57	Volmerange-les-Mines	3
+ES	Castilla y León	42	OLVEGA	3
+ES	Comunidad Valenciana	12	Alcala de Xivert	3
+ES	Canarias	38	Vienne	3
+ES	Cataluña	17	Santa Pau	3
+ES	Galicia	NULL	CARIÑO	3
+ES	Comunidad de Madrid	28	Chinchón	3
+ES	Comunidad de Madrid	28	Navalcarnero	3
+ES	Cataluña	08	Vilada	3
+ES	Cataluña	08	Mura	3
+ES	Comunidad de Madrid	NULL	Miraflores de la Sierra	3
+ES	Cataluña	43	Vilalba dels Arcs	3
+ES	Cataluña	25	Torregrossa	3
+ES	Cataluña	08	Vilanova del Vallès	3
+FR	Gran Este	57	Pournoy-la-Chétive	3
+ES	NULL	NULL	ARTEIXO	3
+ES	Comunidad Valenciana	12	Almenara	3
+ES	País Vasco	NULL	Ayala/Aiara	3
+ES	Cataluña	43	Fatarella, la	3
+ES	Comunidad Valenciana	12	Sant Joan de Moró	3
+ES	Cataluña	08	Castell de l'Areny	3
+ES	Galicia	NULL	SAN CRISTOVO DE CEA	3
+ES	Galicia	NULL	CURTIS	3
+ES	NULL	NULL	SERRADA	3
+ES	País Vasco	NULL	Bernedo	3
+FR	Gran Este	57	Creutzwald	3
+ES	País Vasco	48	Gatika	3
+UY	Rivera	40	Rivera	3
+ES	País Vasco	20	Ikaztegieta	3
+ES	Galicia	15	COIROS	3
+ES	NULL	NULL	CUELLAR	3
+ES	Galicia	NULL	ROIS	3
+ES	Comunidad de Madrid	11	Pezuela de las Torres	3
+ES	Galicia	NULL	BAIONA	3
+ES	Comunidad de Madrid	10	Nuevo Baztán	3
+ES	Cataluña	17	Tallada d'Empordà, la	2
+FR	Gran Este	57	Rémering-lès-Puttelange	2
+ES	País Vasco	20	Mendaro	2
+ES	Castilla y León	NULL	VAL DE SAN LORENZO	2
+FR	Gran Este	57	Kerbach	2
+ES	Cataluña	25	Bell-lloc d'Urgell	2
+ES	NULL	NULL	POLA DE GORDON (LA)	2
+ES	País Vasco	48	Areatza	2
+ES	Cataluña	25	Puigverd de Lleida	2
+ES	Castilla y León	49	MONFARRACINOS	2
+ES	NULL	NULL	VALDELAFUENTE	2
+ES	Galicia	NULL	PEROXA, A	2
+ES	Castilla y León	40	CANTALEJO	2
+ES	Castilla y León	24	ARMUNIA	2
+ES	Castilla y León	47	MATAPOZUELOS	2
+ES	NULL	NULL	CARRIZO DE LA RIBERA	2
+ES	Castilla y León	40	SANTA MARIA LA REAL DE NIEVA	2
+ES	NULL	NULL	RIEGO DE LA VEGA	2
+UY	Canelones	15	Ciudad de la Costa	2
+ES	Cataluña	25	Torà	2
+UY	San José	80	Ciudad del Plata	2
+ES	NULL	NULL	SAN PEDRO MANRIQUE	2
+ES	Comunidad de Madrid	28	Robledo de Chavela	2
+ES	Cataluña	25	Coll de Nargó	2
+FR	Gran Este	57	Kuntzig	2
+ES	Castilla y León	40	HONTANARES DE ERESMA	2
+ES	Cataluña	43	Masllorenç	2
+UY	Canelones	15	Barra de Carrasco	2
+FR	Gran Este	57	Ottonville	2
+ES	NULL	NULL	SANTO DOMINGO DE PIRON	2
+ES	NULL	NULL	ALDEHUELAS (LAS)	2
+ES	NULL	NULL	SOTO DE LA VEGA	2
+ES	Cataluña	08	Rubió	2
+ES	NULL	NULL	VALDEFRESNO	2
+ES	Comunidad de Madrid	08	Moraleja de Enmedio	2
+ES	Cataluña	08	Pobla de Lillet, la	2
+ES	NULL	NULL	MARTIHERRERO	2
+ES	Comunidad de Madrid	NULL	Galapagar	2
+ES	NULL	NULL	TUREGANO	2
+ES	Castilla y León	47	VIANA DE CEGA	2
+ES	Cataluña	17	Palol de Revardit	2
+ES	Cataluña	25	Valls d'Aguilar, les	2
+ES	Galicia	NULL	CENLLE	2
+ES	Galicia	15	TOQUES	2
+ES	País Vasco	20	Elduain	2
+ES	NULL	NULL	CARUCEDO	2
+ES	Cataluña	43	Rocafort de Queralt	2
+ES	Cataluña	43	Argentera, l'	2
+ES	Galicia	NULL	ALFOZ	2
+ES	NULL	NULL	TUBILLA DEL AGUA	2
+ES	NULL	NULL	BRAÑUELAS	2
+ES	Cataluña	08	Santa Margarida de Montbui	2
+ES	NULL	NULL	GUMIEL DE IZAN	2
+ES	NULL	NULL	TORTOLES DE ESGUEVA	2
+ES	NULL	NULL	BEJAR	2
+ES	Castilla y León	47	ISCAR	2
+ES	Cataluña	08	Tavèrnoles	2
+ES	Castilla y León	42	COVALEDA	2
+ES	NULL	NULL	PEÑARANDA DE BRACAMONTE	2
+ES	Comunidad de Madrid	NULL	Canencia	2
+ES	Comunidad de Madrid	28	Campo Real	2
+ES	NULL	NULL	BASCONCILLOS DEL TOZO	2
+ES	Cataluña	25	Rialp	2
+ES	Galicia	NULL	FORCAREI	2
+FR	Gran Este	57	Metz	2
+ES	NULL	NULL	MONTEJOS DEL CAMINO	2
+ES	Cataluña	08	Malla	2
+ES	Comunidad Valenciana	12	Betxí	2
+ES	Cataluña	43	Febró, la	2
+ES	NULL	NULL	PUEBLA DE SANABRIA	2
+ES	NULL	NULL	BALTANAS	2
+ES	NULL	NULL	HOYO DE PINARES (EL)	2
+ES	Cataluña	08	Santa Maria de Merlès	2
+ES	NULL	NULL	VILLALOBON	2
+ES	Comunidad de Madrid	28	Sevilla la Nueva	2
+ES	Galicia	NULL	BEARIZ	2
+ES	Comunidad de Madrid	NULL	Patones	2
+ES	Castilla y León	40	NAVA DE LA ASUNCION	2
+ES	NULL	NULL	TROBAJO DEL CERECEDO	2
+ES	País Vasco	01	Labastida/Bastida	2
+ES	Cataluña	25	Bassella	2
+ES	Cataluña	17	Fontcoberta	2
+ES	Cataluña	08	Santa Fe del Penedès	2
+ES	Galicia	NULL	CABANA	2
+UY	Treinta y Tres	33	Treinta y Tres	2
+ES	Castilla y León	40	ESPINAR (EL)	2
+ES	Castilla y León	42	MEDINACELI	2
+ES	Comunidad de Madrid	28	Cercedilla	2
+ES	Comunidad de Madrid	10	Pedrezuela	2
+ES	NULL	NULL	HERRERA DE PISUERGA	2
+ES	Cataluña	17	Maçanet de Cabrenys	2
+ES	Cataluña	25	Torrelameu	2
+ES	NULL	NULL	TROBAJO DEL CAMINO	2
+FR	Gran Este	57	Volstroff	2
+ES	Castilla y León	47	COGECES DEL MONTE	2
+ES	Comunidad de Madrid	28	Cubas de la Sagra	2
+ES	NULL	NULL	PARANDONES	2
+ES	Comunidad de Madrid	28	La Cabrera	2
+ES	Castilla y León	05	NAVALUENGA	2
+ES	País Vasco	48	Ibarrangelu	2
+ES	Castilla y León	40	ALDEASOÑA	2
+ES	Comunidad de Madrid	28	Carabaña	2
+ES	Comunidad de Madrid	90	Lozoyuela-Navas-Sieteiglesias	2
+ES	Cataluña	25	Vilanova de Meià	2
+UY	Maldonado	20	La Barra	2
+ES	Castilla y León	47	PEDRAJA DE PORTILLO (LA)	2
+ES	Galicia	32	AVION	2
+ES	Castilla y León	40	TRESCASAS	2
+ES	Comunidad de Madrid	13	Santorcaz	2
+ES	Cataluña	17	Vila-sacra	2
+ES	Galicia	36	PONTECESURES	2
+ES	NULL	NULL	BOCIGAS	2
+ES	País Vasco	NULL	Arraia-Maeztu	2
+ES	NULL	NULL	SOTILLO DE LA ADRADA	2
+ES	País Vasco	20	Elgoibar	2
+ES	NULL	NULL	POSADA DE VALDEON	2
+ES	Castilla y León	40	RIAZA	2
+FR	Gran Este	57	Siersthal	2
+ES	Cataluña	08	Fígols	2
+ES	Cataluña	17	Ullà	2
+ES	Comunidad Valenciana	12	Catí	2
+ES	Cataluña	25	Riu de Cerdanya	2
+ES	Cataluña	25	Fuliola, la	2
+ES	Cataluña	17	Ordis	2
+ES	País Vasco	48	Ugao-Miraballes	2
+ES	Comunidad Valenciana	12	Benassal	2
+ES	País Vasco	NULL	Artziniega	2
+ES	NULL	NULL	SORIHUELA	2
+ES	Galicia	NULL	VILA DE CRUCES	2
+UY	Colonia	70	Nueva Palmira	2
+ES	Comunidad de Madrid	NULL	Navalafuente	2
+UY	Canelones	14	La Tahona	2
+ES	Castilla y León	40	LOSA (LA)	2
+ES	Cataluña	17	Flaçà	2
+ES	Cataluña	25	Guingueta d'Àneu, la	2
+ES	Castilla y León	09	PEDROSA	2
+ES	Cataluña	17	Esponellà	2
+ES	Cataluña	43	Salomó	2
+ES	Castilla y León	47	LANGAYO	2
+ES	Cataluña	43	Mas de Barberans	2
+ES	Galicia	NULL	BOVEDA	2
+ES	Comunidad de Madrid	NULL	Venturada	2
+ES	Comunidad de Madrid	28	Buitrago del Lozoya	2
+ES	Galicia	NULL	MORAÑA	2
+FR	Gran Este	57	Kappelkinger	2
+ES	Castilla y León	05	ARENAS DE SAN PEDRO	2
+ES	NULL	NULL	VILLADECANES	2
+ES	NULL	NULL	ARENAS DE SAN PEDRO	2
+ES	Cataluña	25	Soriguera	2
+ES	Galicia	NULL	TRABADA	2
+UY	Colonia	70	Tarariras	2
+ES	Cataluña	17	Llanars	2
+ES	Cataluña	43	Nou de Gaià, la	2
+ES	NULL	NULL	OÑA	2
+ES	País Vasco	48	Forua	2
+FR	Gran Este	57	Manom	2
+FR	Gran Este	57	Folkling	2
+ES	Cataluña	17	Vilabertran	2
+ES	Cataluña	25	Llardecans	2
+FR	Gran Este	57	Rozérieulles	2
+ES	NULL	NULL	AÑE	2
+ES	Comunidad de Madrid	NULL	Montejo de la Sierra	2
+ES	NULL	NULL	TEJADILLA	2
+ES	NULL	NULL	CALVARRASA DE ABAJO	2
+ES	Galicia	NULL	MONTERROSO	2
+ES	Castilla y León	49	SANZOLES	2
+ES	NULL	NULL	DOÑINOS DE SALAMANCA	2
+ES	Cataluña	17	Borrassà	2
+ES	NULL	NULL	SAN FELIZ DE TORIO	2
+ES	Cataluña	25	Castellserà	2
+ES	Galicia	NULL	MASIDE	2
+ES	Galicia	36	BARRO	2
+ES	Comunidad Valenciana	12	Traiguera	2
+ES	Cataluña	25	Juneda	2
+ES	Galicia	NULL	OUROL	2
+ES	Cataluña	08	Pontons	2
+ES	Cataluña	17	Albons	2
+ES	Cataluña	43	Rourell, el	2
+ES	Cataluña	17	Tortellà	2
+ES	Cataluña	43	Creixell	2
+FR	Gran Este	57	Hauconcourt	2
+ES	Cataluña	43	Sant Jaume dels Domenys	2
+ES	Castilla y León	47	SAN MIGUEL DEL PINO	2
+ES	País Vasco	48	Gorliz	2
+ES	Galicia	NULL	MACEDA	2
+FR	Gran Este	57	Œting	2
+ES	Castilla y León	47	TORDESILLAS	2
+ES	País Vasco	NULL	Cervantes	2
+ES	Cataluña	17	Cabanelles	2
+ES	Comunidad de Madrid	NULL	Colmenarejo	2
+ES	NULL	NULL	RASA (LA)	2
+ES	Cataluña	17	Garrigoles	2
+ES	NULL	NULL	SANTOVENIA DE LA VALDONCINA	2
+ES	Galicia	NULL	GUITIRIZ	2
+ES	Cataluña	08	Pujalt	2
+ES	NULL	NULL	CASTROJERIZ	2
+ES	Cataluña	17	Fortià	2
+ES	Castilla y León	40	PRADENA	2
+ES	Castilla y León	34	AGUILAR DE CAMPOO	2
+ES	Castilla y León	47	MEDINA DE RIOSECO	2
+ES	Galicia	NULL	CASTROVERDE	2
+UY	Canelones	90	La Paz	2
+ES	Castilla y León	NULL	VALLADOLID	2
+ES	Castilla y León	34	FUENTES DE VALDEPERO	2
+ES	País Vasco	20	Jauregi	2
+ES	Cataluña	08	Pla del Penedès, el	2
+ES	Castilla y León	49	PORTO	2
+ES	Galicia	NULL	POL	2
+ES	Comunidad de Madrid	28	Villamanrique de Tajo	2
+ES	Cataluña	25	Almatret	2
+FR	Gran Este	57	Plappeville	2
+ES	NULL	NULL	QUINTANILLA DE ONESIMO	2
+ES	Galicia	15	MESIA	2
+ES	Castilla y León	49	SAN CRISTOBAL DE ENTREVIÑAS	2
+ES	País Vasco	48	Amoroto	2
+ES	NULL	NULL	PEDRAJA DE PORTILLO (LA)	2
+ES	Cataluña	25	Ponts	2
+ES	NULL	NULL	PINAREJOS	2
+ES	Cataluña	08	Aiguafreda	2
+ES	NULL	NULL	TREVAGO	2
+ES	Cataluña	17	Far d'Empordà, el	2
+ES	País Vasco	48	Ondarroa	2
+ES	País Vasco	NULL	Gordexola	2
+ES	Cataluña	17	Vidreres	2
+ES	Cataluña	25	Vallbona de les Monges	2
+ES	Comunidad Valenciana	12	Torreblanca	2
+ES	Cataluña	43	Guiamets, els	2
+ES	País Vasco	48	Artzentales	2
+ES	NULL	NULL	MARTIN MUÑOZ DE LA DEHESA	2
+FR	Gran Este	57	Saulny	2
+ES	NULL	NULL	CASTROMIL	2
+ES	Comunidad de Madrid	28	Los Santos de la Humosa	2
+ES	Cataluña	43	Pobla de Massaluca, la	2
+ES	Castilla y León	24	NISTAL	2
+ES	NULL	NULL	VALVERDE DE LA VIRGEN	2
+ES	Comunidad de Madrid	03	Cervera de Buitrago	2
+ES	Castilla y León	NULL	ZAMORA	2
+ES	Cataluña	43	Alcover	2
+ES	Galicia	NULL	SALVATERRA	2
+ES	País Vasco	NULL	Kuartango	2
+ES	Galicia	NULL	ENTRIMO	2
+ES	Cataluña	17	Fontanals de Cerdanya	2
+ES	NULL	NULL	HONTORIA DE CERRATO	2
+ES	País Vasco	48	Sopuerta	2
+ES	Comunidad Valenciana	12	Borriol	2
+ES	NULL	NULL	SANTA EUFEMIA DEL BARCO	2
+ES	Cataluña	17	Castellfollit de la Roca	2
+ES	Cataluña	17	Llambilles	2
+ES	Cataluña	08	Masies de Voltregà, les	2
+ES	Comunidad Valenciana	12	Vall d'alba	2
+ES	Castilla y León	09	PUEBLA DE ARGANZON (LA)	2
+ES	NULL	NULL	CANEDO	2
+ES	Galicia	NULL	RODEIRO	2
+ES	Cataluña	25	Corbins	2
+ES	País Vasco	20	Aia	2
+ES	Cataluña	25	Ribera d'Ondara	2
+ES	Cataluña	17	Cervià de Ter	2
+ES	Castilla y León	47	ALDEAMAYOR DE SAN MARTIN	2
+ES	Cataluña	43	Móra la Nova	2
+ES	Cataluña	08	Moià	2
+ES	Cataluña	17	Llívia	2
+ES	Cataluña	25	Castellnou de Seana	2
+ES	Cataluña	43	Vilallonga del Camp	2
+ES	NULL	NULL	VALDORROS	2
+ES	Cataluña	08	Lluçà	2
+ES	NULL	NULL	VILLABLINO	2
+ES	Cataluña	08	Sant Cugat Sesgarrigues	2
+FR	Gran Este	57	Ars-Laquenexy	2
+ES	Cataluña	43	Passanant i Belltall	2
+UY	Maldonado	20	Pan de Azúcar	2
+ES	Cataluña	43	Riudecols	2
+ES	Cataluña	25	Isona i Conca Dellà	2
+FR	Gran Este	57	Schmittviller	2
+ES	Cataluña	25	Alfés	2
+ES	Castilla y León	NULL	MURIEL DE ZAPARDIEL	2
+ES	País Vasco	NULL	Lasarte-Oria	2
+ES	País Vasco	48	Bakio	2
+ES	NULL	NULL	ALIJA DEL INFANTADO	2
+ES	NULL	NULL	POBLADURA DE LAS REGUERAS	2
+ES	Galicia	15	ARANGA	2
+ES	Cataluña	43	Torre de Fontaubella, la	2
+ES	NULL	NULL	NULL	2
+ES	NULL	NULL	VILAGARCIA DE AROUSA	2
+FR	Gran Este	57	Walscheid	2
+ES	Galicia	NULL	BOIMORTO	2
+ES	NULL	NULL	SANTA CRUZ DEL TOZO	2
+ES	Comunidad Valenciana	12	Nules	2
+ES	Cataluña	17	Boadella i les Escaules	2
+ES	Comunidad de Madrid	28	Moraleja de Enmedio	2
+ES	Cataluña	08	Brull, el	2
+ES	País Vasco	01	Vitoria-Gasteiz	2
+ES	Comunidad de Madrid	28	El Berrueco	2
+ES	NULL	NULL	VILLOSLADA	2
+ES	Castilla y León	40	CUELLAR	2
+ES	NULL	NULL	CEBREROS	2
+ES	Galicia	NULL	CAÑIZA, A	2
+ES	Cataluña	08	Sant Martí Sesgueioles	2
+ES	Cataluña	25	Albatàrrec	2
+UY	Río Negro	NULL	Otra	2
+ES	NULL	NULL	SAN JUSTO DE LA VEGA	2
+FR	Gran Este	57	Malroy	2
+UY	Rocha	27	Rocha	2
+ES	Cataluña	08	Fonollosa	2
+ES	Cataluña	17	Sant Feliu de Pallerols	2
+ES	Castilla y León	40	OTERO DE HERREROS	2
+FR	Gran Este	57	Jouy-aux-Arches	2
+ES	NULL	NULL	TORRECABALLEROS	2
+ES	Cataluña	25	Espot	2
+ES	NULL	NULL	TUDELA DE DUERO	2
+ES	NULL	NULL	ATAPUERCA	2
+ES	Castilla y León	NULL	CELADA DEL CAMINO	2
+ES	Cataluña	17	Sant Julià del Llor i Bonmatí	2
+FR	Gran Este	57	Rezonville-Vionville	2
+ES	Cataluña	17	Maià de Montcal	2
+ES	Castilla y León	47	QUINTANILLA DE ONESIMO	2
+ES	Cataluña	43	Galera, la	2
+ES	País Vasco	48	Ispaster	2
+ES	Comunidad de Madrid	28	Tielmes	2
+ES	Comunidad de Madrid	NULL	Rascafría	2
+ES	NULL	NULL	SAELICES EL CHICO	2
+ES	Comunidad Valenciana	12	Sant Mateu	2
+ES	País Vasco	01	Ribera Baja/Erriberabeitia	2
+ES	Comunidad de Madrid	NULL	Lozoyuela-Navas-Sieteiglesias	2
+ES	Comunidad de Madrid	28	Valdetorres de Jarama	2
+ES	Cataluña	17	Das	2
+ES	País Vasco	00	Amorebieta-Etxano	2
+ES	Castilla y León	47	MAYORGA	2
+ES	Comunidad de Madrid	28	Villa del Prado	2
+UY	Canelones	90	Las Piedras	2
+ES	Comunidad de Madrid	08	Molinos, Los	2
+FR	Gran Este	57	Francaltroff	2
+ES	Cataluña	08	Sant Martí d'Albars	2
+ES	Cataluña	25	Soleràs, el	2
+UY	Canelones	91	Pando	2
+ES	Castilla y León	47	VILLAVERDE DE MEDINA	2
+ES	País Vasco	20	Zestoa	2
+ES	Castilla y León	40	TORRECABALLEROS	2
+ES	Castilla y León	42	ARCOS DE JALON	2
+ES	NULL	NULL	MATARROSA DEL SIL	2
+ES	Castilla y León	40	AREVALO	2
+ES	NULL	NULL	CARDEÑADIJO	2
+ES	Cataluña	08	Sant Julià de Vilatorta	2
+ES	NULL	NULL	Paysandú	2
+FR	Gran Este	57	Hambach	2
+ES	NULL	NULL	CASAVIEJA	2
+ES	Cataluña	43	Ulldemolins	2
+FR	Gran Este	57	Téterchen	2
+ES	Comunidad Valenciana	12	Soneja	2
+ES	NULL	NULL	NAVALENO	2
+ES	Castilla y León	34	VILLAMURIEL DE CERRATO	2
+ES	Cataluña	17	Planes d'Hostoles, les	2
+ES	Comunidad de Madrid	28	Valdeolmos-Alalpardo	2
+FR	Gran Este	57	Zetting	2
+ES	NULL	NULL	VILLALBA DE LOSA	2
+ES	Cataluña	08	Guardiola de Berguedà	2
+ES	Comunidad Valenciana	12	Lucena del Cid	2
+FR	Gran Este	57	Coin-lès-Cuvry	2
+ES	Castilla y León	09	VILLARCAYO	2
+ES	Comunidad Valenciana	12	Segorbe	2
+UY	Canelones	15	Lagomar	2
+ES	Cataluña	17	Armentera, l'	2
+ES	NULL	NULL	VALDEPIELAGO	2
+ES	Cataluña	25	Castell de Mur	2
+ES	Comunidad de Madrid	28	Villar del Olmo	2
+ES	Cataluña	17	Cabanes	2
+ES	País Vasco	NULL	Elburgo/Burgelu	2
+FR	Gran Este	57	Laning	2
+UY	Durazno	97	Durazno	2
+ES	Cataluña	08	Rajadell	2
+ES	Castilla y León	37	SANTA MARTA DE TORMES	2
+ES	Cataluña	25	Gavet de la Conca	2
+ES	Cataluña	43	Godall	2
+ES	Castilla y León	37	VILLARES DE LA REINA	2
+ES	Comunidad de Madrid	28	Talamanca de Jarama	2
+ES	Comunidad de Madrid	28	Torrelaguna	2
+ES	Cataluña	17	Massanes	2
+ES	Castilla y León	49	VENIALBO	2
+ES	NULL	NULL	VIZMALO	2
+ES	Comunidad de Madrid	12	Rozas de Puerto Real	2
+ES	Cataluña	25	Pinós	2
+ES	Cataluña	08	Cabrils	2
+ES	Castilla y León	24	SAN ANDRES DEL RABANEDO	2
+ES	Cataluña	43	Masdenverge	2
+ES	País Vasco	01	Okondo	2
+ES	Galicia	NULL	AMOEIRO	2
+ES	NULL	NULL	MADRIGALEJO DEL MONTE	2
+ES	Galicia	NULL	CARNOTA	2
+ES	Cataluña	43	Castellvell del Camp	2
+ES	NULL	NULL	CEREZO DE RIO TIRON	2
+ES	Castilla y León	47	VILLARMENTERO DE ESGUEVA	2
+ES	Castilla y León	47	SARDON DE DUERO	2
+ES	Cataluña	25	Torre-serona	2
+ES	Castilla y León	09	VILLARIEZO	2
+ES	Galicia	NULL	CARBALLEDA DE AVIA	2
+UY	Tacuarembó	NULL	Tacuarembó	2
+ES	Cataluña	08	Callús	2
+ES	Cataluña	08	Prats de Rei, els	2
+ES	NULL	NULL	AREVALO	2
+ES	NULL	NULL	PEÑAFIEL	2
+ES	Galicia	15	FRADES	2
+ES	Cataluña	43	Vimbodí i Poblet	2
+ES	NULL	NULL	RASO (EL)	2
+ES	Castilla y León	40	MARUGAN	2
+ES	Cataluña	08	Castellar del Riu	2
+ES	Cataluña	08	Palma de Cervelló, la	2
+ES	Galicia	NULL	FONSAGRADA, A	2
+ES	Galicia	NULL	VEIGA, A	2
+ES	Cataluña	08	Sant Hipòlit de Voltregà	2
+ES	Cataluña	25	Nalec	2
+ES	Castilla y León	42	DURUELO DE LA SIERRA	2
+ES	Galicia	NULL	OIA	2
+ES	Castilla y León	37	VILLAMAYOR	2
+ES	Cataluña	08	Rupit i Pruit	2
+UY	Tacuarembó	45	Tacuarembó	2
+FR	Gran Este	57	Puttelange-lès-Thionville	2
+ES	Cataluña	25	Alamús, els	2
+ES	Cataluña	25	Vila-sana	2
+FR	Gran Este	57	Haute-Vigneulles	2
+ES	Cataluña	08	Montmaneu	2
+ES	Cataluña	08	Llacuna, la	2
+ES	NULL	NULL	CERVERA DE PISUERGA	2
+ES	Castilla y León	37	LEON	2
+ES	Cataluña	25	Bellmunt d'Urgell	2
+ES	Castilla y León	42	Montbrison	2
+ES	Cataluña	08	Castellfollit de Riubregós	2
+ES	Comunidad de Madrid	28	Lozoya	2
+ES	Cataluña	43	Maspujols	2
+ES	Cataluña	25	Vilamòs	2
+ES	Cataluña	43	Mont-ral	2
+ES	Comunidad de Madrid	17	Villaconejos	2
+ES	Comunidad de Madrid	28	Villarejo de Salvanés	2
+ES	Cataluña	25	Omells de na Gaia, els	2
+ES	NULL	NULL	CABRILLANES	2
+ES	Comunidad de Madrid	28	El Vellón	2
+ES	Galicia	NULL	DODRO	2
+ES	Comunidad de Madrid	28	Loeches	2
+ES	País Vasco	NULL	Maruri-Jatabe	2
+ES	NULL	NULL	ROBLA (LA)	2
+FR	Gran Este	57	Rosselange	2
+ES	Comunidad de Madrid	09	Navalafuente	2
+ES	Galicia	NULL	VALADOURO, O	2
+ES	Cataluña	25	Sant Guim de Freixenet	2
+ES	NULL	NULL	AZADINOS	2
+FR	Gran Este	57	Kédange-sur-Canner	2
+ES	NULL	NULL	FERRERUELA DE TABARA	2
+ES	Castilla y León	34	VENTA DE BAÑOS	2
+ES	Comunidad de Madrid	28	Morata de Tajuña	2
+ES	Cataluña	25	Omellons, els	2
+FR	Gran Este	57	Garrebourg	2
+ES	Cataluña	17	Argelaguer	2
+ES	Galicia	NULL	TABOADA	2
+ES	Cataluña	08	Bagà	2
+ES	NULL	NULL	PESQUERA DE DUERO	2
+ES	NULL	NULL	NORA DEL RIO (LA)	2
+ES	NULL	NULL	ZAPARDIEL DE LA RIBERA	2
+ES	Galicia	NULL	MEIRA	2
+ES	NULL	NULL	GOLMAYO	2
+UY	Canelones	15	El Pinar	2
+ES	NULL	NULL	VALLORIA	2
+ES	NULL	NULL	CORUÑA, A	2
+ES	Comunidad Valenciana	12	Alcudia de Veo	2
+ES	Cataluña	43	Garidells, els	2
+ES	Castilla y León	05	BURGOHONDO	2
+FR	Gran Este	57	Lorry-Mardigny	2
+ES	Comunidad de Madrid	NULL	Boadilla del Monte	2
+ES	Comunidad de Madrid	NULL	Hoyo de Manzanares	2
+ES	Galicia	NULL	SAN SADURNIÑO	2
+ES	NULL	NULL	SANCHIDRIAN	2
+ES	Comunidad Valenciana	12	La Vilavella	2
+ES	Cataluña	08	Vilalba Sasserra	2
+UY	Canelones	15	Montevideo	2
+ES	Cataluña	25	Alfarràs	2
+ES	Galicia	NULL	INCIO, O	2
+ES	NULL	NULL	GARCIHERNANDEZ	2
+ES	Cataluña	17	Sant Aniol de Finestres	2
+ES	Cataluña	17	Pau	2
+ES	Comunidad Valenciana	12	Alcora	2
+ES	NULL	NULL	NIGRAN	2
+ES	Cataluña	43	Tivenys	2
+UY	Florida	94	Florida	2
+ES	NULL	NULL	MEDULAS (LAS)	2
+FR	Gran Este	57	Macheren	2
+ES	País Vasco	48	Berriatua	2
+ES	Comunidad de Madrid	14	Serranillos del Valle	2
+ES	Galicia	36	PAZOS DE BORBEN	2
+ES	Galicia	NULL	QUIROGA	2
+ES	Cataluña	17	Ullastret	2
+ES	Cataluña	25	Verdú	2
+ES	Galicia	NULL	CARTELLE	1
+ES	Cataluña	17	Sales de Llierca	1
+FR	Gran Este	57	Fleisheim	1
+ES	NULL	NULL	CEREZO DE ABAJO	1
+ES	Cataluña	08	Collsuspina	1
+ES	Galicia	NULL	ARES	1
+ES	NULL	NULL	VILLAVENDIMIO	1
+ES	Cataluña	17	Riumors	1
+FR	Gran Este	57	Rochonvillers	1
+ES	NULL	NULL	QUINTANILLA DE SOMOZA	1
+FR	Gran Este	57	Desseling	1
+ES	NULL	NULL	BURGOHONDO	1
+ES	Cataluña	08	Sant Mateu de Bages	1
+ES	Cataluña	08	Sant Quirze Safaja	1
+ES	Cataluña	43	Vilella Alta, la	1
+ES	Castilla y León	40	TABLADILLO	1
+ES	Cataluña	17	Darnius	1
+ES	Cataluña	17	Torrent	1
+ES	Comunidad Valenciana	25	Pinós	1
+ES	Castilla y León	24	FRESNO DE LA VEGA	1
+ES	Comunidad Valenciana	12	Benlloc	1
+ES	NULL	NULL	ROBLEDO DE LA VALDONCINA	1
+ES	Cataluña	43	Riudecanyes	1
+ES	NULL	NULL	ALBA DE TORMES	1
+ES	NULL	NULL	VILLAJIMENA	1
+FR	Gran Este	57	Charly-Oradour	1
+FR	Gran Este	57	Schalbach	1
+ES	NULL	NULL	CIRUELOS DE CERVERA	1
+ES	NULL	NULL	JIMENEZ DE JAMUZ	1
+ES	Comunidad Valenciana	12	San Rafael del Rio	1
+ES	Cataluña	17	Bellcaire d'Empordà	1
+FR	Gran Este	57	Henriville	1
+ES	Comunidad Valenciana	12	Fanzara	1
+ES	Cataluña	17	Ventalló	1
+ES	NULL	NULL	YANGUAS DE ERESMA	1
+ES	NULL	NULL	BENAVIDES DE ORBIGO	1
+ES	País Vasco	NULL	Buenos Aires 2	1
+ES	NULL	NULL	TEJERA (LA)	1
+ES	Comunidad Valenciana	12	Castellnovo	1
+ES	Cataluña	08	Tagamanent	1
+ES	Castilla y León	47	MONTEMAYOR DE PILILLA	1
+ES	NULL	NULL	VILLAMAYOR	1
+ES	Castilla y León	NULL	ALDEANUEVA DEL CODONAL	1
+ES	Castilla y León	NULL	SAMBOAL	1
+ES	Castilla y León	40	NAVARES DE LAS CUEVAS	1
+ES	Comunidad Valenciana	12	Montán	1
+ES	País Vasco	20	Beraun	1
+ES	Cataluña	43	Vallmoll	1
+ES	Castilla y León	24	Saint Privat en Périgord	1
+ES	NULL	NULL	AGUASAL	1
+ES	NULL	NULL	CORTIGUERA	1
+ES	NULL	NULL	ARLANZON	1
+ES	Galicia	32	XUNQUEIRA DE AMBIA	1
+ES	NULL	NULL	GALENDE	1
+ES	NULL	NULL	HERRIN DE CAMPOS	1
+ES	NULL	NULL	LANGUILLA	1
+ES	País Vasco	NULL	Ordizia	1
+ES	Castilla y León	40	SAN CRISTOBAL DE CUELLAR	1
+ES	Cataluña	17	Mieres	1
+ES	Cataluña	25	Lles de Cerdanya	1
+ES	Castilla y León	09	BELORADO	1
+ES	Castilla y León	NULL	SANTA MARIA DEL CAMPO	1
+ES	NULL	NULL	SAN MARTIN DE VALVENI	1
+ES	Castilla y León	49	VILLANUEVA DEL CAMPO	1
+ES	NULL	NULL	VILLAVIUDAS	1
+ES	NULL	NULL	NOGALES DE PISUERGA	1
+ES	Cataluña	17	Albanyà	1
+ES	NULL	NULL	ARCOS	1
+ES	Cataluña	25	Vilanova de l'Aguda	1
+ES	País Vasco	NULL	Aizarnazabal	1
+ES	Castilla y León	09	BRIVIESCA	1
+ES	NULL	NULL	PALACIOS DE LA VALDUERNA	1
+ES	NULL	NULL	ALGADEFE	1
+ES	País Vasco	NULL	Gautegiz Arteaga	1
+ES	Castilla y León	47	LEON	1
+ES	NULL	NULL	PALAZUELOS DE MUÑO	1
+ES	Comunidad Valenciana	12	Vilafames	1
+ES	Cataluña	08	Fogars de la Selva	1
+ES	Cataluña	17	Mollet de Peralada	1
+ES	Castilla y León	40	MOZONCILLO	1
+ES	NULL	NULL	LLANOS DE ALBA	1
+ES	Castilla y León	49	CHANOS	1
+ES	Comunidad Valenciana	12	Càlig	1
+ES	Cataluña	43	Pobla de Mafumet, la	1
+ES	Castilla y León	37	MONTALVO (EL)	1
+ES	Castilla y León	NULL	LEZANA DE MENA	1
+ES	Comunidad de Madrid	28	Serranillos del Valle	1
+ES	NULL	NULL	CARBONERO EL MAYOR	1
+ES	Castilla y León	40	CILLERUELO DE SAN MAMES	1
+ES	Castilla y León	49	PIAS	1
+FR	Gran Este	57	Moyeuvre-Petite	1
+ES	Castilla y León	49	ARRABALDE	1
+ES	Cataluña	08	Rellinars	1
+ES	NULL	NULL	TORRELOBATON	1
+ES	Comunidad Valenciana	12	Aín	1
+ES	Castilla y León	09	FUENTESPINA	1
+ES	Castilla y León	40	CANTIMPALOS	1
+ES	Cataluña	25	Massoteres	1
+ES	NULL	NULL	VILLAVAQUERIN	1
+ES	NULL	NULL	VID (LA)	1
+UY	Canelones	14	Paso Carrasco	1
+ES	Galicia	NULL	RIOS	1
+FR	Gran Este	57	Hilbesheim	1
+ES	NULL	NULL	DONHIERRO	1
+ES	NULL	NULL	ARMUNIA	1
+ES	Castilla y León	09	QUINTANILLA-PEDRO ABARCA	1
+ES	NULL	NULL	CASTROGONZALO	1
+ES	Castilla y León	24	TORAL DE LOS GUZMANES	1
+ES	Castilla y León	40	TIZNEROS	1
+ES	Castilla y León	49	FERMOSELLE	1
+ES	NULL	NULL	MAGAZ DE ABAJO	1
+ES	NULL	NULL	CAIN DE VALDEON	1
+ES	NULL	NULL	JEMENUÑO	1
+FR	Gran Este	57	Fénétrange	1
+ES	Cataluña	25	Ribera d'Urgellet	1
+FR	Gran Este	57	Fixem	1
+ES	Cataluña	17	Vidrà	1
+FR	Gran Este	57	Neunkirchen-lès-Bouzonville	1
+ES	País Vasco	48	Kortezubi	1
+ES	Cataluña	25	Valls de Valira, les	1
+ES	NULL	NULL	VILLASANTE	1
+ES	País Vasco	NULL	Antezana/Andetxa	1
+ES	Castilla y León	24	VALPORQUERO DE TORIO	1
+ES	NULL	NULL	CALABAZAS	1
+ES	País Vasco	48	Ereño	1
+ES	Comunidad de Madrid	17	Villamantilla	1
+ES	NULL	NULL	MEDINACELI	1
+ES	Cataluña	25	Bòrdes, Es	1
+ES	Cataluña	25	Bovera	1
+ES	NULL	NULL	CALAHORRA DE BOEDO	1
+ES	Castilla y León	24	VILLAGATON	1
+ES	Cataluña	25	Belianes	1
+ES	Cataluña	17	Foixà	1
+ES	Castilla y León	49	CARBAJALES DE ALBA	1
+FR	Gran Este	57	Failly	1
+ES	Castilla y León	49	PUEBLA DE SANABRIA	1
+FR	Gran Este	57	Holacourt	1
+ES	NULL	NULL	VILLARALBO	1
+ES	Castilla y León	05	POYALES DEL HOYO	1
+ES	Castilla y León	24	CHOZAS DE ABAJO	1
+ES	Cataluña	25	Sanaüja	1
+ES	Comunidad Valenciana	12	Culla	1
+ES	Comunidad de Madrid	28	Valdelaguna	1
+ES	Galicia	NULL	MELON	1
+ES	Comunidad Valenciana	12	Castell de Cabres	1
+ES	Castilla y León	42	SAN LEONARDO DE YAGÜE	1
+ES	Castilla y León	NULL	ATAPUERCA	1
+UY	Maldonado	20	San Rafael - El Placer	1
+ES	País Vasco	NULL	Saratxo	1
+ES	Comunidad Valenciana	12	Pobla de Benifassà (Coratxà)	1
+ES	NULL	NULL	MEGECES	1
+ES	NULL	NULL	CERNEGULA	1
+ES	Cataluña	08	Alpens	1
+ES	Comunidad Valenciana	12	Castillo de Villamalefa	1
+ES	Castilla y León	49	MORERUELA DE TABARA	1
+ES	Galicia	NULL	TRASMIRAS	1
+ES	Castilla y León	NULL	VILLANUEVA DE GUMIEL	1
+ES	NULL	NULL	SAN MAMES DE BURGOS	1
+ES	Castilla y León	40	SAN PEDRO DE GAILLOS	1
+ES	NULL	NULL	CAMPASPERO	1
+FR	Gran Este	57	Metzing	1
+ES	NULL	NULL	VILLABAÑEZ	1
+ES	NULL	NULL	VILLARDECIERVOS	1
+ES	Castilla y León	NULL	HORTIGÜELA	1
+ES	Galicia	NULL	VIANA DO BOLO	1
+ES	Castilla y León	24	VILLAQUEJIDA	1
+FR	Gran Este	57	Romelfing	1
+ES	País Vasco	20	Amezketa	1
+ES	Castilla y León	NULL	RUBLACEDO DE ABAJO	1
+ES	NULL	NULL	CABALLAR	1
+FR	Gran Este	57	Metzervisse	1
+ES	Cataluña	43	Vilabella	1
+ES	NULL	NULL	SAN ADRIAN DEL VALLE	1
+ES	Comunidad Valenciana	12	Les Coves de Vinromà	1
+ES	Castilla y León	47	PINAR DE ANTEQUERA	1
+ES	Cataluña	43	Conesa	1
+ES	Comunidad Valenciana	12	Pobla de Benifassà (Ballestar)	1
+ES	NULL	NULL	RAMACASTAÑAS	1
+ES	Cataluña	25	Vinaixa	1
+ES	Castilla y León	NULL	VALLESA DE LA GUAREÑA	1
+ES	Castilla y León	40	REBOLLO	1
+ES	Galicia	NULL	CASTRO CALDELAS	1
+ES	Cataluña	25	Ivars de Noguera	1
+FR	Gran Este	57	Guébestroff	1
+ES	Castilla y León	NULL	VADILLO DE LA GUAREÑA	1
+ES	Castilla y León	NULL	TORNEROS DE LA VALDERIA	1
+ES	Castilla y León	09	QUINTANA DEL PIDIO	1
+ES	Castilla y León	09	TORDOMAR	1
+ES	Cataluña	17	Vilallonga de Ter	1
+ES	NULL	NULL	SAN CRISTOBAL DE ENTREVIÑAS	1
+ES	NULL	NULL	SANTA MARIA RIBARREDONDA	1
+ES	Cataluña	17	Osor	1
+ES	Galicia	32	VILARDEVOS	1
+FR	Gran Este	57	Loutzviller	1
+ES	Comunidad Valenciana	12	Bejís	1
+ES	Castilla y León	34	AMPUDIA	1
+ES	Castilla y León	NULL	TEJADA	1
+ES	Castilla y León	47	CASTRODEZA	1
+ES	Castilla y León	37	GALLEGOS DE SOLMIRON	1
+ES	NULL	NULL	PARADINAS	1
+ES	Castilla y León	NULL	CAMPO DE CUELLAR	1
+ES	Castilla y León	NULL	SAN VITERO	1
+ES	Castilla y León	47	VILLALBA DE LA LOMA	1
+ES	País Vasco	NULL	Segura	1
+ES	NULL	NULL	CORRECILLAS	1
+ES	Cataluña	43	Forès	1
+ES	Cataluña	25	Ciutadilla	1
+ES	Cataluña	25	Prats i Sansor	1
+ES	Comunidad Valenciana	12	Olocau del Rey	1
+FR	Gran Este	57	Saint-Jean-de-Bassel	1
+ES	Cataluña	43	Benifallet	1
+ES	Cataluña	25	Salàs de Pallars	1
+ES	Comunidad de Madrid	02	Brea de Tajo	1
+ES	Cataluña	25	Castelldans	1
+ES	Cataluña	43	Puigpelat	1
+ES	Cataluña	25	Artesa de Lleida	1
+ES	País Vasco	48	Sangroniz	1
+ES	Castilla y León	47	VILLANUBLA	1
+ES	Galicia	NULL	TOURO	1
+ES	Comunidad de Madrid	12	Rascafría	1
+ES	NULL	NULL	AGUILAFUENTE	1
+ES	NULL	NULL	GARRAFE DE TORIO	1
+ES	Comunidad Valenciana	12	Arañuel	1
+ES	Cataluña	43	Paüls	1
+ES	País Vasco	NULL	Algorta	1
+ES	Cataluña	25	Les	1
+ES	Comunidad de Madrid	06	Hiruela, La	1
+UY	Maldonado	NULL	Manantiales	1
+ES	Galicia	NULL	PETIN	1
+ES	Cataluña	08	Sora	1
+ES	Comunidad Valenciana	12	Cabanes	1
+ES	Castilla y León	40	SOTILLO	1
+FR	Gran Este	57	Montois-la-Montagne	1
+ES	País Vasco	20	Lizartza	1
+ES	NULL	NULL	VALENCIA DE DON JUAN	1
+ES	País Vasco	20	Zaldibia	1
+ES	Comunidad Valenciana	12	Xert	1
+ES	Comunidad Valenciana	12	Torrechiva	1
+FR	Gran Este	57	Rémilly	1
+ES	Cataluña	17	Ultramort	1
+ES	País Vasco	20	Abaltzisketa	1
+ES	Castilla y León	NULL	GUMIEL DE IZAN	1
+ES	Castilla y León	24	VILLAOBISPO DE LAS REGUERAS	1
+FR	Gran Este	57	Vic-sur-Seille	1
+ES	País Vasco	20	Leintz-Gatzaga	1
+ES	NULL	NULL	VILVIESTRE DEL PINAR	1
+ES	Comunidad de Madrid	28	Valdilecha	1
+ES	Comunidad de Madrid	02	Cabanillas de la Sierra	1
+ES	País Vasco	48	Agirre	1
+FR	Gran Este	57	Merten	1
+ES	Castilla y León	NULL	ROYUELA DE RIO FRANCO	1
+ES	Cataluña	17	Sant Jordi Desvalls	1
+ES	Castilla y León	09	SEDANO	1
+ES	País Vasco	NULL	Berango	1
+ES	NULL	NULL	MONFARRACINOS	1
+ES	NULL	NULL	SAN MIGUEL DEL ARROYO	1
+ES	Cataluña	43	Altafulla	1
+ES	Comunidad Valenciana	12	El Toro	1
+ES	Castilla y León	09	QUINTANILLA DE LA MATA	1
+ES	Comunidad Valenciana	12	Forcall	1
+FR	Gran Este	57	Hallering	1
+ES	Comunidad Valenciana	12	Tirig	1
+ES	NULL	NULL	HORNILLOS DE ERESMA	1
+ES	Castilla y León	09	VILLAMAYOR DE LOS MONTES	1
+ES	Castilla y León	40	CASTROJIMENO	1
+ES	Castilla y León	NULL	SALVADOR DE ZAPARDIEL	1
+ES	Castilla y León	NULL	CABAÑAS DE SAYAGO	1
+ES	Castilla y León	NULL	BRAZACORTA	1
+ES	País Vasco	NULL	Zierbena	1
+ES	Cataluña	25	Prullans	1
+ES	Cataluña	43	Masroig, el	1
+ES	Cataluña	17	Gombrèn	1
+ES	Castilla y León	24	CASTRO DEL CONDADO	1
+ES	Comunidad Valenciana	12	Pina de Montalgrao	1
+ES	Castilla y León	49	PELEAS DE ABAJO	1
+ES	Castilla y León	NULL	RIOFRIO DE ALISTE	1
+ES	Castilla y León	09	VALDORROS	1
+ES	Castilla y León	NULL	BALBASES (LOS)	1
+ES	Castilla y León	NULL	CASTROBOL	1
+ES	Castilla y León	34	GRIJOTA	1
+ES	NULL	NULL	BARBADILLO DE HERREROS	1
+ES	Castilla y León	NULL	GOMEZSERRACIN	1
+ES	Comunidad de Madrid	15	Valdemaqueda	1
+ES	NULL	NULL	ARDONCINO	1
+ES	NULL	NULL	VILLALBILLA DE BURGOS	1
+ES	Castilla-La Mancha	45	ZAMORA	1
+ES	NULL	NULL	VIZMANOS	1
+ES	Comunidad de Madrid	28	Titulcia	1
+ES	Castilla y León	NULL	LANGA DE DUERO	1
+ES	Cataluña	17	Campelles	1
+ES	Cataluña	08	Gaià	1
+ES	Galicia	NULL	SOBER	1
+ES	Cataluña	17	Sant Joan de Mollet	1
+ES	NULL	NULL	CIGUÑUELA	1
+UY	Paysandú	60	Quebracho	1
+ES	Cataluña	43	Vallfogona de Riucorb	1
+ES	Cataluña	17	Cantallops	1
+ES	Castilla y León	09	ARIJA	1
+FR	Gran Este	57	Mondelange	1
+ES	Comunidad Valenciana	12	La Salzadella	1
+FR	Gran Este	57	Bickenholtz	1
+ES	Cataluña	08	Castellví de la Marca	1
+ES	Comunidad Valenciana	12	Canet lo Roig	1
+ES	Castilla y León	09	SAN MARTIN DE RUBIALES	1
+ES	NULL	NULL	SAHAGUN	1
+ES	Castilla y León	NULL	ALMAZAN	1
+ES	País Vasco	20	Elbarrena	1
+ES	Cataluña	43	Duesaigües	1
+ES	Castilla y León	47	NAVA DEL REY	1
+ES	Cataluña	17	Ogassa	1
+ES	Galicia	36	CRECENTE	1
+ES	Castilla y León	09	MAZUELO DE MUÑO	1
+ES	NULL	NULL	AREVALILLO DE CEGA	1
+ES	Comunidad Valenciana	12	Montanejos	1
+ES	Comunidad de Madrid	15	Torrejón de Velasco	1
+ES	Cataluña	17	Madremanya	1
+ES	Cataluña	08	Bruc, el	1
+FR	Gran Este	57	Peltre	1
+ES	Castilla y León	40	TUREGANO	1
+ES	NULL	NULL	CUBILLOS DEL SIL	1
+ES	Cataluña	08	Puigdàlber	1
+FR	Gran Este	57	Imling	1
+ES	NULL	NULL	VILLARRUBIN	1
+UY	Cerro Largo	37	Otra	1
+ES	NULL	NULL	RIAZA	1
+ES	Galicia	32	OIMBRA	1
+ES	Comunidad Valenciana	12	Todolella	1
+ES	Galicia	NULL	LAROUCO	1
+ES	Cataluña	43	Bonastre	1
+ES	Cataluña	08	Oristà	1
+ES	Cataluña	25	Olius	1
+ES	Cataluña	25	Tiurana	1
+ES	Castilla y León	09	VILLAMIEL DE MUÑO	1
+ES	Cataluña	08	Montesquiu	1
+ES	Cataluña	43	Almoster	1
+ES	Cataluña	25	Esterri d'Àneu	1
+FR	Gran Este	57	Haspelschiedt	1
+ES	NULL	NULL	MANSILLA DE LAS MULAS	1
+ES	Castilla y León	49	SANTIBAÑEZ DE TERA	1
+ES	Castilla y León	49	VILLANUEVA DE CAMPEAN	1
+ES	Galicia	NULL	RAMIRAS	1
+ES	Castilla y León	47	RENEDO DE ESGUEVA	1
+FR	Gran Este	57	Hottviller	1
+ES	Comunidad Valenciana	12	Argelita	1
+FR	Borgoña-Franco Condado	71	Chalon-sur-Saône	1
+ES	Cataluña	17	Isòvol	1
+ES	Castilla y León	47	CAMPORREDONDO	1
+FR	Gran Este	57	Gravelotte	1
+ES	NULL	NULL	BOVEDA DE TORO (LA)	1
+ES	Comunidad de Madrid	28	Torrejón de Velasco	1
+ES	Castilla y León	NULL	SAN CRISTOBAL DE LA VEGA	1
+ES	Cataluña	25	Senterada	1
+FR	Gran Este	57	Guerting	1
+ES	NULL	NULL	VILLANUBLA	1
+ES	País Vasco	48	San Francisco 1	1
+ES	NULL	NULL	HEDROSO	1
+ES	Castilla y León	09	SOTOPALACIOS	1
+ES	Cataluña	17	Viladasens	1
+ES	Galicia	NULL	ABADIN	1
+ES	Cataluña	43	Barberà de la Conca	1
+ES	Galicia	NULL	PIÑOR	1
+ES	NULL	NULL	CORCUBION	1
+ES	NULL	NULL	VILLANUEVA DE LA SIERRA	1
+ES	Comunidad Valenciana	12	Altura	1
+ES	Comunidad de Madrid	NULL	San Agustín de Guadalix	1
+FR	Gran Este	57	Rahling	1
+FR	Gran Este	57	Arry	1
+ES	Comunidad Valenciana	12	Cinctorres	1
+ES	Cataluña	25	Farrera	1
+ES	Castilla y León	47	MEGECES	1
+ES	Castilla y León	09	PARDILLA	1
+ES	Castilla y León	09	CAYUELA	1
+ES	NULL	NULL	CABEZON DE PISUERGA	1
+ES	País Vasco	NULL	Atxondo	1
+ES	Castilla y León	NULL	SARDON DE LOS FRAILES	1
+ES	Castilla y León	NULL	CUBILLOS	1
+ES	Comunidad Valenciana	12	Rosell	1
+FR	Gran Este	57	Reyersviller	1
+ES	Castilla y León	40	GUIJAR (EL)	1
+ES	NULL	NULL	COGOLLOS	1
+ES	Galicia	NULL	ARNOIA, A	1
+ES	NULL	NULL	CANICOSA DE LA SIERRA	1
+ES	NULL	NULL	BAIONA	1
+ES	Cataluña	08	Copons	1
+ES	Castilla y León	24	VILLADEPALOS	1
+FR	Bretaña	56	Lorient	1
+ES	Castilla y León	40	LOVINGOS	1
+FR	Gran Este	57	Vieux-Lixheim	1
+ES	NULL	NULL	SOTO Y AMIO	1
+ES	Castilla y León	24	SAN ADRIAN DEL VALLE	1
+BE	Flandes Occidental	84	Ostende	1
+ES	Cataluña	08	Vallcebre	1
+FR	Gran Este	57	Rombas	1
+ES	NULL	NULL	CORNEJO	1
+ES	Cataluña	25	Montellà i Martinet	1
+ES	Comunidad Valenciana	12	Albocasser	1
+ES	Cataluña	25	Torrebesses	1
+ES	NULL	NULL	VILLAMANIN DE LA TERCIA	1
+ES	NULL	NULL	GRIJOTA	1
+ES	Comunidad Valenciana	12	Toga	1
+ES	Comunidad Valenciana	12	Artana	1
+ES	País Vasco	NULL	Ajangiz	1
+ES	Galicia	NULL	MEZQUITA, A	1
+ES	Cataluña	25	Llobera	1
+ES	NULL	NULL	SANTA MARIA LA REAL DE NIEVA	1
+ES	Cataluña	43	Pradell de la Teixeta	1
+FR	Gran Este	57	Belles-Forêts	1
+ES	Castilla y León	49	HEDRADAS (LAS)	1
+ES	Comunidad de Madrid	16	Venturada	1
+ES	NULL	NULL	PARRILLA (LA)	1
+ES	Cataluña	17	Sant Mori	1
+ES	Castilla y León	24	SANTA MARIA DEL PARAMO	1
+ES	Castilla y León	42	LEON	1
+ES	Castilla y León	37	LUMBRALES	1
+ES	Cataluña	08	Espunyola, l'	1
+ES	Castilla y León	09	ESPINOSA DE CERVERA	1
+ES	Cataluña	43	Bellmunt del Priorat	1
+ES	Castilla y León	24	VEGUELLINA DE ORBIGO	1
+ES	Comunidad de Madrid	NULL	Santorcaz	1
+ES	Castilla y León	NULL	MUELAS DE LOS CABALLEROS	1
+FR	Gran Este	57	Maizeroy	1
+ES	País Vasco	NULL	Loredo	1
+ES	NULL	NULL	PEDRALBA DE LA PRADERIA	1
+ES	Castilla y León	09	SOTILLO DE LA RIBERA	1
+ES	Castilla y León	09	VILLAFRUELA	1
+ES	Comunidad Valenciana	12	Morella (Ortells)	1
+ES	Castilla y León	34	GUARDO	1
+ES	Castilla y León	24	Saint Aulaye-Puymangou	1
+ES	Castilla y León	47	SANTOVENIA DE PISUERGA	1
+ES	NULL	NULL	QUINTANILLA DE ARRIBA	1
+ES	Castilla y León	24	TABUYO DEL MONTE	1
+ES	Comunidad Valenciana	12	Vistabella del Maestrat	1
+ES	NULL	NULL	VALDESTILLAS	1
+ES	Cataluña	08	Calonge de Segarra	1
+ES	NULL	NULL	QUINTANAPALLA	1
+ES	Castilla y León	NULL	BENAVENTE	1
+ES	Castilla-La Mancha	12	Rozas de Madrid, Las	1
+ES	Castilla y León	49	RABANALES	1
+ES	NULL	NULL	NOGAREJAS	1
+ES	Comunidad Valenciana	12	La Torre d'en Domenech	1
+ES	NULL	NULL	MADRIGAL DE LAS ALTAS TORRES	1
+ES	Cataluña	17	Santa Llogaia d'Àlguema	1
+ES	País Vasco	NULL	Galdakao	1
+ES	Comunidad Valenciana	12	Azuébar	1
+FR	Gran Este	57	Fleury	1
+ES	Castilla y León	49	BARJACOBA	1
+FR	Gran Este	57	Fribourg	1
+ES	Comunidad Valenciana	12	Fuente la Reina	1
+ES	Cataluña	17	Rabós	1
+ES	NULL	NULL	CASTRILLO DE LAS PIEDRAS	1
+ES	Cataluña	25	Esterri de Cardós	1
+FR	Gran Este	57	Roussy-le-Village	1
+FR	Gran Este	57	Vibersviller	1
+ES	Castilla y León	NULL	ADRADOS	1
+ES	Castilla y León	49	BRIME DE URZ	1
+ES	NULL	NULL	VILLAGONZALO PEDERNALES	1
+ES	NULL	NULL	CALABOR	1
+ES	NULL	NULL	MUÑOPEDRO	1
+FR	Gran Este	57	Sillegny	1
+ES	Cataluña	25	Guimerà	1
+ES	NULL	NULL	MOMBUEY	1
+FR	Gran Este	57	Vigy	1
+ES	Castilla y León	NULL	CAIN DE VALDEON	1
+ES	NULL	NULL	SAN PEDRO DEL ARROYO	1
+ES	NULL	NULL	TIEMBLO (EL)	1
+ES	Castilla y León	NULL	DOÑA SANTOS	1
+ES	Comunidad Valenciana	12	Vall d'almonacid	1
+ES	NULL	NULL	BERLANGA DEL BIERZO	1
+ES	Castilla y León	NULL	LASTRAS DE CUELLAR	1
+ES	Comunidad Valenciana	12	Costur	1
+ES	NULL	NULL	TORAL DE LOS VADOS	1
+FR	Gran Este	57	Angevillers	1
+ES	Castilla y León	40	VALLELADO	1
+ES	Comunidad de Madrid	07	Lozoya	1
+ES	Cataluña	25	Poal, el	1
+FR	Gran Este	57	Lesse	1
+ES	Castilla y León	NULL	BERNUY DE COCA	1
+ES	Comunidad Valenciana	12	Zorita del Maestrazgo.	1
+ES	Comunidad Valenciana	12	Castellfort	1
+ES	NULL	NULL	SAN ESTEBAN DE GORMAZ	1
+ES	NULL	NULL	CUBO DE DON SANCHO (EL)	1
+ES	País Vasco	NULL	La Habana	1
+ES	Castilla y León	05	HORNILLO (EL)	1
+ES	Galicia	32	CHANDREXA DE QUEIXA	1
+ES	Castilla y León	NULL	CORUÑA DEL CONDE	1
+ES	Castilla y León	05	CASILLAS	1
+ES	Cataluña	17	Planoles	1
+ES	NULL	NULL	LAGUNAS DE SOMOZA	1
+ES	Cataluña	08	Veciana	1
+ES	Cataluña	25	Canejan	1
+ES	País Vasco	01	Elosu	1
+UY	Artigas	55	Artigas	1
+ES	Galicia	15	CAPELA, A	1
+ES	Cataluña	17	Gualta	1
+FR	Borgoña-Franco Condado	89	Villeblevin	1
+ES	Galicia	NULL	FISTERRA	1
+ES	NULL	NULL	BERATON	1
+ES	Comunidad Valenciana	12	Pobla de Benifassà	1
+ES	Galicia	NULL	MUIÑOS	1
+ES	Comunidad Valenciana	12	Higueras	1
+FR	Gran Este	57	Alsting	1
+FR	Borgoña-Franco Condado	70	Vesoul	1
+FR	Francia metropolitana	NULL	MAZARICOS	1
+FR	Gran Este	57	Florange	1
+ES	Cataluña	08	Sant Boi de Lluçanès	1
+ES	Castilla y León	09	FRIAS	1
+FR	Gran Este	57	Guerstling	1
+ES	Castilla y León	NULL	SAN MARTIN DE VALVENI	1
+ES	Cataluña	17	Torroella de Fluvià	1
+ES	Cataluña	25	Gósol	1
+ES	Comunidad de Madrid	05	Cubas de la Sagra	1
+FR	Gran Este	57	Bettborn	1
+ES	Comunidad de Madrid	15	Torremocha de Jarama	1
+ES	Castilla y León	NULL	ROELOS DE SAYAGO	1
+ES	Castilla y León	NULL	PINILLA TRASMONTE	1
+ES	Cataluña	43	Figuerola del Camp	1
+FR	Gran Este	57	Flétrange	1
+ES	País Vasco	20	Santiago 1	1
+ES	Cataluña	25	Barbens	1
+ES	Castilla y León	47	SANTIBAÑEZ DE VALCORBA	1
+ES	País Vasco	NULL	Errenteria	1
+UY	Cerro Largo	37	Rio Branco	1
+ES	País Vasco	NULL	San Juan	1
+ES	Cataluña	25	Cabó	1
+ES	NULL	NULL	ACIBEROS	1
+FR	Gran Este	57	Bébing	1
+ES	NULL	NULL	BARCENA DE LA ABADIA	1
+ES	NULL	NULL	SANTIUSTE DE SAN JUAN BAUTISTA	1
+ES	Cataluña	43	Vilaverd	1
+ES	Castilla y León	09	NEILA	1
+ES	Cataluña	08	Castellet i la Gornal	1
+ES	Castilla y León	24	SAN MIGUEL DE ESCALADA	1
+ES	Cataluña	43	Palma d'Ebre, la	1
+ES	Castilla y León	40	SANGARCIA	1
+ES	Cataluña	25	Sant Esteve de la Sarga	1
+ES	Comunidad Valenciana	12	Xodos	1
+ES	Castilla y León	49	ALCAÑICES	1
+ES	Cataluña	17	Pardines	1
+ES	NULL	NULL	SANTIBAÑEZ DE LA PEÑA	1
+ES	Castilla y León	NULL	VILLEGUILLO	1
+ES	Castilla y León	24	POLA DE GORDON (LA)	1
+ES	NULL	NULL	MUROS	1
+ES	Castilla y León	49	FERRERUELA DE TABARA	1
+ES	Castilla y León	47	SIMANCAS	1
+ES	NULL	NULL	MAGAZ DE PISUERGA	1
+ES	Castilla y León	09	VADOCONDES	1
+ES	Cataluña	43	Porrera	1
+ES	Castilla y León	24	ARMELLADA	1
+ES	Cataluña	17	Vilamaniscle	1
+ES	Cataluña	43	Savallà del Comtat	1
+ES	País Vasco	NULL	Morga	1
+ES	Comunidad de Madrid	28	Navacerrada	1
+ES	Castilla y León	NULL	JEMENUÑO	1
+ES	Castilla y León	47	PIÑEL DE ABAJO	1
+ES	NULL	NULL	REDECILLA DEL CAMINO	1
+ES	NULL	NULL	VILLAFRANCA	1
+ES	Cataluña	08	Prats de Lluçanès	1
+ES	Comunidad Valenciana	12	Barracas	1
+ES	Castilla y León	42	GOMARA	1
+FR	Gran Este	57	Obervisse	1
+ES	Cataluña	43	Riera de Gaià, la	1
+FR	Gran Este	57	Breistroff-la-Grande	1
+ES	Galicia	NULL	RIOTORTO	1
+ES	Cataluña	08	Campins	1
+ES	Castilla y León	NULL	MIÑO DE SAN ESTEBAN	1
+ES	Cataluña	17	Sant Andreu Salou	1
+ES	NULL	NULL	SAN CIPRIAN	1
+ES	País Vasco	NULL	Zestoa	1
+ES	Comunidad Valenciana	12	Toràs	1
+ES	Comunidad de Madrid	28	Becerril de la Sierra	1
+ES	Galicia	NULL	CARBALLEDA DE VALDEORRAS	1
+ES	Comunidad Valenciana	12	Villores	1
+ES	NULL	NULL	VALDENEBRO DE LOS VALLES	1
+ES	NULL	NULL	RABANOS (LOS)	1
+ES	NULL	NULL	PEDRAZA DE CAMPOS	1
+ES	Castilla y León	49	FUENTESAUCO	1
+ES	Comunidad de Madrid	10	Patones	1
+ES	Castilla y León	40	GALLEGOS	1
+UY	Canelones	15	Canelones	1
+FR	Gran Este	57	Basse-Rentgen	1
+ES	Comunidad de Madrid	28	Fresnedillas de la Oliva	1
+ES	Castilla y León	40	ZARZUELA DEL MONTE	1
+FR	Gran Este	57	Oberstinzel	1
+ES	NULL	NULL	PARDILLA	1
+ES	Comunidad Valenciana	12	Portell de Morella	1
+ES	Castilla y León	40	ALDEALCORVO	1
+ES	Castilla y León	40	CEREZO DE ABAJO	1
+FR	Gran Este	57	Glatigny	1
+ES	Cataluña	25	Cubells	1
+ES	Castilla y León	05	CEBREROS	1
+ES	Comunidad Valenciana	12	Vilafranca del Cid	1
+ES	Galicia	NULL	SOBRADO	1
+FR	Gran Este	57	Semécourt	1
+ES	Comunidad de Madrid	28	Orusco de Tajuña	1
+FR	Gran Este	57	Ogy-Montoy-Flanville	1
+ES	NULL	NULL	PUEBLA DE LILLO	1
+ES	Castilla y León	NULL	PALAZUELO DE LAS CUEVAS	1
+ES	Castilla y León	24	POBLADURA DEL VALLE	1
+ES	Comunidad Valenciana	12	Villareal	1
+ES	País Vasco	NULL	Galicia 3	1
+ES	NULL	NULL	LARRODRIGO	1
+ES	Cataluña	17	Crespià	1
+ES	Comunidad de Madrid	04	Corpa	1
+FR	Gran Este	57	Buhl-Lorraine	1
+UY	Paysandú	60	Otra	1
+ES	Castilla y León	NULL	FERMOSELLE	1
+ES	Castilla y León	40	PARADINAS	1
+ES	Cataluña	25	Fulleda	1
+ES	Castilla y León	09	VILLALMANZO	1
+UY	Montevideo	NULL	Pajas Blancas	1
+ES	Cataluña	08	Sant Feliu Sasserra	1
+ES	Castilla y León	47	CASTRONUEVO DE ESGUEVA	1
+ES	NULL	NULL	CASTRILLO DE DUERO	1
+ES	Comunidad Valenciana	12	Ludiente	1
+ES	Castilla y León	05	MADRIGAL DE LAS ALTAS TORRES	1
+ES	Castilla y León	47	CORRALES DE DUERO	1
+ES	Castilla y León	40	MATA DE CUELLAR	1
+ES	País Vasco	48	Salcedillo	1
+ES	Cataluña	43	Perelló, el	1
+ES	Comunidad de Madrid	05	Chinchón	1
+ES	Castilla y León	40	NAVAFRIA	1
+ES	Castilla y León	47	OLIVARES DE DUERO	1
+FR	Gran Este	57	DOLVING	1
+FR	Gran Este	57	Danne-et-Quatre-Vents	1
+ES	NULL	NULL	TOLOCIRIO	1
+ES	NULL	NULL	CABAÑAS RARAS	1
+ES	Comunidad Valenciana	12	Herbés	1
+ES	Cataluña	17	Vilanant	1
+ES	Comunidad de Madrid	02	Boalo, El	1
+ES	Castilla y León	49	FONFRIA	1
+ES	Castilla y León	NULL	SANTA MARTA DEL CERRO	1
+ES	Castilla y León	24	PRIORO	1
+FR	Gran Este	57	Blies-Guersviller	1
+FR	Gran Este	57	Burtoncourt	1
+ES	NULL	NULL	BARRIENTOS	1
+ES	Cataluña	43	Vilaplana	1
+ES	NULL	NULL	CISTIERNA	1
+ES	País Vasco	48	Arantzazu	1
+ES	Comunidad Valenciana	12	Cirat	1
+ES	NULL	NULL	VILLACASTIN	1
+ES	Cataluña	43	Molar, el	1
+ES	País Vasco	NULL	Zaramaga	1
+ES	Galicia	27	GUNTIN	1
+ES	Cataluña	17	Juià	1
+ES	País Vasco	NULL	El Rosario	1
+ES	NULL	NULL	SARGENTES DE LA LORA	1
+ES	Galicia	32	TOEN	1
+ES	Cataluña	08	Sant Pere Sallavinera	1
+ES	Comunidad de Madrid	NULL	Fresno de Torote	1
+ES	Comunidad Valenciana	12	Sierra Engarcerán (Els Rosildos)	1
+FR	Gran Este	57	Vitry sur Orne	1
+ES	Castilla y León	24	BOÑAR	1
+ES	NULL	NULL	NAVALILLA	1
+ES	País Vasco	48	La Sierra	1
+ES	Comunidad de Madrid	NULL	Valdemanco	1
+ES	Castilla y León	47	CIGUÑUELA	1
+ES	Cataluña	08	Estany, l'	1
+ES	NULL	NULL	ROA	1
+ES	País Vasco	01	Añana	1
+ES	Castilla y León	42	VINUESA	1
+FR	Gran Este	57	Lixheim	1
+ES	NULL	NULL	CARBONERO DE AHUSIN	1
+ES	NULL	NULL	SAN MILLAN DE LOS CABALLEROS	1
+ES	NULL	NULL	HUERTA	1
+FR	Gran Este	57	Mondorff	1
+ES	Cataluña	25	Cogul, el	1
+ES	NULL	NULL	QUINTANA DE RANEROS	1
+FR	Gran Este	57	Lambach	1
+ES	Cataluña	43	Torroja del Priorat	1
+ES	NULL	NULL	OSEJA DE SAJAMBRE	1
+FR	Gran Este	57	Frauenberg	1
+ES	NULL	NULL	CEBRONES DEL RIO	1
+ES	Comunidad Valenciana	12	Benicassim	1
+ES	País Vasco	NULL	Oleta	1
+ES	Castilla y León	24	MANSILLA DE LAS MULAS	1
+DE	Baden-Wurtemberg	79	Weil am Rhein	1
+ES	Cataluña	25	Torms, els	1
+FR	Gran Este	57	Hayange	1
+ES	País Vasco	20	Zegama	1
+ES	Castilla y León	24	VILLAMONTAN DE LA VALDUERNA	1
+ES	NULL	NULL	BURGANES DE VALVERDE	1
+ES	NULL	NULL	BOBIA	1
+ES	Castilla y León	NULL	ALMARAZ DE DUERO	1
+ES	Castilla y León	42	BERLANGA DE DUERO	1
+ES	Comunidad Valenciana	12	Palanques	1
+ES	Castilla y León	47	SAN PELAYO	1
+ES	País Vasco	48	Sukarrieta	1
+ES	Cataluña	43	Miravet	1
+ES	Galicia	NULL	VILARIÑO DE CONSO	1
+ES	NULL	NULL	ARCENILLAS	1
+ES	Castilla y León	24	CABAÑAS RARAS	1
+ES	NULL	NULL	MUGARDOS	1
+ES	País Vasco	48	Avanzada	1
+ES	Comunidad de Madrid	28	Valdaracete	1
+ES	Castilla y León	NULL	NAVIANOS DE VALVERDE	1
+ES	Galicia	NULL	VICEDO, O	1
+ES	Cataluña	17	Saus, Camallera i Llampaies	1
+ES	NULL	NULL	VILLADEMOR DE LA VEGA	1
+ES	NULL	NULL	PALACIOS DE FONTECHA	1
+ES	NULL	NULL	VALVERDE DE CAMPOS	1
+ES	Cataluña	43	Rasquera	1
+FR	Gran Este	57	Zoufftgen	1
+ES	Castilla y León	24	RODANILLO	1
+ES	Galicia	NULL	ORTIGUEIRA	1
+ES	País Vasco	NULL	Zubiaurre	1
+ES	Cataluña	25	Organyà	1
+ES	NULL	NULL	MORIÑIGO	1
+ES	Castilla y León	09	VID (LA)	1
+ES	País Vasco	NULL	San Juan 6	1
+UY	Maldonado	20	Piriapolis	1
+ES	Cataluña	17	Urús	1
+FR	Gran Este	57	Le Val-de-Guéblange	1
+ES	NULL	NULL	ANGUIX	1
+ES	Comunidad de Madrid	11	Pinilla del Valle	1
+FR	Gran Este	57	Hellering-lès-Fénétrange	1
+ES	NULL	NULL	RIBEIRA	1
+ES	NULL	NULL	SANTA ESPINA (LA)	1
+ES	Galicia	NULL	MANZANEDA	1
+ES	País Vasco	NULL	Usurbil	1
+ES	NULL	NULL	LUMBRALES	1
+ES	Cataluña	25	Fígols i Alinyà	1
+UY	San José	NULL	Libertad	1
+ES	Castilla y León	05	LOSAR (EL)	1
+ES	Comunidad de Madrid	10	Pelayos de la Presa	1
+ES	NULL	NULL	NAVA DEL REY	1
+ES	Galicia	NULL	RIBAS DE SIL	1
+FR	Gran Este	57	Gorze	1
+ES	Castilla y León	05	MARTIN MUÑOZ DE LAS POSADAS	1
+ES	Cataluña	43	Solivella	1
+ES	Castilla y León	NULL	VILLASUR DE HERREROS	1
+ES	Castilla y León	49	COOMONTE	1
+ES	País Vasco	NULL	Portugalete	1
+ES	Cataluña	17	Siurana	1
+ES	Castilla y León	24	PARAMO DEL SIL	1
+ES	Castilla y León	24	NOCEDA	1
+ES	Comunidad de Madrid	28	Belmonte de Tajo	1
+FR	Gran Este	57	Hémilly	1
+ES	Castilla y León	42	AGREDA	1
+ES	Comunidad de Madrid	28	Bustarviejo	1
+ES	Galicia	36	MARIN	1
+ES	NULL	NULL	MONTEMAYOR DE PILILLA	1
+ES	Castilla y León	47	VALBUENA DE DUERO	1
+ES	Comunidad Valenciana	12	Tales	1
+ES	Castilla y León	40	VALLERUELA DE PEDRAZA	1
+ES	País Vasco	NULL	San Francisco 14	1
+ES	Cataluña	08	Figaró-Montmany	1
+ES	NULL	NULL	BASARDILLA	1
+ES	Comunidad Valenciana	12	Morella (Xiva de Morella)	1
+ES	Comunidad Valenciana	12	La Llosa	1
+ES	Comunidad Valenciana	12	Morella	1
+FR	Gran Este	57	Goin	1
+ES	NULL	NULL	SAN ANDRES DEL RABANEDO	1
+ES	NULL	NULL	SANTA MARIA DEL PARAMO	1
+ES	Castilla y León	37	CIUDAD RODRIGO	1
+FR	Gran Este	57	Bambiderstroff	1
+ES	País Vasco	01	San Martin	1
+ES	Castilla y León	09	PAMPLIEGA	1
+ES	Cataluña	43	Aiguamúrcia	1
+ES	Castilla y León	40	TORREIGLESIAS	1
+ES	Castilla y León	40	VIVAR DE FUENTIDUEÑA	1
+ES	Cataluña	17	Sant Miquel de Campmajor	1
+ES	Cataluña	17	Palau de Santa Eulàlia	1
+ES	Castilla y León	24	CARRACEDELO	1
+ES	Castilla y León	24	VILLATURIEL	1
+ES	NULL	NULL	R.A.D. (LA)	1
+ES	Castilla y León	47	BECILLA DE VALDERADUEY	1
+ES	Cataluña	17	Sant Llorenç de la Muga	1
+ES	Castilla y León	26	SAN FELICES	1
+ES	Cataluña	25	Preixana	1
+ES	Cataluña	17	Viladamat	1
+ES	País Vasco	20	Errezil	1
+ES	Comunidad de Madrid	28	Chapinería	1
+ES	NULL	NULL	MONASTERIO DE RODILLA	1
+ES	NULL	NULL	LANZAHITA	1
+ES	Comunidad Valenciana	12	La Pobla Tornesa	1
+ES	País Vasco	NULL	Arrankudiaga-Zollo	1
+ES	Castilla y León	47	PARRILLA (LA)	1
+ES	NULL	NULL	OSORNO	1
+FR	Gran Este	57	Luttange	1
+FR	Gran Este	57	Malling	1
+ES	NULL	NULL	VILLADA	1
+ES	NULL	NULL	SAN MARTIN DEL CAMINO	1
+FR	Gran Este	57	Liederschiedt	1
+ES	Cataluña	25	Alt Àneu	1
+ES	Castilla y León	09	CASTROJERIZ	1
+ES	Cataluña	25	Ivorra	1
+FR	Gran Este	57	Obreck	1
+ES	Castilla y León	09	TORRESANDINO	1
+ES	Comunidad Valenciana	12	Les Useres	1
+ES	NULL	NULL	ALCONADA DE MADERUELO	1
+ES	Castilla y León	24	CUADROS	1
+ES	NULL	NULL	TABUYO DEL MONTE	1
+ES	Castilla y León	09	MADRIGALEJO DEL MONTE	1
+ES	Comunidad Valenciana	12	Zucaina	1
+ES	Castilla y León	09	TARDAJOS	1
+ES	Cataluña	25	Montornès de Segarra	1
+ES	NULL	NULL	FILIEL	1
+ES	Cataluña	43	Masó, la	1
+FR	Gran Este	57	Louvigny	1
+ES	NULL	NULL	VEGAS DEL CONDADO	1
+ES	Castilla y León	09	QUINTANA MARTIN GALINDEZ	1
+ES	Cataluña	43	Llorac	1
+ES	País Vasco	20	Irun	1
+ES	Cataluña	17	Bàscara	1
+ES	NULL	NULL	COVALEDA	1
+ES	Castilla y León	24	POBLADURA DE LAS REGUERAS	1
+ES	Comunidad Valenciana	12	Cervera del Maestre	1
+ES	Cantabria	39	Lons-le-Saunier	1
+ES	Castilla y León	05	LABAJOS	1
+ES	Cataluña	43	Senan	1
+ES	NULL	NULL	LUBIA	1
+ES	NULL	NULL	ESCARABAJOSA DE CABEZAS	1
+ES	Cataluña	17	Vallfogona de Ripollès	1
+ES	Castilla y León	47	CASTROMONTE	1
+ES	NULL	NULL	HIGUERA (LA)	1
+FR	Gran Este	57	Hombourg-Budange	1
+ES	País Vasco	01	Laudio	1
+ES	NULL	NULL	GALLEGUILLOS DE CAMPOS	1
+ES	País Vasco	48	Ibarra	1
+ES	Galicia	NULL	GUDIÑA, A	1
+ES	NULL	NULL	MOLINASECA	1
+ES	NULL	NULL	NAVARES DE EN MEDIO	1
+ES	Castilla y León	09	ROA	1
+ES	Castilla y León	05	SAN BARTOLOME DE PINARES	1
+ES	Islas Baleares	08	Santa Eugènia de Berga	1
+ES	Castilla y León	40	CEREZO DE ARRIBA	1
+ES	País Vasco	48	El Páramo	1
+ES	Castilla y León	37	SAHUGO (EL)	1
+ES	NULL	NULL	FRUMALES	1
+ES	NULL	NULL	SAN CRISTOBAL DE LA VEGA	1
+ES	NULL	NULL	VILLAVERDE DE LA ABADIA	1
+ES	Castilla y León	09	FRANDOVINEZ	1
+ES	NULL	NULL	FABERO	1
+ES	Cataluña	25	Alòs de Balaguer	1
+ES	Comunidad de Madrid	28	Pelayos de la Presa	1
+ES	Castilla y León	24	SANCEDO	1
+ES	Castilla y León	09	SANTO DOMINGO DE SILOS	1
+ES	Galicia	NULL	ARBO	1
+ES	Castilla y León	NULL	MAILLO (EL)	1
+ES	País Vasco	NULL	Ibarra	1
+ES	Cataluña	08	Tavertet	1
+ES	Castilla y León	05	SAN PEDRO DEL ARROYO	1
+ES	Cataluña	08	Santa Eugènia de Berga	1
+ES	Castilla y León	NULL	ALBIRES	1
+ES	Castilla y León	NULL	RUYALES DEL PARAMO	1
+ES	Cataluña	08	Olivella	1
+FR	Gran Este	57	Saint-Hubert	1
+ES	NULL	NULL	CORRALES DE DUERO	1
+ES	NULL	NULL	PEDROSA DE LA VEGA	1
+ES	Cataluña	17	Pontós	1
+ES	NULL	NULL	MOZONCILLO	1
+ES	Comunidad Valenciana	12	Navajas	1
+ES	Cataluña	17	Palau-saverdera	1
+ES	Castilla y León	09	REVILLA (LA)	1
+ES	NULL	NULL	PEÑALBA DE SANTIAGO	1
+ES	NULL	NULL	CABRERIZOS	1
+ES	NULL	NULL	BELORADO	1
+ES	Castilla y León	40	PEDRAZA	1
+ES	NULL	NULL	VALDEVACAS DE MONTEJO	1
+ES	Cataluña	17	Bordils	1
+ES	Castilla y León	47	ALAEJOS	1
+ES	Cataluña	25	Sentiu de Sió, la	1
+ES	Castilla y León	09	PANCORBO	1
+ES	Cataluña	08	Vallromanes	1
+ES	País Vasco	NULL	Murga	1
+FR	Gran Este	57	Postroff	1
+ES	Castilla y León	NULL	DURUELO	1
+ES	NULL	NULL	REVILLARRUZ	1
+ES	Castilla y León	NULL	PERERUELA	1
+ES	Cataluña	17	Llosses, les	1
+ES	Cataluña	17	Vilopriu	1
+ES	Castilla y León	47	RUEDA	1
+ES	NULL	NULL	HUERTA DE ARRIBA	1
+ES	Cataluña	43	Camarles	1
+ES	Castilla y León	09	SOTRESGUDO	1
+FR	Gran Este	57	Freyming-Merlebach	1
+ES	Castilla y León	40	CARBONERO EL MAYOR	1
+ES	Castilla y León	40	TORRE VAL DE SAN PEDRO	1
+ES	Castilla y León	40	COLLADO HERMOSO	1
+ES	NULL	NULL	PADIERNO	1
+ES	Comunidad Valenciana	12	Santa Magdalena de Pulpis	1
+ES	Castilla y León	05	HOYOCASERO	1
+FR	Gran Este	57	Aboncourt	1
+ES	Galicia	36	REDONDELA	1
+ES	Cataluña	25	Barcelona	1
+ES	Comunidad Valenciana	12	Geldo	1
+ES	Galicia	NULL	AGOLADA	1
+ES	NULL	NULL	TRESPADERNE	1
+FR	Gran Este	57	Saint-Jean-Kourtzerode	1
+FR	Gran Este	57	Mittersheim	1
+ES	Cataluña	25	Granyena de Segarra	1
+ES	Comunidad Valenciana	12	Ares del Maestre.	1
+ES	Castilla y León	05	PIEDRALAVES	1
+ES	NULL	NULL	MEDINA DE POMAR	1
+ES	Comunidad de Madrid	28	Navalagamella	1
+ES	Cataluña	08	Montseny	1
+ES	Castilla y León	42	ALCONABA	1
+ES	Castilla y León	24	VILLAR DE MAZARIFE	1
+ES	Castilla y León	47	BOCIGAS	1
+ES	NULL	NULL	TREMOR DE ARRIBA	1
+FR	Gran Este	57	Frémestroff	1
+ES	Castilla y León	24	HOSPITAL DE ORBIGO	1
+UY	Flores	85	Trinidad	1
+ES	Comunidad de Madrid	08	Montejo de la Sierra	1
+ES	Castilla y León	24	ORALLO	1
+ES	Comunidad Valenciana	12	Peñíscola	1
+ES	NULL	NULL	BOVEDA DEL RIO ALMAR	1
+ES	Castilla y León	24	MEDULAS (LAS)	1
+ES	NULL	NULL	MARTIAGO	1
+ES	NULL	NULL	VILLANUEVA-MATAMALA	1
+ES	NULL	NULL	GUIJUELO	1
+FR	Gran Este	57	Veckersviller	1
+ES	Cataluña	25	Granyanella	1
+ES	Castilla y León	24	SANTAS MARTAS	1
+ES	Cataluña	17	Serinyà	1
+ES	País Vasco	20	Legazpi	1
+ES	Castilla y León	09	VILLALBA DE DUERO	1
+ES	Galicia	NULL	BEADE	1
+ES	Comunidad de Madrid	28	NULL	1
+ES	NULL	NULL	VILELA	1
+FR	Gran Este	57	Woustviller	1
+ES	Cataluña	43	Bellprat	1
+ES	Cataluña	17	Susqueda	1
+ES	Comunidad Valenciana	12	La Mata de Morella	1
+ES	Cataluña	08	Avià	1
+ES	Castilla y León	40	CALABAZAS	1
+FR	Gran Este	57	Maizières-lès-Metz	1
+ES	Cataluña	08	Santa Cecília de Voltregà	1
+ES	País Vasco	NULL	Mendexa	1
+ES	Cataluña	08	Caldes d'Estrac	1
+ES	País Vasco	NULL	Recalde	1
+ES	País Vasco	48	Elexalde	1
+ES	Castilla y León	24	NAVATEJERA	1
+FR	Gran Este	57	Obergailbach	1
+ES	Castilla y León	47	ENCINAS DE ESGUEVA	1
+ES	Castilla y León	09	CASTRILLO DEL VAL	1
+FR	Gran Este	57	Réning	1
+ES	Comunidad de Madrid	NULL	Guadarrama	1
+ES	Castilla y León	40	MADERUELO	1
+ES	NULL	NULL	BERMILLO DE SAYAGO	1
+ES	Cataluña	08	Sant Feliu de Guíxols	1
+ES	Castilla y León	40	SAN RAFAEL	1
+UY	Colonia	70	Carmelo	1
+ES	NULL	NULL	BRIZUELA	1
+ES	Cataluña	25	Oluges, les	1
+ES	Cataluña	17	Rupià	1
+ES	Comunidad Valenciana	12	Les Alqueries	1
+UY	Maldonado	20	San Carlos	1
+ES	NULL	NULL	TEJERINA	1
+ES	NULL	NULL	FRESNO DE RIO TIRON	1
+ES	Comunidad Valenciana	12	Benafigos	1
+ES	Cataluña	17	Vall-llobrega	1
+ES	Cataluña	08	Santa Maria de Martorelles	1
+ES	Castilla y León	24	SANTA CRUZ DEL SIL	1
+ES	Castilla y León	47	CASTRONUÑO	1
+ES	NULL	NULL	BERLANGAS DE ROA	1
+ES	Comunidad de Madrid	28	Griñón	1
+ES	Cataluña	08	Sant Pol de Mar	1
+ES	NULL	NULL	ALMAGARINOS	1
+ES	Cataluña	08	Sant Feliu de Codines	1
+UY	Canelones	91	Migues	1
+ES	Castilla y León	34	HERRERA DE PISUERGA	1
+ES	Galicia	NULL	SAVIÑAO, O	1
+ES	Castilla y León	49	MORALES DE REY	1
+ES	Castilla y León	24	SANTA COLOMBA DE CURUEÑO	1
+ES	País Vasco	20	Herriko Plaza	1
+ES	Castilla y León	NULL	CONTRERAS	1
+ES	Comunidad de Madrid	28	Valdepiélagos	1
+ES	Castilla y León	49	VILLAR DEL BUEY	1
+ES	Cataluña	25	Sant Ramon	1
+FR	Gran Este	57	Schweyen	1
+ES	Castilla y León	40	SOTOSALBOS	1
+ES	NULL	NULL	SAN EMILIANO	1
+ES	Comunidad Valenciana	12	Teresa	1
+ES	NULL	NULL	ACEBEDO	1
+ES	Cataluña	08	Sant Martí Sarroca	1
+ES	Castilla y León	NULL	FRESNEDILLA	1
+ES	Castilla y León	09	BARBADILLO DE HERREROS	1
+ES	NULL	NULL	HONTORIA DE LA CANTERA	1
+FR	Gran Este	57	Gondrexange	1
+ES	Comunidad Valenciana	12	Vallibona	1
+FR	Gran Este	57	Kerling-lès-Sierck	1
+ES	NULL	NULL	FUENTESPINA	1
+ES	Castilla y León	40	HOSSEGOR	1
+UY	Colonia	NULL	Carmelo	1
+ES	Cataluña	43	Pinell de Brai, el	1
+UY	Canelones	91	Barros Blancos	1
+ES	Castilla y León	37	DOÑINOS DE SALAMANCA	1
+ES	Castilla y León	NULL	BURGO DE OSMA (EL)	1
+ES	Galicia	32	PUNXIN	1
+ES	Castilla y León	09	ALTABLE	1
+ES	Castilla y León	42	Feurs	1
+ES	Castilla y León	NULL	PAJARES DE LA LAMPREANA	1
+FR	Gran Este	57	Alzing	1
+FR	Gran Este	57	Racrange	1
+FR	Gran Este	57	Marly	1
+ES	Castilla y León	40	LASTRAS DEL POZO	1
+FR	Gran Este	57	Hagen	1
+ES	Galicia	NULL	LANCARA	1
+ES	Castilla y León	49	RICOBAYO DE ALBA	1
+ES	NULL	NULL	LEDRADO	1
+ES	Castilla y León	34	VILLALCAZAR DE SIRGA	1
+UY	Colonia	NULL	Tarariras	1
+ES	País Vasco	NULL	Aia	1
+ES	Cataluña	43	Aldover	1
+FR	Gran Este	40	Basel	1
+FR	Gran Este	57	Pierrevillers	1
+FR	Gran Este	57	Noisseville	1
+ES	Comunidad Valenciana	12	Sant Jordi	1
+FR	Gran Este	57	Klang	1
+ES	Comunidad Valenciana	12	Jérica	1
+ES	Cataluña	08	Quar, la	1
+ES	Cataluña	43	Torre de l'Espanyol, la	1
+ES	Comunidad Valenciana	12	Onda	1
+ES	Castilla y León	47	OLMOS DE ESGUEVA	1
+ES	Galicia	36	NEVES, AS	1
+ES	Galicia	NULL	POBRA DE TRIVES	1
+ES	NULL	NULL	VILLALON DE CAMPOS	1
+ES	Castilla y León	49	ARCENILLAS	1
+ES	Cataluña	17	Beuda	1
+ES	País Vasco	48	Mundaka	1
+ES	Cataluña	25	Espluga Calba, l'	1
+ES	Castilla y León	05	NAVARREVISCA	1
+ES	Cataluña	17	Vajol, la	1
+ES	Comunidad Valenciana	12	Sacañet	1
+ES	Cataluña	43	Arbolí	1
+ES	NULL	NULL	URUEÑAS	1
+ES	Castilla y León	40	SAUQUILLO DE CABEZAS	1
+FR	Gran Este	57	BASSE HAM	1
+ES	NULL	NULL	VILLASECA DE LACIANA	1
+ES	Castilla y León	09	HUERMECES	1
+ES	Cataluña	25	Estaràs	1
+ES	Castilla-La Mancha	07	Madrid	1
+ES	País Vasco	NULL	Astillero	1
+FR	Gran Este	57	Morville-sur-Nied	1
+ES	Comunidad de Madrid	NULL	Brea de Tajo	1
+ES	Galicia	NULL	SAMOS	1
+ES	Cataluña	43	Pira	1
+ES	NULL	NULL	ABUSEJO	1
+ES	Cataluña	25	Pinell de Solsonès	1
+ES	Cataluña	17	Meranges	1
+ES	Cataluña	08	Castellfollit del Boix	1
+ES	NULL	NULL	BOBADILLA DEL CAMPO	1
+ES	Comunidad de Madrid	16	Valverde de Alcalá	1
+ES	País Vasco	20	Bidania-Goiatz	1
+ES	Galicia	NULL	BALEIRA	1
+ES	NULL	NULL	VALORIA DEL ALCOR	1
+ES	Castilla y León	09	SANTIBAÑEZ-ZARZAGUDA	1
+ES	NULL	NULL	VILORIA DE RIOJA	1
+ES	Comunidad Valenciana	12	Villahermosa del Rio	1
+FR	Gran Este	57	Givrycourt	1
+ES	Castilla y León	47	SERRADA	1
+UY	Lavalleja	30	José Pedro Varela	1
+ES	NULL	NULL	BAÑOS DE CERRATO	1
+ES	NULL	NULL	NOFUENTES	1
+ES	Galicia	NULL	TRIACASTELA	1
+ES	Galicia	NULL	SAN XOAN DE RIO	1
+ES	Comunidad de Madrid	28	Quijorna	1
+FR	Gran Este	57	Raville	1
+ES	Cataluña	43	Prades	1
+ES	NULL	NULL	SANTA CRISTINA DE LA POLVOROSA	1
+ES	País Vasco	20	Mutriku	1
+ES	País Vasco	48	Mendata	1
+ES	Comunidad Valenciana	12	Torralba del pinar	1
+ES	Castilla y León	05	PIEDRAHITA	1
+ES	Castilla y León	47	CISTERNIGA	1
+ES	Cataluña	43	Llorenç del Penedès	1
+FR	Gran Este	57	Foulcrey	1
+ES	Castilla y León	05	MIJARES	1
+ES	Comunidad Valenciana	12	Sueras	1
+FR	Gran Este	57	Guebenhouse	1
+ES	NULL	NULL	ALTOBAR DE LA ENCOMIENDA	1
+ES	Castilla y León	05	SOTILLO DE LA ADRADA	1
+ES	Castilla y León	49	VILLALPANDO	1
+ES	Castilla y León	49	VILLAGERIZ	1
+ES	NULL	NULL	PALACIOS DE SANABRIA	1
+ES	Cataluña	08	Sant Martí de Centelles	1
+ES	País Vasco	NULL	El Cerro	1
+ES	Cataluña	25	Josa i Tuixén	1
+ES	País Vasco	01	Elciego	1
+ES	Cataluña	08	Castellar de n'Hug	1
+ES	Comunidad Valenciana	12	Cortes de Arenoso	1
+ES	Cataluña	43	Milà, el	1
+ES	Comunidad Valenciana	12	La Jana	1
+ES	Comunidad de Madrid	NULL	Villamantilla	1
+ES	Cataluña	08	Sant Climent de Llobregat	1
+ES	NULL	NULL	BRAZACORTA	1
+UY	Rocha	27	La Paloma	1
+ES	Cataluña	08	Gisclareny	1
+FR	Gran Este	57	Varsberg	1
+FR	Gran Este	57	Sanry-lès-Vigy	1
+ES	NULL	57	Morhange	1
+ES	Galicia	NULL	CUNTIS	1
+ES	Cataluña	17	Avinyonet de Puigventós	1
+ES	Cataluña	25	Massalcoreig	1
+ES	NULL	NULL	LICERAS	1
+ES	Cataluña	43	Bot	1
+ES	País Vasco	NULL	Santa Eugenia	1
+ES	NULL	NULL	CUEVAS DE PROVANCO	1
+ES	Castilla y León	NULL	FUENTESPREADAS	1
+ES	Cataluña	08	Santa Maria de Miralles	1
+ES	Castilla y León	NULL	MUGA DE SAYAGO	1
+ES	Castilla y León	40	REVENGA	1
+ES	NULL	NULL	REDONDELA	1
+FR	Gran Este	57	Marieulles	1
+UY	Maldonado	20	Maldonado Nuevo	1
+ES	NULL	NULL	CISTERNIGA	1
+ES	NULL	NULL	TORDOMAR	1
+ES	NULL	NULL	PERANZANES	1
+ES	Cataluña	43	Flix	1
+ES	Cataluña	17	Riudaura	1
+ES	Cataluña	17	Biure	1
+ES	Castilla y León	24	PUENTE ALMUHEY	1
+ES	NULL	NULL	PRADENA	1
+ES	Castilla y León	NULL	ESPINA DE TREMOR	1
+ES	Comunidad de Madrid	28	SALAMANCA	1
+ES	Cataluña	17	Selva de Mar, la	1
+ES	NULL	NULL	CEVICO DE LA TORRE	1
+ES	Castilla y León	09	SAN PANTALEON DEL PARAMO	1
+ES	País Vasco	20	Ormaiztegi	1
+ES	Castilla y León	24	CACABELOS	1
+ES	Castilla y León	24	RIAÑO	1
+ES	Castilla y León	NULL	VELASCALVARO	1
+ES	Castilla y León	NULL	CUBO DE TIERRA DEL VINO (EL)	1
+ES	Cataluña	25	Vilagrassa	1
+ES	Cataluña	25	Foradada	1
+ES	País Vasco	48	Abanto y Ciérvana-Abanto Zierbena	1
+ES	NULL	NULL	AUDANZAS DEL VALLE	1
+ES	Castilla y León	NULL	ESPINAR (EL)	1
+ES	NULL	NULL	PEDROSA DEL PARAMO	1
+ES	NULL	NULL	TABARA	1
+ES	País Vasco	NULL	Herriko Plaza	1
+ES	Comunidad de Madrid	28	Garganta de los Montes	1
+ES	Cataluña	43	Riba, la	1
+FR	Gran Este	57	Marsilly	1
+ES	Cataluña	43	Ginestar	1
+ES	Comunidad Valenciana	12	Vall d'alba (La Barona)	1
+ES	Cataluña	17	Sant Martí de Llémena	1
+ES	País Vasco	48	Santelices	1
+ES	NULL	NULL	TOPAS	1
+ES	Castilla y León	24	VILLAMARTIN DE LA ABADIA	1
+ES	Castilla y León	16	VALLADOLID	1
+FR	Gran Este	57	Vilsberg	1
+FR	Gran Este	57	Niedervisse	1
+ES	Castilla y León	49	REQUEJO	1
+FR	Gran Este	57	Abreschviller	1
+ES	Castilla y León	05	CANDELEDA	1
+ES	Galicia	15	VILASANTAR	1
+ES	Castilla y León	NULL	VILLANUEVA DE DUERO	1
+FR	Gran Este	57	Héming	1
+ES	Cataluña	17	Cistella	1
+FR	Gran Este	57	Lemud	1
+ES	NULL	NULL	HUERTOS (LOS)	1
+ES	Comunidad de Madrid	28	Aldea del Fresno	1
+ES	Castilla y León	24	LOSADA	1
+ES	NULL	NULL	BARRIOS DE LUNA (LOS)	1
+ES	Cataluña	08	Viver i Serrateix	1
+ES	Comunidad de Madrid	28	Brunete	1
+ES	Castilla y León	09	HUERTA DE REY	1
+ES	Comunidad Valenciana	12	Alfondeguilla	1
+ES	Castilla y León	09	VILLANUEVA DE ARGAÑO	1
+ES	NULL	NULL	RIBOTA	1
+ES	NULL	NULL	MODUBAR DE LA EMPAREDADA	1
+ES	Comunidad Valenciana	12	Espadilla	1
+ES	Castilla y León	09	PALENCIA	1
+ES	Comunidad Valenciana	12	Ribesalbes	1
+ES	NULL	NULL	VILLASECA SOMERA	1
+ES	Castilla y León	42	SAN ESTEBAN DE GORMAZ	1
+FR	Gran Este	57	Béchy	1
+FR	Gran Este	57	Réding	1
+ES	Castilla y León	09	HACINAS	1
+ES	Galicia	NULL	PASTORIZA, A	1
+ES	País Vasco	NULL	Arrieta	1
+ES	Castilla y León	37	SORIHUELA	1
+ES	Comunidad de Madrid	NULL	Cadalso de los Vidrios	1
+ES	Castilla y León	24	VALDAVIDO	1
+ES	Comunidad de Madrid	03	Canencia	1
+ES	NULL	NULL	CASTRO DE FUENTIDUEÑA	1
+ES	NULL	NULL	JUARROS DE VOLTOYA	1
+ES	Castilla y León	05	NAVALPERAL DE PINARES	1
+ES	NULL	NULL	VILLAVERDE DE ARCAYOS	1
+ES	Cataluña	08	Talamanca	1
+ES	Cataluña	17	Sant Climent Sescebes	1
+ES	Castilla y León	40	CUBILLO	1
+ES	Castilla y León	47	CABEZON DE PISUERGA	1
+ES	Castilla y León	NULL	MAYALDE	1
+ES	Castilla y León	09	ESTEPAR	1
+ES	Castilla y León	NULL	GUARRATE	1
+ES	Castilla y León	40	PINARNEGRILLO	1
+ES	NULL	NULL	VALBUENA DE DUERO	1
+ES	Castilla y León	49	CEADEA	1
+ES	Castilla y León	NULL	VILLASANDINO	1
+ES	Cataluña	17	Ger	1
+ES	Castilla y León	34	CEVICO DE LA TORRE	1
+ES	Comunidad de Madrid	03	Carabaña	1
+ES	Castilla y León	24	RUIFORCO DE TORIO	1
+ES	Castilla y León	40	VALLE DE TABLADILLO	1
+ES	Castilla y León	NULL	PERAL DE ARLANZA	1
+ES	NULL	NULL	CEMBRANOS	1
+ES	NULL	NULL	DURUELO	1
+ES	NULL	NULL	LAGO DE OMAÑA	1
+ES	NULL	NULL	PALAZUELOS DE ERESMA	1
+ES	Galicia	27	MURAS	1
+ES	Galicia	NULL	MONFERO	1
+ES	Castilla y León	NULL	SAELICES EL CHICO	1
+FR	Gran Este	57	ORMERSVILLER	1
+ES	Castilla y León	49	QUIRUELAS DE VIDRIALES	1
+ES	Castilla y León	NULL	ESPADAÑEDO	1
+ES	País Vasco	NULL	Etxebarri	1
+ES	Castilla y León	34	HORNILLOS DE CERRATO	1
+ES	Comunidad de Madrid	NULL	Valdeavero	1
+ES	NULL	NULL	MATAPOZUELOS	1
+ES	Castilla y León	47	POZAL DE GALLINAS	1
+ES	Comunidad Valenciana	12	Eslida	1
+ES	País Vasco	48	Bedia	1
+FR	Gran Este	57	Sturzelbronn	1
+ES	Castilla y León	47	MANZANILLO	1
+ES	Comunidad Valenciana	12	Oropesa del mar	1
+ES	Cataluña	43	Ascó	1
+ES	NULL	NULL	SOPEÑA DE CARNEROS	1
+ES	Castilla y León	09	TERRADILLOS DE SEDANO	1
+ES	País Vasco	48	Izurtza	1
+ES	Cataluña	25	Llavorsí	1
+ES	Castilla y León	09	VILLAGONZALO PEDERNALES	1
+ES	NULL	NULL	VILLALUBE	1
+ES	Cataluña	25	Granadella, la	1
+ES	Castilla y León	24	SANTA CRISTINA DE VALMADRIGAL	1
+ES	Castilla y León	NULL	MADERAL (EL)	1
+ES	NULL	NULL	VILLADIEGO	1
+UY	Florida	90	Fray Marcos	1
+ES	Cataluña	08	Sant Julià de Cerdanyola	1
+ES	Castilla y León	49	HERMISENDE	1
+ES	Cataluña	17	Palau-sator	1
+ES	Castilla y León	40	ZARZUELA DEL PINAR	1
+FR	Gran Este	57	Saint-François-Lacroix	1
+ES	NULL	NULL	VILLAGATON	1
+ES	Cataluña	25	Sant Llorenç de Morunys	1
+ES	Castilla y León	40	LAGUNA DE CONTRERAS	1
+ES	Comunidad Valenciana	12	Figueroles	1
+FR	Gran Este	57	Lutzelbourg	1
+ES	Galicia	NULL	ROSAL, O	1
+ES	NULL	NULL	VALTIENDAS	1
+ES	Castilla y León	49	ROSINOS DE LA REQUEJADA	1
+ES	NULL	NULL	QUINTANA REDONDA	1
+ES	Castilla y León	24	Ribérac	1
+ES	Castilla y León	NULL	QUINTANAPALLA	1
+ES	Comunidad Valenciana	12	Pobla de Benifassà (Boixar)	1
+ES	Cataluña	25	Aspa	1
+ES	Galicia	NULL	CARBALLEDO	1
+ES	NULL	NULL	ERCINA (LA)	1
+ES	NULL	NULL	LLAMAS DE LA RIBERA	1
+ES	Cataluña	43	Vila-rodona	1
+FR	Gran Este	57	Bourdonnay	1
+ES	Comunidad de Madrid	90	Puentes Viejas	1
+BE	Henao	70	Braine-le-Comte	1
+ES	Comunidad Valenciana	12	Sierra Engarcerán (Els ibarsos)	1
+ES	Cataluña	43	Vinebre	1
+ES	Castilla y León	09	MONTORIO	1
+ES	NULL	NULL	VILLAMAYOR DE CAMPOS	1
+ES	NULL	NULL	RIAGUAS DE SAN BARTOLOME	1
+ES	NULL	NULL	VALLE DE CERRATO	1
+UY	Rivera	NULL	Minas de Corrales	1
+ES	Comunidad Valenciana	12	Caudiel	1
+FR	Gran Este	57	Gosselming	1
+ES	Cataluña	08	Monistrol de Calders	1
+ES	Cataluña	25	Bellaguarda	1
+ES	Comunidad Valenciana	12	Villanueva de Viver	1
+ES	País Vasco	20	Anoeta	1
+ES	Cataluña	08	Premià de Dalt	1
+ES	Cataluña	08	Torrelles de Foix	1
+ES	NULL	NULL	ORTIGOSA DEL MONTE	1
+ES	País Vasco	NULL	Sestao	1
+FR	Gran Este	57	Marsal	1
+ES	Castilla y León	47	MOJADOS	1
+ES	Cataluña	08	Sant Agustí de Lluçanès	1
+ES	NULL	NULL	BERNUY DE PORREROS	1
+ES	Castilla y León	49	SAN PEDRO DE LA VIÑA	1
+ES	Castilla y León	49	PADORNELO	1
+ES	Comunidad de Madrid	15	Valdelaguna	1
+FR	Borgoña-Franco Condado	89	Pont-sur-Yonne	1
+ES	Comunidad Valenciana	12	Fuentes de Ayodar	1
+FR	Gran Este	57	Verny	1
+FR	Gran Este	57	Lorquin	1
+ES	Comunidad Valenciana	12	Matet	1
+ES	Castilla y León	NULL	SIETEIGLESIAS DE TORMES	1
+ES	Cataluña	08	Argençola	1
+ES	Castilla y León	24	SANTA MARINA DEL REY	1
+ES	Comunidad Valenciana	12	Gaibiel	1
+ES	Castilla y León	09	PINILLA DE LOS BARRUECOS	1
+ES	NULL	NULL	BRUGOS DE FENAR	1
+ES	País Vasco	20	Berrobi	1
+ES	NULL	NULL	VALDERRUEDA	1
+ES	NULL	NULL	CRESPOS	1
+ES	País Vasco	48	Fruiz	1
+ES	Castilla y León	05	NAVAS DEL MARQUES (LAS)	1
+ES	Castilla-La Mancha	11	Puebla de la Sierra	1
+FR	Gran Este	57	Coin-sur-Seille	1
+ES	Cataluña	43	Gratallops	1
+ES	NULL	NULL	PALACIOS DE LA SIERRA	1
+ES	Castilla y León	40	BERNUY DE PORREROS	1
+ES	Comunidad de Madrid	NULL	Villanueva de Perales	1
+ES	Castilla y León	NULL	LOMOVIEJO	1
+FR	Gran Este	57	Blies-Ébersing	1
+ES	Castilla y León	NULL	PALACIOS DE GODA	1
+ES	Castilla y León	37	CUBO DE DON SANCHO (EL)	1
+ES	Castilla y León	40	COBOS DE SEGOVIA	1
+ES	NULL	NULL	PALACIOS DE GODA	1
+ES	Galicia	NULL	LOUSAME	1
+ES	Castilla y León	49	BRETO	1
+ES	NULL	NULL	SAN LEONARDO DE YAGÜE	1
+ES	Cataluña	17	Pera, la	1
+ES	Castilla y León	05	MAELLO	1
+UY	Canelones	16	Atlántida	1
+ES	País Vasco	NULL	Arkauti/Arcaute	1
+ES	Cataluña	25	Coma i la Pedra, la	1
+ES	Castilla y León	24	ESTEBANEZ DE LA CALZADA	1
+ES	Comunidad Valenciana	12	Moncofa	1
+ES	Castilla y León	24	VILLABLINO	1
+ES	NULL	NULL	VILLAFRANCA MONTES DE OCA	1
+ES	Galicia	NULL	MAÑON	1
+ES	Castilla y León	09	ESPINOSA DE LOS MONTEROS	1
+ES	Castilla y León	42	VIZMANOS	1
+ES	Castilla y León	NULL	MANGANESES DE LA LAMPREANA	1
+ES	NULL	NULL	ALMEIDA DE SAYAGO	1
+ES	Castilla y León	NULL	PIÑERO (EL)	1
+ES	Cataluña	17	Terrades	1
+ES	Galicia	NULL	VILAR DE BARRIO	1
+ES	Comunidad de Madrid	09	Navas del Rey	1
+ES	Galicia	NULL	LOBEIRA	1
+ES	País Vasco	NULL	Elvillar/Bilar	1
+ES	NULL	NULL	QUINTANILLA DEL AGUA	1
+ES	Galicia	36	PORTAS	1
+ES	Cataluña	43	Vilanova de Prades	1
+ES	Cataluña	08	Orpí	1
+ES	NULL	NULL	MONZON DE CAMPOS	1
+UY	Canelones	15	Solymar	1
+ES	Castilla y León	NULL	FUENTELAPEÑA	1
+ES	Castilla y León	40	ESPIRDO	1
+ES	Cataluña	25	Vilanova de Segrià	1
+ES	Galicia	NULL	MUXIA	1
+ES	NULL	NULL	CASTRELOS	1
+ES	Comunidad de Madrid	06	Gargantilla del Lozoya y Pinilla de Buitrago	1
+ES	Cataluña	25	Portella, la	1
+ES	Comunidad Valenciana	12	Xilxes	1
+UY	Maldonado	NULL	San Carlos	1
+FR	Gran Este	57	Havange	1
+ES	Castilla y León	40	HIGUERA (LA)	1
+ES	Cataluña	25	Vallfogona de Balaguer	1
+ES	País Vasco	NULL	La Ribera	1
+ES	Castilla y León	05	CUEVAS DEL VALLE	1
+FR	Gran Este	57	Waldhouse	1
+ES	Castilla y León	47	CASASOLA DE ARION	1
+ES	Comunidad Valenciana	12	La Serratella	1
+ES	NULL	NULL	PADILLA DE ABAJO	1
+ES	NULL	NULL	ALCAZAREN	1
+ES	Comunidad Valenciana	12	Peñíscola (Diputacion provincial)	1
+FR	Gran Este	57	Bionville-sur-Nied	1
+ES	Comunidad Valenciana	12	Ayódar	1
+ES	Cataluña	08	Olvan	1
+ES	Castilla y León	24	VALVERDE DE LA VIRGEN	1
+ES	Cataluña	25	Llimiana	1
+ES	Galicia	36	MONDARIZ - BALNEARIO	1
+ES	Cataluña	25	Estamariu	1
+ES	Cataluña	43	Rodonyà	1
+ES	Comunidad de Madrid	28	Manzanares el Real	1
+ES	Castilla y León	NULL	TRABAZOS	1
+ES	Cataluña	08	Santa Maria de Besora	1
+ES	Castilla y León	09	VILVIESTRE DEL PINAR	1
+ES	Comunidad Valenciana	12	Vilanova d'alcolea	1
+ES	Comunidad de Madrid	28	Ribatejada	1
+ES	Galicia	NULL	LEIRO	1
+ES	Castilla y León	40	PELAYOS DEL ARROYO	1
+ES	NULL	NULL	ORBANEJA DEL CASTILLO	1
+ES	NULL	NULL	SARDON DE DUERO	1
+FR	Gran Este	57	Breidenbach	1
+ES	Castilla y León	37	CASTELLANOS DE MORISCOS	1
+ES	NULL	NULL	PALAZUELOS DE LA SIERRA	1
+ES	Cataluña	08	Calders	1
+ES	Comunidad de Madrid	01	Becerril de la Sierra	1
+ES	Cataluña	17	Masarac i Vilarnadal	1
+ES	Castilla y León	NULL	BARBADILLO DEL MERCADO	1
+ES	Castilla y León	NULL	MONTEMAYOR DE PILILLA	1
+ES	NULL	NULL	VINUESA	1
+FR	Gran Este	57	Niederstinzel	1
+ES	Castilla y León	40	CASTROSERRACIN	1
+ES	Comunidad de Madrid	12	Ribatejada	1
+ES	Castilla y León	40	NAVAS DE ORO	1
+ES	NULL	NULL	MOZOS DE CEA	1
+UY	Soriano	75	Dolores	1
+ES	Comunidad Valenciana	12	Vinaròs	1
+ES	Cataluña	08	Orís	1
+ES	Comunidad Valenciana	12	Pobla de Benifassà (Fredes)	1
+ES	Castilla y León	47	VALDESTILLAS	1
+ES	NULL	NULL	BAHABON	1
+ES	Cataluña	25	Conca de Dalt	1
+FR	Gran Este	57	Sarraltroff	1
+ES	País Vasco	48	Barakaldo	1
+ES	Castilla y León	NULL	LEON	1
+ES	País Vasco	48	San Juan 2	1
+ES	NULL	NULL	VILLAOBISPO DE LAS REGUERAS	1
+ES	Castilla y León	40	MATILLA (LA)	1
+ES	Castilla y León	NULL	RAGAMA	1
+FR	Gran Este	57	Ormersviller	1
+ES	Castilla y León	37	NAVACARROS	1
+ES	Comunidad de Madrid	28	Pinilla del Valle	1
+ES	Comunidad Valenciana	12	Algimia de Almonacid	1
+ES	Comunidad de Madrid	NULL	Batres	1
+ES	Castilla y León	NULL	VILLAVERDE DEL MONTE	1
+ES	Cataluña	25	Fondarella	1
+ES	Castilla y León	NULL	SANTA GADEA DEL CID	1
+FR	Gran Este	57	Spicheren	1
+ES	NULL	NULL	ACISA DE LAS ARRIMADAS	1
+ES	País Vasco	48	Zeanuri	1
+ES	Castilla y León	47	CAMPASPERO	1
+ES	NULL	NULL	FONTIOSO	1
+ES	País Vasco	NULL	Donostia San	1
+ES	NULL	NULL	ARRABALDE	1
+ES	Castilla y León	40	TORREDONDO	1
+ES	NULL	NULL	CREMENES	1
+FR	Gran Este	57	Haut-Clocher	1
+ES	País Vasco	NULL	Yécora/Iekora	1
+ES	Comunidad Valenciana	12	Chovar	1
+ES	Comunidad de Madrid	28	Perales de Tajuña	1
+FR	Gran Este	57	Neufchef	1
+ES	NULL	NULL	HONTORIA	1
+UY	Cerro Largo	37	Melo	1
+ES	Castilla y León	37	GARCIHERNANDEZ	1
+ES	País Vasco	NULL	San Vicente	1
+ES	Cataluña	08	Sagàs	1
+ES	Cataluña	43	Figuera, la	1
+ES	Cataluña	43	Pont d'Armentera, el	1
+ES	Cataluña	25	Menàrguens	1
+ES	Cataluña	17	Camós	1
+ES	Cataluña	08	Montclar	1
+ES	Castilla y León	49	RIHONOR DE CASTILLA	1
+ES	País Vasco	48	Laukiz	1
+ES	Castilla y León	NULL	BERCIANOS DE ALISTE	1
+ES	Castilla y León	NULL	SAELICES DE MAYORGA	1
+ES	NULL	NULL	SAN LLORENTE	1
+ES	NULL	NULL	BENAMARIAS	1
+ES	Galicia	NULL	TORDOIA	1
+FR	Gran Este	57	Hommarting	1
+ES	Comunidad de Madrid	28	Cabanillas de la Sierra	1
+ES	Castilla y León	49	CAÑIZAL	1
+FR	Gran Este	57	Ennery	1
+ES	NULL	NULL	VITIGUDINO	1
+ES	NULL	NULL	CUBO DE LA SOLANA	1
+ES	Castilla y León	09	FRESNO DE RIO TIRON	1
+ES	Castilla y León	37	ALDEATEJADA	1
+ES	NULL	NULL	PEÑAUSENDE	1
+ES	Cataluña	25	Cava	1
+ES	Castilla y León	24	BEMBIBRE	1
+ES	NULL	NULL	CAMPOS (LOS)	1
+ES	Galicia	NULL	BOLO, O	1
+ES	Cataluña	25	Clariana de Cardener	1
