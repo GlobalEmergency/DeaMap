@@ -94,8 +94,8 @@ class SessionExpiredError extends Error {}
  * 3. Return the public URL.
  *
  * Both endpoints need a session.
- * Falls back to the legacy /api/upload endpoint if presigning fails,
- * so existing deployments without @aws-sdk/s3-request-presigner still work.
+ * Falls back to the legacy /api/upload endpoint if presigning or the direct
+ * upload fails.
  */
 async function uploadFileToS3(file: File): Promise<string> {
   // 1. Request presigned URL
@@ -118,17 +118,17 @@ async function uploadFileToS3(file: File): Promise<string> {
   const { uploadUrl, publicUrl } = await presignRes.json();
 
   // 2. PUT directly to S3
-  const putRes = await fetch(uploadUrl, {
+  // The browser rejects it when the storage does not admit uploads from this site
+  const stored = await fetch(uploadUrl, {
     method: "PUT",
     headers: { "Content-Type": file.type },
     body: file,
-  });
+  }).then(
+    (res) => res.ok,
+    () => false
+  );
 
-  if (!putRes.ok) {
-    throw new Error("Error al subir imagen a S3");
-  }
-
-  return publicUrl;
+  return stored ? publicUrl : uploadFileLegacy(file);
 }
 
 /** Legacy upload through the server (for backward compatibility) */
@@ -142,6 +142,7 @@ async function uploadFileLegacy(file: File): Promise<string> {
   if (!res.ok) throw new Error("Error al subir imagen");
 
   const data = await res.json();
+  if (!data.url) throw new Error("Error al subir imagen");
   return data.url;
 }
 

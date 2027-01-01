@@ -161,3 +161,33 @@ describe("with a session", () => {
     expect(fetch.mock.calls.map((c) => c[0])).toEqual(["/api/upload/presign"]);
   });
 });
+
+describe("when the storage does not accept the direct upload", () => {
+  beforeEach(() => {
+    auth.user = { id: "1" };
+    stubBrowser("ok");
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    auth.user = null;
+  });
+
+  it.each([
+    ["the browser blocks it", () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["it answers with an error", () => Promise.resolve(json({}, 403))],
+  ])("sends the photo through the server if %s", async (_, direct) => {
+    const api = vi.fn(async (url: string, init?: globalThis.RequestInit) => {
+      if (url === "/put") return direct();
+      if (url === "/api/upload") return json({ url: "/por-servidor.jpg" });
+      return allFine(url, init);
+    });
+    vi.stubGlobal("fetch", api);
+    const input = openDetails();
+    await add(input()!);
+    send();
+    await done();
+    const sent = api.mock.calls.find(([url]) => url === "/api/aeds")?.[1]?.body as string;
+    expect(sent).toContain("/por-servidor.jpg");
+    expect(api.mock.calls.filter(([url]) => url === "/api/aeds")).toHaveLength(1);
+  });
+});
