@@ -62,3 +62,77 @@
 .animate-slide-down {
   animation: slide-down 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* Location lists: one class per card instead of repeated utilities and inline icons. */
+@layer components {
+  .place-card {
+    @apply relative block min-w-0 rounded-lg border border-gray-200 bg-white py-4 pl-12 pr-10 transition-all hover:border-blue-300 hover:shadow-md;
+  }
+
+  .place-card h3 {
+    @apply truncate font-semibold text-gray-900 transition-colors;
+  }
+
+  .place-card:hover h3 {
+    @apply text-blue-600;
+  }
+
+  .place-card p {
+    @apply text-sm text-gray-500;
+  }
+
+  .place-card::before,
+  .place-card::after {
+    content: "";
+    @apply absolute top-1/2 -translate-y-1/2 bg-blue-600;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  .place-card::before {
+    @apply left-4 h-5 w-5;
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E");
+  }
+
+  .place-card::after {
+    @apply right-4 h-4 w-4 bg-gray-400;
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
+  }
+
+  .place-card:hover::after {
+    @apply bg-blue-600;
+  }
+
+  /* Text blocks of the location pages (the project has no typography plugin). */
+  .place-text {
+    @apply text-gray-700 leading-relaxed;
+  }
+
+  .place-text h2 {
+    @apply mb-3 mt-8 text-2xl font-bold text-gray-900 first:mt-0;
+  }
+
+  .place-text p {
+    @apply mb-3;
+  }
+
+  .place-text ul {
+    @apply mb-3 list-disc space-y-1 pl-5;
+  }
+
+  .place-text ol {
+    @apply mb-3 list-decimal space-y-1 pl-5;
+  }
+
+  .place-text a {
+    @apply text-blue-600 hover:underline;
+  }
+
+  .place-chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-3 py-1 text-sm text-gray-700 hover:border-blue-300;
+  }
+
+  .place-chip span {
+    @apply text-xs text-gray-500;
+  }
+}

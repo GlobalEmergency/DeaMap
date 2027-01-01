@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "DeaMap - Mapa de Desfibriladores en España",
-    "description": "Localiza y verifica desfibriladores en tu zona. Mapa interactivo con más de 50.000 DEAs registrados en España y en todo el mundo.",
+    "description": "Localiza y verifica desfibriladores en tu zona. Mapa interactivo con más de 30.000 DEAs registrados en España y en todo el mundo.",
     "keywords": "desfibrilador, DEA, mapa desfibriladores, desfibriladores cerca de mi, mapa dea, desfibrilador cerca, emergencia cardíaca"
   },
   "home": {
@@ -43,9 +43,9 @@
     "viewAllCities": "Ver todas las ciudades con desfibriladores"
   },
   "emergency": {
-    "callEmergency": "Llamar al 112",
+    "callEmergency": "Llamar a emergencias",
     "getDirections": "Cómo llegar",
-    "step1": "Llama al 112 inmediatamente.",
+    "step1": "Llama a emergencias inmediatamente (112 en España y la UE, 911 en Uruguay).",
     "step2": "Inicia la reanimación cardiopulmonar (RCP).",
     "step3": "Pide a alguien que busque el desfibrilador más cercano.",
     "step4": "Sigue las instrucciones del DEA: el dispositivo te guía paso a paso."

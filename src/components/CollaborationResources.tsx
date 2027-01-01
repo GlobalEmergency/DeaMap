@@ -15,19 +15,19 @@ const posts = [
     channel: "Instagram",
     id: "instagram",
     file: "11-instagram.txt",
-    text: `¿Conoces un desfibrilador que falta en el mapa?\n\n${common}\n\n${conditions}\n\nDescubre el proyecto y comparte este enlace en tu biografía o historia:\nhttps://deamap.es/colabora?utm_source=instagram&utm_medium=social&utm_campaign=deamap_web\n\nAnte una emergencia, llama al 112.\n\n#DeaMap #Desfibriladores #DEA #Cardioprotección`,
+    text: `¿Conoces un desfibrilador que falta en el mapa?\n\n${common}\n\n${conditions}\n\nDescubre el proyecto y comparte este enlace en tu biografía o historia:\nhttps://deamap.es/colabora?utm_source=instagram&utm_medium=social&utm_campaign=deamap_web\n\nAnte una emergencia, llama al número de emergencias (112 en España y el resto de la UE, 911 en Uruguay).\n\n#DeaMap #Desfibriladores #DEA #Cardioprotección`,
   },
   {
     channel: "LinkedIn",
     id: "linkedin",
     file: "12-linkedin.txt",
-    text: `Un mapa de desfibriladores mejora con cada aportación.\n\n${common}\n\n¿Trabajas en un centro deportivo, una empresa o una asociación? Puedes aportar un equipo que falte y consultar qué información existe sobre su acceso. ${conditions}\n\nAquí tienes el mapa, una demostración y materiales para compartir:\nhttps://deamap.es/colabora?utm_source=linkedin&utm_medium=social&utm_campaign=deamap_web\n\nEl mapa no garantiza acceso ni funcionamiento de los equipos. Ante una emergencia, llama al 112.\n\n#DeaMap #Desfibriladores #Cardioprotección`,
+    text: `Un mapa de desfibriladores mejora con cada aportación.\n\n${common}\n\n¿Trabajas en un centro deportivo, una empresa o una asociación? Puedes aportar un equipo que falte y consultar qué información existe sobre su acceso. ${conditions}\n\nAquí tienes el mapa, una demostración y materiales para compartir:\nhttps://deamap.es/colabora?utm_source=linkedin&utm_medium=social&utm_campaign=deamap_web\n\nEl mapa no garantiza acceso ni funcionamiento de los equipos. Ante una emergencia, llama al número de emergencias (112 en España y el resto de la UE, 911 en Uruguay).\n\n#DeaMap #Desfibriladores #Cardioprotección`,
   },
   {
     channel: "WhatsApp",
     id: "whatsapp",
     file: "13-whatsapp.txt",
-    text: `¿Sabes dónde hay un desfibrilador cerca de ti? Con DeaMap puedes consultar el mapa gratis y aportar los equipos que falten. Las altas se revisan; la edición de fichas requiere permisos.\n\nMapa, apps y vídeos:\nhttps://deamap.es/colabora?utm_source=whatsapp&utm_medium=social&utm_campaign=deamap_web\n\nLa información puede cambiar. Ante una emergencia, llama al 112.`,
+    text: `¿Sabes dónde hay un desfibrilador cerca de ti? Con DeaMap puedes consultar el mapa gratis y aportar los equipos que falten. Las altas se revisan; la edición de fichas requiere permisos.\n\nMapa, apps y vídeos:\nhttps://deamap.es/colabora?utm_source=whatsapp&utm_medium=social&utm_campaign=deamap_web\n\nLa información puede cambiar. Ante una emergencia, llama al número de emergencias (112 en España y el resto de la UE, 911 en Uruguay).`,
   },
 ];
 

@@ -3,12 +3,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import { communityPath } from "@/lib/geography";
+import { HowToUse } from "@/components/locations/HowToUse";
+import { PlaceCard } from "@/components/locations/PlaceCard";
+import { PublishedSummary } from "@/components/locations/PublishedSummary";
+import { communityPath, countryPath } from "@/lib/geography";
 import { safeJsonLd } from "@/lib/json-ld";
+import { countryMeta } from "@/lib/location-seo";
 import {
+  citiesOf,
+  cityPlacePath,
   counted,
   countryTotals,
   formatNumber,
+  latest,
+  placeData,
   regionsOf,
   resolveCountryPage,
   withPage,
@@ -31,15 +39,26 @@ const toStats = (region: RegionPlaces) => ({
 async function getCountryStats(countryCode: string) {
   const country = (await getPlaceIndex()).get(countryCode);
   const all = country ? regionsOf(country) : [];
-  const primary = all.filter((r) => r.primary);
-  // A country without any region (city-states) lists its localities as before.
-  const communities = (primary.length ? primary : all).map(toStats);
-  const otherLocalities = (primary.length ? all.filter((r) => !r.primary) : []).map(toStats);
+  const communities = all.filter((r) => r.primary).map(toStats);
+  // Localities without a known region link straight to their city page. A country without any
+  // region (city-states) lists only those.
+  const localities = all
+    .filter((r) => !r.primary)
+    .flatMap(citiesOf)
+    .map((city) => ({ name: city.name, count: city.count, path: cityPlacePath(city) }));
   const totals = country ? countryTotals(country) : { aeds: 0, cities: 0 };
-  const totalAeds = totals.aeds;
-  const totalCities = totals.cities;
+  const updatedAt = all
+    .flatMap(citiesOf)
+    .reduce<string | null>((max, city) => latest(max, city.updatedAt), null);
 
-  return { communities, otherLocalities, totalAeds, totalCities };
+  return {
+    communities,
+    localities,
+    totalAeds: totals.aeds,
+    totalCities: totals.cities,
+    updatedAt,
+    data: placeData(all.flatMap(citiesOf)),
+  };
 }
 
 const countedRegions = (count: number, spain: boolean) =>
@@ -54,20 +73,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country } = resolved;
 
   const isSpain = country.code === "ES";
-  const { totalAeds, totalCities, communities } = await getCountryStats(country.code);
-  const regions = countedRegions(communities.length, isSpain);
-  const cities = counted(totalCities, "ciudad", "ciudades");
-  const title = `Desfibriladores en ${country.name} — ${counted(totalAeds, "DEA", "DEAs")} en ${cities}`;
-  const description = `Directorio de ${counted(totalAeds, "desfibrilador (DEA)", "desfibriladores (DEA)")} en ${country.name}, distribuidos en ${regions} y ${cities}. Encuentra el más cercano.`;
+  const { totalAeds, totalCities, communities, data } = await getCountryStats(country.code);
+  const { title, description } = countryMeta(
+    country.name,
+    data,
+    totalAeds,
+    communities.length,
+    totalCities,
+    isSpain
+  );
 
   return {
     title,
     description,
-    alternates: { canonical: `/locations/${slug}` },
+    alternates: { canonical: countryPath(country) },
     openGraph: {
       title,
       description,
-      url: `/locations/${slug}`,
+      url: countryPath(country),
       images: [{ url: "/og-image.png" }],
     },
     twitter: { card: "summary_large_image", title, description, images: ["/og-image.png"] },
@@ -86,13 +109,15 @@ export default async function CountryPage({ params, searchParams }: Props) {
   const isSpain = country.code === "ES";
   const regionLabelSingular = isSpain ? "comunidad autónoma" : "región";
 
-  const { communities, otherLocalities, totalAeds, totalCities } = await getCountryStats(
-    country.code
-  );
+  const { communities, localities, totalAeds, totalCities, updatedAt, data } =
+    await getCountryStats(country.code);
 
   const regionLabel =
     communities.length === 1 ? regionLabelSingular : isSpain ? "comunidades autónomas" : "regiones";
   const regions = countedRegions(communities.length, isSpain);
+  const listed = communities.length
+    ? communities.map((c) => ({ name: c.name, path: communityPath(slug, c.slug) }))
+    : localities;
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -117,13 +142,13 @@ export default async function CountryPage({ params, searchParams }: Props) {
   const itemListLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Desfibriladores en ${country.name} por ${regionLabelSingular}`,
-    numberOfItems: communities.length,
-    itemListElement: communities.map((c, i) => ({
+    name: `Desfibriladores en ${country.name} por ${communities.length ? regionLabelSingular : "ciudad"}`,
+    numberOfItems: listed.length,
+    itemListElement: listed.map((item, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      url: `https://deamap.es${communityPath(slug, c.slug)}`,
-      name: `Desfibriladores en ${c.name}`,
+      url: `https://deamap.es${item.path}`,
+      name: `Desfibriladores en ${item.name}`,
     })),
   };
 
@@ -156,10 +181,11 @@ export default async function CountryPage({ params, searchParams }: Props) {
           <h1 className="text-4xl md:text-5xl font-bold mb-4 break-words">
             Desfibriladores en {country.name}
           </h1>
-          <p className="text-xl text-blue-100 mb-6 max-w-2xl">
-            Directorio completo de desfibriladores (DEA) por {regionLabelSingular}. Localiza el más
-            cercano a tu ubicación.
-          </p>
+          <PublishedSummary
+            sentence={`En ${country.name} hay ${counted(totalAeds, "desfibrilador publicado", "desfibriladores publicados")} en DeaMap, en ${counted(totalCities, "ciudad", "ciudades")}.`}
+            updatedAt={updatedAt}
+            total={totalAeds}
+          />
 
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
@@ -169,11 +195,13 @@ export default async function CountryPage({ params, searchParams }: Props) {
                 {totalAeds === 1 ? "DEA registrado" : "DEAs registrados"}
               </span>
             </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-yellow-300" />
-              <span className="font-semibold text-lg">{formatNumber(communities.length)}</span>
-              <span className="text-blue-200">{regionLabel}</span>
-            </div>
+            {communities.length > 0 && (
+              <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
+                <Building2 className="w-5 h-5 text-yellow-300" />
+                <span className="font-semibold text-lg">{formatNumber(communities.length)}</span>
+                <span className="text-blue-200">{regionLabel}</span>
+              </div>
+            )}
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
               <MapPin className="w-5 h-5 text-green-300" />
               <span className="font-semibold text-lg">{formatNumber(totalCities)}</span>
@@ -185,10 +213,12 @@ export default async function CountryPage({ params, searchParams }: Props) {
 
       {/* Community Grid */}
       <div className="container mx-auto px-4 max-w-5xl py-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-          <Globe className="w-6 h-6 text-blue-600" />
-          {isSpain ? "Comunidades Autónomas" : "Regiones"}
-        </h2>
+        {communities.length > 0 && (
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+            <Globe className="w-6 h-6 text-blue-600" />
+            {isSpain ? "Comunidades Autónomas" : "Regiones"}
+          </h2>
+        )}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {communities.map((c) => (
             <Link
@@ -216,68 +246,66 @@ export default async function CountryPage({ params, searchParams }: Props) {
           ))}
         </div>
 
-        {otherLocalities.length > 0 && (
+        {localities.length > 0 && (
           <section className="mt-10">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Otras localidades</h2>
-            <ul className="flex flex-wrap gap-2">
-              {otherLocalities.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    href={communityPath(slug, c.slug)}
-                    className="inline-flex items-center gap-1 bg-white border border-gray-200 text-gray-700 text-sm px-3 py-1 rounded-full hover:border-blue-300"
-                  >
-                    {c.name}
-                    <span className="text-gray-500 text-xs">({formatNumber(c.totalAeds)})</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              {communities.length ? "Otras localidades" : "Ciudades"}
+            </h2>
+            {communities.length ? (
+              <ul className="flex flex-wrap gap-2">
+                {localities.map((c) => (
+                  <li key={c.path}>
+                    <Link href={c.path} prefetch={false} className="place-chip">
+                      {c.name} <span>({formatNumber(c.count)})</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {localities.map((c) => (
+                  <PlaceCard
+                    key={c.path}
+                    href={c.path}
+                    name={c.name}
+                    detail={counted(c.count, "desfibrilador", "desfibriladores")}
+                  />
+                ))}
+              </div>
+            )}
           </section>
         )}
 
-        {/* SEO Content */}
         <section className="mt-12 bg-white rounded-xl border border-gray-200 p-8">
-          <div className="prose prose-gray max-w-none">
-            <h2>Mapa de desfibriladores en {country.name}</h2>
+          <div className="place-text">
+            <h2>
+              {data.located > 0 ? "Mapa de desfibriladores" : "Desfibriladores"} en {country.name}
+            </h2>
+            {communities.length === 1 && (
+              <p>
+                Hay datos de {regions}:{" "}
+                <Link href={communityPath(slug, communities[0].slug)}>{communities[0].name}</Link> (
+                {counted(communities[0].totalAeds, "DEA", "DEAs")}).
+              </p>
+            )}
+            {communities.length > 1 && (
+              <p>
+                Hay datos de <strong>{regions}</strong>. Las que tienen más equipos son{" "}
+                {communities.slice(0, 3).map((c, i, top) => (
+                  <span key={c.slug}>
+                    {i > 0 && (i === top.length - 1 ? " y " : ", ")}
+                    <Link href={communityPath(slug, c.slug)}>{c.name}</Link> (
+                    {counted(c.totalAeds, "DEA", "DEAs")})
+                  </span>
+                ))}
+                .
+              </p>
+            )}
             <p>
-              {country.name} cuenta con{" "}
-              <strong>
-                {counted(
-                  totalAeds,
-                  "desfibrilador externo automático (DEA)",
-                  "desfibriladores externos automáticos (DEA)"
-                )}
-              </strong>{" "}
-              registrados en DeaMap, distribuidos en <strong>{regions}</strong> y{" "}
-              <strong>{counted(totalCities, "ciudad", "ciudades")}</strong>.{" "}
-              {isSpain ? "Las comunidades" : "Las regiones"} con mayor cobertura son{" "}
-              {communities.slice(0, 3).map((c, i) => (
-                <span key={c.slug}>
-                  {i > 0 && (i === 2 ? " y " : ", ")}
-                  <Link
-                    href={communityPath(slug, c.slug)}
-                    className="text-blue-600 hover:underline"
-                  >
-                    {c.name}
-                  </Link>{" "}
-                  ({counted(c.totalAeds, "DEA", "DEAs")})
-                </span>
-              ))}
-              .
+              <Link href="/">Ver en el mapa</Link> el más cercano o{" "}
+              <Link href="/dea/new-simple">añadir un DEA que falte</Link>.
             </p>
-            <p>
-              Un desfibrilador externo automático (DEA) es un dispositivo portátil que puede salvar
-              vidas durante una parada cardíaca súbita. Por cada minuto sin desfibrilación, las
-              posibilidades de supervivencia disminuyen un 10%.{" "}
-              <Link href="/" className="text-blue-600 hover:underline">
-                Usa nuestro mapa interactivo
-              </Link>{" "}
-              para encontrar el desfibrilador más cercano, o{" "}
-              <Link href="/dea/new-simple" className="text-blue-600 hover:underline">
-                colabora añadiendo un DEA
-              </Link>
-              .
-            </p>
+            <HowToUse countryCode={country.code} />
           </div>
         </section>
       </div>

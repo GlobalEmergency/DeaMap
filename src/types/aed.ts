@@ -73,6 +73,8 @@ export interface Aed {
   /** Null in records without coordinates. */
   latitude: number | null;
   longitude: number | null;
+  /** Only in the unfiltered record of authorised users. */
+  country_code?: string;
   published_at: string | null;
   last_verified_at?: string | null;
   publication_mode: "NONE" | "LOCATION_ONLY" | "BASIC_INFO" | "FULL";
@@ -85,6 +87,7 @@ export interface Aed {
     neighborhood_name?: string | null;
     city_name?: string | null;
     access_instructions?: string | null;
+    admin_level_1?: string | null;
   };
   schedule: {
     has_24h_surveillance: boolean;

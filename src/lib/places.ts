@@ -15,6 +15,7 @@ import {
   type Community,
   type Country,
 } from "./geography";
+import { effectiveCountry, originOf } from "./data-origins";
 import { PROVINCE_BY_SLUG, toSlug } from "./provinces";
 
 export const PLACES_TAG = "places";
@@ -27,13 +28,30 @@ export interface PlaceRow {
   city_name: string;
   count: number;
   updated_at: string | null;
+  /** AEDs with a recorded verification. */
+  verified?: number;
+  /** Median position of the AEDs of the group. */
+  lat?: number | null;
+  lng?: number | null;
+  /** AEDs with a street in their address, and with usable coordinates. */
+  streets?: number;
+  located?: number;
+  /** Data source, only filled for records without a region. */
+  source_id?: string | null;
+  source_host?: string | null;
+  source_name?: string | null;
 }
 
-/** Identifies the database rows of a city: spelling, region and, without region, province code. */
+/**
+ * Identifies the database rows of a city: recorded country, spelling, region and, without region,
+ * province code and data source.
+ */
 export interface PlaceKey {
+  o: string;
   c: string;
   a: string | null;
   i: string | null;
+  s: string | null;
 }
 
 export interface CityPlace {
@@ -45,6 +63,13 @@ export interface CityPlace {
   updatedAt: string | null;
   keys: PlaceKey[];
   nameKey: string;
+  verified: number;
+  streets: number;
+  located: number;
+  lat: number | null;
+  lng: number | null;
+  /** Province code of the largest group, when the records carry one. */
+  province: string | null;
 }
 
 export interface RegionPlaces {
@@ -64,6 +89,15 @@ export interface CountryPlaces {
 }
 
 export type PlaceIndex = Map<string, CountryPlaces>;
+
+/** Official two-language names whose halves are the same place. */
+const BILINGUAL_NAMES: [string, string][] = [
+  ["agurain", "salvatierra"],
+  ["arrasate", "mondragon"],
+  ["donostia", "sansebastian"],
+  ["laudio", "llodio"],
+  ["urduna", "orduna"],
+];
 
 /** Provinces whose capital has the same name as the province. */
 const NAMESAKE_CAPITALS = new Set(
@@ -165,25 +199,38 @@ interface Placement {
   regionSlug: string;
   regionName: string | null;
   primary: boolean;
+  /** Country where it is listed, which the data source may correct. */
+  code: string;
 }
 
 const hasLetters = (slug: string) => /[a-z0-9]/.test(slug);
 
+const sourceOf = (row: PlaceRow) =>
+  row.admin_level_1 ? null : originOf(row.source_host, row.source_name);
+
+/** Only records without a region: Uruguayan data marked as Spanish belongs to Uruguay. */
+const countryCodeOf = (row: PlaceRow) =>
+  effectiveCountry(row.country_code, row.admin_level_1, row.source_host, row.source_name);
+
+/** Region of the record, else that of its data source, else that of its province code. */
 function spanishCommunity(row: PlaceRow): Community | undefined {
   if (row.admin_level_1) return communityForAdminLevel1(row.admin_level_1);
+  const covered = sourceOf(row)?.community;
+  if (covered) return COMMUNITY_BY_SLUG.get(covered);
   return row.ine_code ? communityForIneCode(row.ine_code) : undefined;
 }
 
 /** Region of every row. Rows without a known region are settled in a second pass. */
 function placeRows(rows: PlaceRow[]): Placement[] {
   const placed: Placement[] = [];
-  const pending: { row: PlaceRow; citySlug: string }[] = [];
+  const pending: { row: PlaceRow; citySlug: string; code: string }[] = [];
   const communitiesBySlug = new Map<string, Set<Community>>();
 
   for (const row of rows) {
     const citySlug = toSlug(row.city_name);
     if (!hasLetters(citySlug)) continue;
-    const spain = row.country_code === "ES";
+    const code = countryCodeOf(row);
+    const spain = code === "ES";
     const community = spain ? spanishCommunity(row) : undefined;
     const admin = row.admin_level_1;
 
@@ -196,30 +243,36 @@ function placeRows(rows: PlaceRow[]): Placement[] {
         regionSlug: community.slug,
         regionName: community.name,
         primary: true,
+        code,
       });
     } else if (admin && hasLetters(toSlug(admin))) {
-      placed.push({ row, citySlug, regionSlug: toSlug(admin), regionName: admin, primary: !spain });
+      placed.push({
+        row,
+        citySlug,
+        regionSlug: toSlug(admin),
+        regionName: admin,
+        primary: !spain,
+        code,
+      });
     } else {
-      pending.push({ row, citySlug });
+      pending.push({ row, citySlug, code });
     }
   }
 
-  for (const { row, citySlug } of pending) {
+  for (const { row, citySlug, code } of pending) {
     let community: Community | undefined;
     let regionSlug = citySlug;
-    if (row.country_code === "ES") {
+    if (code === "ES") {
       const province = NAMESAKE_CAPITALS.has(citySlug) ? PROVINCE_BY_SLUG.get(citySlug) : undefined;
       const known = communitiesBySlug.get(citySlug);
-      // A locality named like a community shares its address. It joins that community only when
-      // no record places it anywhere; if records disagree it gets an address of its own.
+      // A locality named like a community shares its address, so it gets one of its own. The name
+      // alone says nothing about where it is.
       const namesake = COMMUNITY_BY_SLUG.get(REGION_SLUG_ALIASES[citySlug] ?? citySlug);
       community = province
         ? communityForIneCode(province.ineCode)
-        : known
-          ? known.size === 1
-            ? [...known][0]
-            : undefined
-          : namesake;
+        : known?.size === 1
+          ? [...known][0]
+          : undefined;
       if (namesake) regionSlug = `${citySlug}-localidad`;
     }
     placed.push({
@@ -228,21 +281,23 @@ function placeRows(rows: PlaceRow[]): Placement[] {
       regionSlug: community?.slug ?? regionSlug,
       regionName: community?.name ?? null,
       primary: Boolean(community),
+      code,
     });
   }
   return placed;
 }
 
-const latest = (a: string | null, b: string | null) => (!a || (b && b > a) ? b : a);
+export const latest = (a: string | null, b: string | null) => (!a || (b && b > a) ? b : a);
 
 export function buildPlaceIndex(rows: PlaceRow[]): PlaceIndex {
   const index: PlaceIndex = new Map();
   const variants = new Map<CityPlace, Map<string, number>>();
+  // Size of the group each city takes its position and province from.
+  const weights = new Map<CityPlace, { point: number; province: number }>();
   // Primary placements first, so that a region keeps its own name and status.
   const placements = placeRows(rows).sort((a, b) => Number(b.primary) - Number(a.primary));
 
-  for (const { row, citySlug, regionSlug, regionName, primary } of placements) {
-    const code = row.country_code.toUpperCase();
+  for (const { row, citySlug, regionSlug, regionName, primary, code } of placements) {
     const country = index.get(code) ?? { code, regions: new Map<string, RegionPlaces>() };
     index.set(code, country);
 
@@ -265,18 +320,42 @@ export function buildPlaceIndex(rows: PlaceRow[]): PlaceIndex {
       updatedAt: null,
       keys: [],
       nameKey: "",
+      verified: 0,
+      streets: 0,
+      located: 0,
+      lat: null,
+      lng: null,
+      province: null,
     };
     region.cities.set(citySlug, city);
 
     region.total += row.count;
     city.count += row.count;
     city.updatedAt = latest(city.updatedAt, row.updated_at);
-    const key = {
+    city.verified += row.verified ?? 0;
+    city.streets += row.streets ?? 0;
+    city.located += row.located ?? 0;
+    const weight = weights.get(city) ?? { point: 0, province: 0 };
+    weights.set(city, weight);
+    const points = row.located ?? row.count;
+    if (row.lat != null && row.lng != null && points > weight.point) {
+      Object.assign(city, { lat: row.lat, lng: row.lng });
+      weight.point = points;
+    }
+    if (row.ine_code && row.count > weight.province) {
+      city.province = row.ine_code;
+      weight.province = row.count;
+    }
+    const key: PlaceKey = {
+      o: row.country_code,
       c: row.city_name,
       a: row.admin_level_1,
       i: row.admin_level_1 ? null : row.ine_code,
+      s: row.admin_level_1 ? null : (row.source_id ?? null),
     };
-    if (!city.keys.some((k) => k.c === key.c && k.a === key.a && k.i === key.i)) {
+    const same = (k: PlaceKey) =>
+      k.o === key.o && k.c === key.c && k.a === key.a && k.i === key.i && k.s === key.s;
+    if (!city.keys.some(same)) {
       city.keys.push(key);
     }
     const names = variants.get(city) ?? new Map<string, number>();
@@ -302,14 +381,19 @@ const mainName = (names: Map<string, number>) => [...names].sort((a, b) => b[1] 
 
 /**
  * Within a region, cities with the same name are one: the same words in another order
- * ("Rozas de Madrid, Las") or a bilingual name next to one of its halves ("Laudio/Llodio" and
- * "Laudio"). The address with most AEDs stays; the others lead to it.
+ * ("Rozas de Madrid, Las") or an official bilingual name next to one of its halves
+ * ("Laudio/Llodio" and "Laudio"). The address with most AEDs stays; the others lead to it.
  */
 function mergeSpellings(region: RegionPlaces, variants: Map<CityPlace, Map<string, number>>) {
   const byName = new Map<string, CityPlace>();
   const join = (from: CityPlace, to: CityPlace) => {
     const [kept, merged] = byCount(to, from) <= 0 ? [to, from] : [from, to];
     kept.count += merged.count;
+    kept.verified += merged.verified;
+    kept.streets += merged.streets;
+    kept.located += merged.located;
+    if (kept.lat === null) Object.assign(kept, { lat: merged.lat, lng: merged.lng });
+    kept.province ??= merged.province;
     kept.updatedAt = latest(kept.updatedAt, merged.updatedAt);
     kept.keys.push(...merged.keys);
     for (const [name, count] of variants.get(merged)!) variants.get(kept)!.set(name, count);
@@ -330,7 +414,10 @@ function mergeSpellings(region: RegionPlaces, variants: Map<CityPlace, Map<strin
   for (const city of [...region.cities.values()]) {
     const name = mainName(variants.get(city)!);
     if (!name.includes("/")) continue;
-    const halves = name.split("/").flatMap((half) => byName.get(nameKey(half)) ?? []);
+    const keys = name.split("/").map(nameKey);
+    const known = BILINGUAL_NAMES.some((pair) => pair.every((half) => keys.includes(half)));
+    if (!known || keys.length !== 2) continue;
+    const halves = keys.flatMap((key) => byName.get(key) ?? []);
     // With both halves listed on their own there is no telling which one this is.
     if (halves.length === 1 && halves[0] !== city) join(city, halves[0]);
   }
@@ -360,6 +447,12 @@ export const counted = (value: number, one: string, many: string): string =>
 
 export const citiesOf = (region: RegionPlaces): CityPlace[] =>
   [...region.cities.values()].sort(byCount);
+
+/** Streets and coordinates of a group of cities, for what its page may promise. */
+export const placeData = (cities: CityPlace[]) => ({
+  streets: cities.reduce((sum, city) => sum + city.streets, 0),
+  located: cities.reduce((sum, city) => sum + city.located, 0),
+});
 
 export const regionsOf = (country: CountryPlaces): RegionPlaces[] =>
   [...country.regions.values()].sort(
@@ -413,12 +506,16 @@ function findCountry(index: PlaceIndex, segment: string): Country | undefined {
   );
 }
 
+/** Listed in the country, or recorded there and listed elsewhere because of its data source. */
+const belongsTo = (city: CityPlace, countryCode: string) =>
+  city.countryCode === countryCode || city.keys.some((key) => key.o === countryCode);
+
 /** Where a city that is not at the requested address lives: same country first, then largest. */
 function bestCity(index: PlaceIndex, slug: string, countryCode: string): CityPlace | undefined {
   const capital = NAMESAKE_CAPITALS.has(slug) ? PROVINCE_BY_SLUG.get(slug) : undefined;
   const capitalRegion = capital && toSlug(capital.community);
   const rank = (city: CityPlace) =>
-    (city.countryCode === countryCode ? 2 : 0) +
+    (belongsTo(city, countryCode) ? 2 : 0) +
     (city.countryCode === "ES" && city.regionSlug === capitalRegion ? 1 : 0);
 
   return [...index.values()]
@@ -428,14 +525,6 @@ function bestCity(index: PlaceIndex, slug: string, countryCode: string): CityPla
     .sort((a, b) => rank(b) - rank(a) || byCount(a, b))[0];
 }
 
-/** A locality without region is addressed by its own page; any other city by its path. */
-function placePath(index: PlaceIndex, city: CityPlace): string {
-  const region = index.get(city.countryCode)!.regions.get(city.regionSlug)!;
-  return !region.primary && region.slug === city.slug
-    ? communityPath(countryFromCode(city.countryCode).slug, region.slug)
-    : cityPlacePath(city);
-}
-
 /** /locations/[country]; unknown countries are legacy city addresses. */
 export function resolveCountryPage(index: PlaceIndex, countrySeg: string): CountryResolution {
   const country = findCountry(index, countrySeg);
@@ -443,7 +532,7 @@ export function resolveCountryPage(index: PlaceIndex, countrySeg: string): Count
     return country.slug === countrySeg ? { type: "ok", country } : redirect(countryPath(country));
   }
   const city = bestCity(index, slugOf(countrySeg), "ES");
-  return city ? redirect(placePath(index, city)) : NOT_FOUND;
+  return city ? redirect(cityPlacePath(city)) : NOT_FOUND;
 }
 
 export function resolveRegionPage(
@@ -471,6 +560,10 @@ export function resolveRegionPage(
   }
 
   if (region) {
+    // A locality without region has a single page: that of its city.
+    if (!region.primary && region.cities.size === 1) {
+      return redirect(cityPlacePath(citiesOf(region)[0]));
+    }
     const path = communityPath(country.slug, region.slug);
     return country.slug === countrySeg && region.slug === regionSeg
       ? { type: "ok", country, region, path }
@@ -479,7 +572,7 @@ export function resolveRegionPage(
   if (community) return redirect(communityPath("spain", slug));
 
   const city = bestCity(index, slug, country.code);
-  return city?.countryCode === country.code ? redirect(placePath(index, city)) : NOT_FOUND;
+  return city && belongsTo(city, country.code) ? redirect(cityPlacePath(city)) : NOT_FOUND;
 }
 
 export function resolveCityPage(
@@ -506,10 +599,11 @@ export function resolveCityPage(
   }
 
   // The region segment must mean something: a community, a region or a former locality page.
+  const namesake = () => bestCity(index, regionSlug, country.code);
   const knownRegion =
     region ??
     (COMMUNITY_BY_SLUG.has(regionSlug) ||
-      bestCity(index, regionSlug, country.code)?.countryCode === country.code);
+      [namesake()].some((found) => found && belongsTo(found, country.code)));
   const elsewhere = knownRegion ? bestCity(index, citySlug, country.code) : undefined;
   return elsewhere ? redirect(cityPlacePath(elsewhere)) : NOT_FOUND;
 }

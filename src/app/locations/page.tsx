@@ -2,34 +2,47 @@ import { Globe, Heart, MapPin, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { HowToUse } from "@/components/locations/HowToUse";
+import { PublishedSummary } from "@/components/locations/PublishedSummary";
 import { countryFromCode, countryPath } from "@/lib/geography";
 import { safeJsonLd } from "@/lib/json-ld";
-import { counted, countryTotals, formatNumber } from "@/lib/places";
+import { directoryMeta } from "@/lib/location-seo";
+import {
+  citiesOf,
+  counted,
+  countryTotals,
+  formatNumber,
+  latest,
+  placeData,
+  regionsOf,
+} from "@/lib/places";
 import { getPlaceIndex } from "@/lib/places-data";
 
-export const metadata: Metadata = {
-  title: "Desfibriladores en el mundo - Directorio por país",
-  description:
-    "Directorio mundial de desfibriladores (DEA/AED). Encuentra el desfibrilador más cercano por país, región y ciudad con DeaMap.",
-  alternates: { canonical: "/locations" },
-  openGraph: {
-    title: "Desfibriladores en el mundo - Directorio por país",
-    description: "Directorio mundial de desfibriladores (DEA/AED). Encuentra el más cercano.",
-    url: "/locations",
-    images: [{ url: "/og-image.png" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Desfibriladores en el mundo - Directorio por país",
-    description: "Directorio mundial de desfibriladores (DEA/AED).",
-    images: ["/og-image.png"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const stats = await getCountryStats();
+  const total = stats.reduce((sum, s) => sum + s.aed_count, 0);
+  const data = {
+    streets: stats.reduce((sum, s) => sum + s.streets, 0),
+    located: stats.reduce((sum, s) => sum + s.located, 0),
+  };
+  const { title, description } = directoryMeta(data, total, stats.length);
+
+  return {
+    title,
+    description,
+    alternates: { canonical: "/locations" },
+    openGraph: { title, description, url: "/locations", images: [{ url: "/og-image.png" }] },
+    twitter: { card: "summary_large_image", title, description, images: ["/og-image.png"] },
+  };
+}
 
 interface CountryStats {
   country_code: string;
   aed_count: number;
   city_count: number;
+  updated_at: string | null;
+  streets: number;
+  located: number;
 }
 
 async function getCountryStats(): Promise<CountryStats[]> {
@@ -37,7 +50,18 @@ async function getCountryStats(): Promise<CountryStats[]> {
   return [...index.values()]
     .map((country) => {
       const totals = countryTotals(country);
-      return { country_code: country.code, aed_count: totals.aeds, city_count: totals.cities };
+      const cities = regionsOf(country).flatMap(citiesOf);
+      const updated_at = cities.reduce<string | null>(
+        (max, city) => latest(max, city.updatedAt),
+        null
+      );
+      return {
+        country_code: country.code,
+        aed_count: totals.aeds,
+        city_count: totals.cities,
+        updated_at,
+        ...placeData(cities),
+      };
     })
     .sort((a, b) => b.aed_count - a.aed_count);
 }
@@ -78,8 +102,13 @@ export default async function LocationsIndexPage() {
           <h1 className="text-4xl md:text-5xl font-bold mb-4 break-words">
             Directorio de desfibriladores
           </h1>
-          <p className="text-xl text-blue-100 mb-6 max-w-2xl">
-            Encuentra desfibriladores (DEA) en todo el mundo. Navega por país, región y ciudad.
+          <PublishedSummary
+            sentence={`En DeaMap hay ${counted(totalAeds, "desfibrilador publicado", "desfibriladores publicados")} en ${counted(totalCities, "ciudad", "ciudades")} de ${counted(stats.length, "país", "países")}.`}
+            updatedAt={stats.reduce<string | null>((max, s) => latest(max, s.updated_at), null)}
+            total={totalAeds}
+          />
+          <p className="text-sm text-blue-200 -mt-4 mb-6 max-w-2xl">
+            Solo se cuentan los que tienen localidad indicada.
           </p>
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
@@ -143,31 +172,14 @@ export default async function LocationsIndexPage() {
 
         {/* SEO Content */}
         <section className="mt-12 bg-white rounded-xl border border-gray-200 p-8">
-          <div className="prose prose-gray max-w-none">
+          <div className="place-text">
             <h2>Mapa mundial de desfibriladores</h2>
             <p>
-              DeaMap es el directorio colaborativo de desfibriladores más completo, con{" "}
-              <strong>{counted(totalAeds, "DEA", "DEAs")}</strong> registrados en{" "}
-              <strong>{counted(totalCities, "ciudad", "ciudades")}</strong> de{" "}
-              <strong>
-                {stats.length} país{stats.length !== 1 ? "es" : ""}
-              </strong>
-              . Nuestra misión es que cualquier persona pueda localizar el desfibrilador más cercano
-              en segundos durante una emergencia cardíaca.
+              Elige un país para ver sus regiones y ciudades, o <Link href="/">abre el mapa</Link>{" "}
+              para encontrar el más cercano. Si falta alguno,{" "}
+              <Link href="/dea/new-simple">puedes añadirlo</Link>.
             </p>
-            <p>
-              Un desfibrilador externo automático (DEA) es un dispositivo que puede salvar vidas
-              durante una parada cardíaca. Por cada minuto que pasa sin desfibrilación, las
-              posibilidades de supervivencia disminuyen un 10%.{" "}
-              <Link href="/" className="text-blue-600 hover:underline">
-                Usa nuestro mapa interactivo
-              </Link>{" "}
-              para encontrar desfibriladores cerca de ti, o{" "}
-              <Link href="/dea/new-simple" className="text-blue-600 hover:underline">
-                colabora añadiendo un DEA
-              </Link>{" "}
-              que no esté registrado.
-            </p>
+            <HowToUse />
           </div>
         </section>
       </div>

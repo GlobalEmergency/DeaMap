@@ -1,5 +1,9 @@
 import { PrismaPg } from "@prisma/adapter-pg";
+import { attachDatabasePool } from "@vercel/functions";
+import { Pool } from "pg";
+
 import { PrismaClient } from "@/generated/client/client";
+import { POOL_LIMITS } from "@/lib/db-pool";
 import { existsSync } from "fs";
 import { join } from "path";
 
@@ -86,11 +90,22 @@ function getDatabaseUrl(): string {
 }
 
 // Prisma 7 - Requiere adapter obligatorio con el generator prisma-client
-const connectionString = getDatabaseUrl();
+function createClient(): PrismaClient {
+  const pool = new Pool({ connectionString: getDatabaseUrl(), ...POOL_LIMITS });
+  // On Vercel, keeps the instance alive until the idle connections are closed
+  attachDatabasePool(pool);
 
-const adapter = new PrismaPg({ connectionString });
+  // Same class at run time; the adapter pins an older @types/pg than the project
+  const adapterPool = pool as unknown as ConstructorParameters<typeof PrismaPg>[0];
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
+  return new PrismaClient({
+    adapter: new PrismaPg(adapterPool, { disposeExternalPool: true }),
+    // The default of 2 s is too short to queue for one of so few connections
+    transactionOptions: { maxWait: POOL_LIMITS.connectionTimeoutMillis },
+  });
+}
+
+export const prisma = globalForPrisma.prisma ?? createClient();
 
 // Store instance globally in development
 if (!globalForPrisma.prisma) {

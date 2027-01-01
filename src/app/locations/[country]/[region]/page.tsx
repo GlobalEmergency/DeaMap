@@ -1,15 +1,21 @@
-import { Heart, MapPin, ArrowRight } from "lucide-react";
+import { Heart, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { HowToUse } from "@/components/locations/HowToUse";
+import { PlaceCard } from "@/components/locations/PlaceCard";
+import { PublishedSummary } from "@/components/locations/PublishedSummary";
 import { communityPath, countryPath } from "@/lib/geography";
 import { safeJsonLd } from "@/lib/json-ld";
+import { regionLabel, regionMeta } from "@/lib/location-seo";
 import {
   citiesOf,
   cityPlacePath,
   counted,
   formatNumber,
+  latest,
+  placeData,
   resolveRegionPage,
   withPage,
   type RegionPlaces,
@@ -25,21 +31,26 @@ const listCities = (region: RegionPlaces) =>
   citiesOf(region).map((city) => ({
     city_name: city.name,
     count: city.count,
+    verified: city.verified,
+    updatedAt: city.updatedAt,
     path: cityPlacePath(city),
   }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country: countrySlug, region: regionSlug } = await params;
-  const resolved = resolveRegionPage(await getPlaceIndex(), countrySlug, regionSlug);
+  const index = await getPlaceIndex();
+  const resolved = resolveRegionPage(index, countrySlug, regionSlug);
   if (resolved.type !== "ok") return { title: "Región no encontrada | DeaMap" };
   const { country, region } = resolved;
 
   const cities = listCities(region);
   const totalCount = cities.reduce((sum, c) => sum + c.count, 0);
-
-  const inCities = counted(cities.length, "ciudad", "ciudades");
-  const title = `Desfibriladores en ${region.name} — ${counted(totalCount, "DEA", "DEAs")} en ${inCities}`;
-  const description = `Encuentra ${counted(totalCount, "desfibrilador (DEA)", "desfibriladores (DEA)")} en ${region.name}, ${country.name}. Directorio de ${inCities} con ubicaciones y horarios de acceso.`;
+  const { title, description } = regionMeta(
+    regionLabel(index, country.code, region),
+    placeData(citiesOf(region)),
+    totalCount,
+    cities.length
+  );
   const canonical = resolved.path;
 
   return {
@@ -69,7 +80,8 @@ export default async function RegionPage({ params, searchParams }: Props) {
   const regionName = region.name;
   const cities = listCities(region);
   const totalCount = cities.reduce((sum, c) => sum + c.count, 0);
-  const avg = cities.length > 0 ? Math.round(totalCount / cities.length) : 0;
+  const verified = cities.reduce((sum, c) => sum + c.verified, 0);
+  const updatedAt = cities.reduce<string | null>((max, c) => latest(max, c.updatedAt), null);
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -113,8 +125,6 @@ export default async function RegionPage({ params, searchParams }: Props) {
         }
       : null;
 
-  const topCity = cities[0];
-
   return (
     <div className="min-h-screen bg-gray-50">
       <script
@@ -150,11 +160,17 @@ export default async function RegionPage({ params, searchParams }: Props) {
           <h1 className="text-4xl md:text-5xl font-bold mb-4 break-words">
             Desfibriladores en {regionName}
           </h1>
-          <p className="text-xl text-blue-100 mb-6 max-w-2xl">
-            {totalCount > 0
-              ? `${counted(totalCount, "desfibrilador (DEA)", "desfibriladores (DEA)")} en ${counted(cities.length, "ciudad", "ciudades")} de ${regionName}.`
-              : `Directorio de desfibriladores en ${regionName}. Próximamente con datos actualizados.`}
-          </p>
+          {totalCount > 0 ? (
+            <PublishedSummary
+              sentence={`En ${regionName} hay ${counted(totalCount, "desfibrilador publicado", "desfibriladores publicados")} en DeaMap, en ${counted(cities.length, "ciudad", "ciudades")}.`}
+              updatedAt={updatedAt}
+              total={totalCount}
+            />
+          ) : (
+            <p className="text-xl text-blue-100 mb-6 max-w-2xl">
+              Todavía no hay desfibriladores publicados en DeaMap en {regionName}.
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
@@ -190,28 +206,21 @@ export default async function RegionPage({ params, searchParams }: Props) {
       {/* City List */}
       <div className="container mx-auto px-4 max-w-5xl py-8">
         {cities.length > 0 ? (
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {cities.map(({ city_name, count, path }) => (
-              <Link
-                key={path}
-                href={path}
-                className="min-w-0 bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-all hover:border-blue-300 group flex items-center justify-between"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <MapPin className="w-5 h-5 text-blue-600 flex-shrink-0" />
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors truncate">
-                      {city_name}
-                    </h3>
-                    <p className="text-sm text-gray-500">
-                      {counted(count, "desfibrilador", "desfibriladores")}
-                    </p>
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600 transition-colors flex-shrink-0" />
-              </Link>
-            ))}
-          </div>
+          <>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              {cities.length === 1 ? "Ciudad" : "Ciudades"} de {regionName} con desfibriladores
+            </h2>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {cities.map(({ city_name, count, path }) => (
+                <PlaceCard
+                  key={path}
+                  href={path}
+                  name={city_name}
+                  detail={counted(count, "desfibrilador", "desfibriladores")}
+                />
+              ))}
+            </div>
+          </>
         ) : (
           <div className="text-center py-12">
             <MapPin className="w-12 h-12 text-gray-300 mx-auto mb-4" />
@@ -232,66 +241,39 @@ export default async function RegionPage({ params, searchParams }: Props) {
           </div>
         )}
 
-        {/* SEO Content with stats */}
         <section className="mt-12 bg-white rounded-xl border border-gray-200 p-8">
-          <div className="prose prose-gray max-w-none">
-            <h2>Desfibriladores (DEA) en {regionName}</h2>
+          <div className="place-text">
+            {totalCount > 0 && (
+              <>
+                <h2>Datos de {regionName} en DeaMap</h2>
+                <ul>
+                  <li>
+                    {cities.length === 1 ? "Ciudad con equipos" : "Ciudades con más equipos"}:{" "}
+                    {cities.slice(0, 3).map((city, i) => (
+                      <span key={city.path}>
+                        {i > 0 && ", "}
+                        <Link href={city.path} prefetch={false}>
+                          {city.city_name}
+                        </Link>{" "}
+                        ({formatNumber(city.count)})
+                      </span>
+                    ))}
+                    .
+                  </li>
+                  {verified > 0 && (
+                    <li>
+                      {counted(verified, "equipo tiene", "equipos tienen")} una verificación
+                      registrada en DeaMap.
+                    </li>
+                  )}
+                </ul>
+              </>
+            )}
             <p>
-              {regionName} cuenta con{" "}
-              <strong>
-                {counted(
-                  totalCount,
-                  "desfibrilador externo automático (DEA)",
-                  "desfibriladores externos automáticos (DEA)"
-                )}
-              </strong>{" "}
-              registrados en DeaMap
-              {cities.length > 0 && (
-                <>
-                  , distribuidos en <strong>{counted(cities.length, "ciudad", "ciudades")}</strong>
-                </>
-              )}
-              . Esto supone una media de <strong>{counted(avg, "DEA", "DEAs")} por ciudad</strong>.
-              {topCity && (
-                <>
-                  {" "}
-                  La ciudad con mayor cobertura es{" "}
-                  <Link href={topCity.path} className="text-blue-600 hover:underline">
-                    {topCity.city_name}
-                  </Link>{" "}
-                  con {counted(topCity.count, "desfibrilador", "desfibriladores")}.
-                </>
-              )}
+              <Link href="/">Ver en el mapa</Link> el más cercano o{" "}
+              <Link href="/dea/new-simple">añadir un DEA que falte</Link>.
             </p>
-            <p>
-              Un desfibrilador externo automático (DEA) es un dispositivo portátil que puede salvar
-              vidas durante una parada cardíaca. Por cada minuto sin desfibrilación, las
-              posibilidades de supervivencia disminuyen un 10%.
-            </p>
-            <h3>¿Qué hacer en caso de emergencia cardíaca en {regionName}?</h3>
-            <ol>
-              <li>
-                <strong>Llama al 112</strong> inmediatamente.
-              </li>
-              <li>
-                Inicia la <strong>reanimación cardiopulmonar (RCP)</strong>.
-              </li>
-              <li>
-                Pide a alguien que busque el <strong>desfibrilador más cercano</strong> usando
-                DeaMap.
-              </li>
-              <li>Sigue las instrucciones del DEA: el dispositivo te guía paso a paso.</li>
-            </ol>
-            <p>
-              <Link href="/" className="text-blue-600 hover:underline">
-                Usa nuestro mapa interactivo
-              </Link>{" "}
-              para encontrar el desfibrilador más cercano en {regionName}, o{" "}
-              <Link href="/dea/new-simple" className="text-blue-600 hover:underline">
-                colabora añadiendo un DEA
-              </Link>{" "}
-              que no esté registrado.
-            </p>
+            <HowToUse countryCode={country.code} />
           </div>
         </section>
 

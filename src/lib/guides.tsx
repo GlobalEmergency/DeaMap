@@ -28,7 +28,7 @@ export const GUIDES: Guide[] = [
       "para que sirve un desfibrilador",
     ],
     publishedAt: "2026-04-13",
-    modifiedAt: "2026-04-13",
+    modifiedAt: "2027-01-01",
     relatedCity: "madrid",
     faq: [
       {
@@ -79,15 +79,25 @@ export const GUIDES: Guide[] = [
 
         <h2>¿Por qué son tan importantes los DEA?</h2>
         <p>
-          En España se producen aproximadamente <strong>30.000 paradas cardíacas al año</strong>{" "}
-          fuera del ámbito hospitalario. La tasa de supervivencia sin desfibrilación temprana es
-          inferior al 5%. Sin embargo, si se aplica un DEA en los primeros 3-5 minutos, la tasa de
-          supervivencia puede superar el 70%.
+          En España se producen alrededor de <strong>30.000 paradas cardíacas al año</strong> fuera
+          del hospital, con una supervivencia cercana al 10 %, según la{" "}
+          <a href="https://www.sanidad.gob.es/areas/calidadAsistencial/estrategias/saludCardiovascular/docs/Estrategia_de_salud_cardiovascular_SNS.pdf">
+            Estrategia en Salud Cardiovascular del Ministerio de Sanidad
+          </a>
+          . Con una desfibrilación en los primeros 3-5 minutos, la supervivencia puede llegar al
+          50-70 % (
+          <a href="https://www.resuscitationjournal.com/article/S0300-9572(21)00061-7/fulltext">
+            Consejo Europeo de Resucitación, guías 2021
+          </a>
+          ).
         </p>
         <p>
           <strong>
-            Por cada minuto que pasa sin desfibrilación, las posibilidades de supervivencia
-            disminuyen un 10%.
+            Cada minuto de retraso en la desfibrilación reduce la probabilidad de supervivencia (
+            <a href="https://www.erc.edu/science-research/guidelines/guidelines-2025/guidelines-2025-english">
+              Consejo Europeo de Resucitación, guías 2025
+            </a>
+            ).
           </strong>{" "}
           Esto hace que saber dónde está el DEA más cercano sea literalmente una cuestión de vida o
           muerte.
@@ -131,7 +141,7 @@ export const GUIDES: Guide[] = [
     title: "Cómo usar un desfibrilador: guía paso a paso",
     metaTitle: "Cómo usar un desfibrilador (DEA): guía paso a paso con instrucciones",
     description:
-      "Aprende a usar un desfibrilador DEA paso a paso. Instrucciones claras para actuar en una emergencia cardíaca, desde llamar al 112 hasta aplicar la descarga.",
+      "Aprende a usar un desfibrilador DEA paso a paso. Instrucciones claras para actuar en una emergencia cardíaca, desde llamar a emergencias (112 en España) hasta aplicar la descarga.",
     keywords: [
       "como usar desfibrilador",
       "como funciona un dea",
@@ -139,7 +149,7 @@ export const GUIDES: Guide[] = [
       "usar dea paso a paso",
     ],
     publishedAt: "2026-04-13",
-    modifiedAt: "2026-04-13",
+    modifiedAt: "2027-01-01",
     faq: [
       {
         question: "¿Puedo hacer daño a alguien usando un DEA?",
@@ -173,11 +183,12 @@ export const GUIDES: Guide[] = [
           <li>No tiene pulso (si sabes comprobarlo)</li>
         </ul>
 
-        <h2>Paso 1: Llama al 112</h2>
+        <h2>Paso 1: Llama a emergencias (112 en España y el resto de la UE, 911 en Uruguay)</h2>
         <p>
-          <strong>Lo primero siempre es llamar al 112.</strong> Pon el teléfono en altavoz para
-          poder seguir actuando. El operador te guiará y enviará una ambulancia. Si hay más
-          personas, pide a una que llame mientras tú atiendes a la víctima.
+          <strong>Lo primero siempre es llamar a emergencias</strong>: 112 en España, el resto de la
+          Unión Europea y Suiza; 911 en Uruguay; en otros países, el número local. Pon el teléfono
+          en altavoz para poder seguir actuando. El operador te guiará y enviará una ambulancia. Si
+          hay más personas, pide a una que llame mientras tú atiendes a la víctima.
         </p>
 
         <h2>Paso 2: Inicia la RCP (Reanimación Cardiopulmonar)</h2>
@@ -402,7 +413,7 @@ export const GUIDES: Guide[] = [
       "cardioproteccion empresas",
     ],
     publishedAt: "2026-04-13",
-    modifiedAt: "2026-04-13",
+    modifiedAt: "2027-01-01",
     faq: [
       {
         question: "¿Qué significa que un espacio esté cardioprotegido?",
@@ -431,24 +442,21 @@ export const GUIDES: Guide[] = [
 
         <h2>¿Por qué cardioproteger tu espacio?</h2>
         <p>
-          Las paradas cardíacas pueden ocurrir en cualquier lugar y momento. En España, se producen
-          aproximadamente <strong>30.000 paradas cardíacas extrahospitalarias al año</strong>. La
-          supervivencia depende directamente del tiempo de respuesta:
+          Las paradas cardíacas pueden ocurrir en cualquier lugar y momento. En España se producen
+          alrededor de <strong>30.000 paradas cardíacas extrahospitalarias al año</strong> (
+          <a href="https://www.sanidad.gob.es/areas/calidadAsistencial/estrategias/saludCardiovascular/docs/Estrategia_de_salud_cardiovascular_SNS.pdf">
+            Estrategia en Salud Cardiovascular del Ministerio de Sanidad
+          </a>
+          ). La supervivencia depende en gran medida del tiempo de respuesta: con una desfibrilación
+          en los primeros 3-5 minutos puede llegar al 50-70 % (
+          <a href="https://www.resuscitationjournal.com/article/S0300-9572(21)00061-7/fulltext">
+            Consejo Europeo de Resucitación, guías 2021
+          </a>
+          ).
         </p>
-        <ul>
-          <li>
-            <strong>0-3 minutos:</strong> Tasa de supervivencia superior al 70%
-          </li>
-          <li>
-            <strong>3-5 minutos:</strong> Supervivencia del 50%
-          </li>
-          <li>
-            <strong>Más de 10 minutos:</strong> Supervivencia inferior al 5%
-          </li>
-        </ul>
         <p>
-          Una ambulancia tarda de media entre 8 y 15 minutos en llegar. Tener un DEA accesible en el
-          propio espacio es la única forma de actuar en los primeros minutos.
+          La ambulancia puede tardar más que eso en llegar. Tener un DEA accesible en el propio
+          espacio permite actuar en los primeros minutos.
         </p>
 
         <h2>Elementos de un espacio cardioprotegido</h2>
@@ -476,9 +484,9 @@ export const GUIDES: Guide[] = [
 
         <h3>4. Plan de actuación</h3>
         <p>
-          Un protocolo documentado que establece la cadena de actuación: quién llama al 112, quién
-          va a buscar el DEA, quién inicia la RCP, y cómo se coordina con los servicios de
-          emergencia.
+          Un protocolo documentado que establece la cadena de actuación: quién llama a emergencias
+          (112 en España), quién va a buscar el DEA, quién inicia la RCP, y cómo se coordina con los
+          servicios de emergencia.
         </p>
 
         <h3>5. Mantenimiento</h3>

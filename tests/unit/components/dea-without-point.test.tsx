@@ -79,7 +79,7 @@ describe("a record without coordinates", () => {
       "href",
       "tel:923000000"
     );
-    expect(screen.getByRole("button", { name: /Llamar/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Llamar al 112" })).toHaveAttribute("href", "tel:112");
     expect(screen.queryByRole("button", { name: /Ver en el mapa/ })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/📍|null|undefined|NaN/);
   });

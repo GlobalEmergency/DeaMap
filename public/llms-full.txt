@@ -10,7 +10,7 @@ https://deamap.es/colabora explains how to add a missing AED, update information
 
 ## What is an AED/DEA?
 
-An Automated External Defibrillator (AED), known as DEA (Desfibrilador Externo Automático) in Spanish, is a portable device that delivers an electric shock to restore normal heart rhythm during sudden cardiac arrest. AEDs are designed for use by non-medical personnel and provide step-by-step voice instructions. Using an AED within the first few minutes of cardiac arrest can increase survival rates by up to 70%.
+An Automated External Defibrillator (AED), known as DEA (Desfibrilador Externo Automático) in Spanish, is a portable device that delivers an electric shock to restore normal heart rhythm during sudden cardiac arrest. AEDs are designed for use by non-medical personnel and provide step-by-step voice instructions. Using an AED early, together with CPR, markedly increases the chance of survival ([European Resuscitation Council Guidelines 2025](https://www.erc.edu/science-research/guidelines/guidelines-2025/guidelines-2025-english)).
 
 ## Public API
 
@@ -73,12 +73,14 @@ GET /api/v1/aeds/nearby?lat=40.4168&lng=-3.7038&radius=2&limit=5
 }
 ```
 
+The example is illustrative. Fields such as `access_instructions` or `schedule` are `null` when the record does not have them or does not make them public.
+
 #### 2. Get AED by ID
 ```
 GET /api/v1/aeds/{id}
 ```
 
-Returns detailed information about a specific AED including address, schedule, and images.
+Returns information about a specific AED: address and schedule when available. Photos and access instructions appear only when the record makes them public.
 
 #### 3. Get AEDs by City
 ```
@@ -86,7 +88,7 @@ GET /api/v1/aeds/city/{city_name}?limit={count}&offset={start}
 ```
 
 **Parameters:**
-- `city_name` (path): City name (case-insensitive)
+- `city_name` (path): City name as recorded in DeaMap (case-insensitive; hyphens are read as spaces)
 - `limit` (optional): Max results (default: 100, max: 500)
 - `offset` (optional): Pagination offset (default: 0)
 
@@ -107,9 +109,9 @@ Returns total AED count, number of cities, and top 50 cities by AED count.
 DeaMap provides SEO-optimized pages for discovering AED locations and learning about defibrillators:
 
 ### Directory Pages
-- **Country pages**: `https://deamap.es/locations/{country}` — AED listings by region. Example: [Spain](https://deamap.es/locations/spain)
-- **Region pages**: `https://deamap.es/locations/{country}/{region}` — All cities with AEDs in a region. Example: [Cataluña](https://deamap.es/locations/spain/cataluna)
-- **City pages**: `https://deamap.es/locations/{country}/{region}/{city}` — AED listings by district. Example: [Madrid](https://deamap.es/locations/spain/comunidad-de-madrid/madrid), [Barcelona](https://deamap.es/locations/spain/cataluna/barcelona)
+- **Country pages**: `https://deamap.es/locations/{country}` — AED counts by region or city. Example: [Spain](https://deamap.es/locations/spain)
+- **Region pages**: `https://deamap.es/locations/{country}/{region}` — All cities with published AEDs in a region. Example: [Cataluña](https://deamap.es/locations/spain/cataluna)
+- **City pages**: `https://deamap.es/locations/{country}/{region}/{city}` — AED listings by district, nearby localities and the date of the last data update. Example: [Madrid](https://deamap.es/locations/spain/comunidad-de-madrid/madrid), [Barcelona](https://deamap.es/locations/spain/cataluna/barcelona)
 - **Full directory**: `https://deamap.es/locations` — All countries with AED counts
 
 ### Guide Articles (Spanish)
@@ -120,12 +122,12 @@ DeaMap provides SEO-optimized pages for discovering AED locations and learning a
 
 ## Coverage
 
-DeaMap has over 50,000 registered AEDs worldwide. Primary coverage is in Spain (Madrid, Barcelona, Valencia, Bilbao, Sevilla, and many more), with growing international presence across Europe and other regions.
+DeaMap has more than 30,000 published AEDs. Most of them are in Spain (the largest volumes are in the Community of Madrid, Catalonia and the Basque Country; cities include Madrid, Barcelona, Bilbao and Málaga). There is also data for Austria, France, Uruguay, Switzerland, Belgium and Germany. These are the AEDs published in DeaMap, not every AED that exists: many places have no data yet.
 
 ## Emergency Protocol
 
 When someone experiences cardiac arrest:
-1. **Call 112** (European emergency number) immediately
+1. **Call the emergency number** immediately: 112 in Spain and the rest of the European Union, 911 in Uruguay; elsewhere, the local number
 2. Begin **CPR** (cardiopulmonary resuscitation)
 3. Ask someone to **find the nearest AED** using DeaMap
 4. **Follow the AED instructions** — the device provides voice guidance step by step

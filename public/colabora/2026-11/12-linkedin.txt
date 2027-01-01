@@ -7,6 +7,6 @@ Encuentra desfibriladores cerca de ti, añade los que falten y ayuda a mantener 
 Aquí tienes el mapa, una demostración y materiales para compartir:
 https://deamap.es/colabora?utm_source=linkedin&utm_medium=social&utm_campaign=deamap_web
 
-El mapa no garantiza acceso ni funcionamiento de los equipos. Ante una emergencia, llama al 112.
+El mapa no garantiza acceso ni funcionamiento de los equipos. Ante una emergencia, llama al número de emergencias (112 en España y el resto de la UE, 911 en Uruguay).
 
 #DeaMap #Desfibriladores #Cardioprotección

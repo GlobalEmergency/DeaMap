@@ -17,9 +17,15 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { hasPoint, mapDestination } from "@/lib/aed-point";
+import { countryFromRecord, emergencyNumber as numberOf } from "@/lib/emergency";
 import type { Aed } from "@/types/aed";
 
-export default function DeaDetailClient() {
+interface DeaDetailClientProps {
+  /** Number decided by the server; null when there is none to offer, absent when it did not say. */
+  emergencyNumber?: string | null;
+}
+
+export default function DeaDetailClient({ emergencyNumber: fromServer }: DeaDetailClientProps) {
   const params = useParams();
   const router = useRouter();
   const [aed, setAed] = useState<Aed | null>(null);
@@ -46,10 +52,6 @@ export default function DeaDetailClient() {
       fetchAed();
     }
   }, [params.id]);
-
-  const handleCallEmergency = () => {
-    window.location.href = "tel:112";
-  };
 
   const handleGetDirections = () => {
     const destination = aed && mapDestination(aed);
@@ -87,6 +89,18 @@ export default function DeaDetailClient() {
       </div>
     );
   }
+
+  // The server did not say: the same rule, on what the viewer is allowed to read
+  const emergencyNumber =
+    fromServer !== undefined
+      ? fromServer
+      : numberOf(
+          countryFromRecord({
+            countryCode: aed.country_code,
+            latitude: aed.latitude,
+            longitude: aed.longitude,
+          })
+        );
 
   const street = [aed.location.street_type, aed.location.street_name].filter(Boolean).join(" ");
   const address =
@@ -492,13 +506,19 @@ export default function DeaDetailClient() {
               Cómo llegar
             </button>
           )}
-          <button
-            onClick={handleCallEmergency}
-            className="flex-1 bg-red-500 text-white py-4 rounded-xl font-medium hover:bg-red-600 transition-colors flex items-center justify-center gap-2"
-          >
-            <Phone className="w-5 h-5" />
-            Llamar al 112
-          </button>
+          {emergencyNumber ? (
+            <a
+              href={`tel:${emergencyNumber}`}
+              className="flex-1 bg-red-500 text-white py-4 rounded-xl font-medium hover:bg-red-600 transition-colors flex items-center justify-center gap-2"
+            >
+              <Phone className="w-5 h-5" />
+              Llamar al {emergencyNumber}
+            </a>
+          ) : (
+            <p className="flex-1 self-center text-center text-sm font-medium text-red-300">
+              En una emergencia, llama al número de emergencias de tu zona.
+            </p>
+          )}
         </div>
       </div>
     </div>

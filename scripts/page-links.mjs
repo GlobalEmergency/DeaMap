@@ -43,8 +43,48 @@ export function pageLinks(html) {
   return links;
 }
 
+const decode = (text) =>
+  text
+    .replaceAll("&#x27;", "'")
+    .replaceAll("&#39;", "'")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+
+/** What a reader sees: no scripts, no markup. */
+export const visibleText = (html) =>
+  decode(textOf(html.replace(/<(script|style|head)\b[^>]*>.*?<\/\1>/gs, " ")));
+
+/**
+ * JSON-LD entries that the page does not show: every listed name must be readable and every listed
+ * address must be a link of the page (the last breadcrumb is the page itself).
+ */
+export function jsonLdMismatches(html) {
+  const text = visibleText(html);
+  const hrefs = new Set(
+    [...html.matchAll(/<a\b[^>]*?\bhref="([^"]*)"/g)].map(([, href]) => pathOf(href))
+  );
+  const wrong = [];
+  for (const [, json] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
+    const data = JSON.parse(json);
+    const items = data.itemListElement ?? [];
+    items.forEach((item, i) => {
+      const name = item.name.replace(/^Desfibriladores en /, "");
+      if (!text.includes(name.replace(/\s+/g, " ").trim())) wrong.push(`name: ${item.name}`);
+      const url = item.url ?? item.item;
+      const isPage = data["@type"] === "BreadcrumbList" && i === items.length - 1;
+      if (url && !isPage && !hrefs.has(pathOf(url))) wrong.push(`url: ${url}`);
+    });
+    if (data["@type"] === "ItemList" && data.numberOfItems !== items.length) {
+      wrong.push(`numberOfItems ${data.numberOfItems} with ${items.length} items`);
+    }
+  }
+  return wrong;
+}
+
 /** Number of AEDs a location page announces in its title. */
 export function titleCount(title) {
-  const match = /(?: - | — )([\d.]+) DEAs?/.exec(title);
+  const match = /: ([\d.]+) DEA\b/.exec(title);
   return match ? toNumber(match[1]) : null;
 }

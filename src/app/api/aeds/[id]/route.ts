@@ -104,7 +104,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json({
       success: true,
-      data: { ...filteredAed, last_verified_at: aed.last_verified_at },
+      // The country is needed to offer the emergency number, whatever the publication mode
+      data: {
+        ...filteredAed,
+        country_code: aed.country_code,
+        last_verified_at: aed.last_verified_at,
+      },
       publication_mode: aed.publication_mode,
     });
   } catch (error) {

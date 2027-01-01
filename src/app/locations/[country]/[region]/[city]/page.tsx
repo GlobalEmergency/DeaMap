@@ -2,13 +2,27 @@ import { Heart, MapPin, Clock, ExternalLink, ChevronLeft, ChevronRight } from "l
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { cache } from "react";
 
+import { HowToUse } from "@/components/locations/HowToUse";
+import { PlaceCard } from "@/components/locations/PlaceCard";
+import { PublishedSummary } from "@/components/locations/PublishedSummary";
 import { PUBLISHED_AED_WHERE } from "@/lib/aed-status";
+import {
+  districtName,
+  districtTallies,
+  postalCodeTallies,
+  totalOf,
+  type CitySummary,
+  type Tally,
+} from "@/lib/city-summary";
 import { prisma } from "@/lib/db";
+import { readWithRetry } from "@/lib/db-retry";
 import { communityPath, countryPath } from "@/lib/geography";
 import { safeJsonLd } from "@/lib/json-ld";
+import { cityLabel, cityMeta } from "@/lib/location-seo";
+import { nearbyCities } from "@/lib/nearby";
 import {
+  cityPlacePath,
   counted,
   formatNumber,
   pageNumber,
@@ -16,7 +30,7 @@ import {
   withPage,
   type CityPlace,
 } from "@/lib/places";
-import { getCityAedIds, getCityDistricts, getPlaceIndex } from "@/lib/places-data";
+import { getCityAedIds, getCitySummary, getPlaceIndex } from "@/lib/places-data";
 
 const ITEMS_PER_PAGE = 50;
 
@@ -25,62 +39,93 @@ interface Props {
   searchParams: Promise<{ page?: string | string[] }>;
 }
 
-const getCityStats = cache(async (city: CityPlace) => {
-  const districtCounts = await getCityDistricts(city);
-  const totalCount = districtCounts.reduce((sum, d) => sum + d.count, 0);
-  return { totalCount, districtCounts };
-});
+const listed = (tallies: Tally[]) =>
+  tallies.map(({ name, count }) => `${name} (${formatNumber(count)})`).join(", ");
+
+function verificationText(verified: number, total: number) {
+  const who =
+    total === 1
+      ? "Tiene"
+      : `${formatNumber(verified)} de ellos ${verified === 1 ? "tiene" : "tienen"}`;
+  return `${who} una verificación registrada en DeaMap, que no garantiza que hoy esté disponible.`;
+}
+
+/** Nothing when the records do not say where they came from. */
+function originText({ origins, imported }: CitySummary) {
+  const known = totalOf(origins);
+  if (!known) return imported ? "Origen de los datos: importaciones de datos." : null;
+  const parts = origins
+    .map(({ name, count }) => {
+      const from = name.startsWith("el ") ? `del ${name.slice(3)}` : `de ${name}`;
+      return `${formatNumber(count)} ${count === 1 ? "procede" : "proceden"} ${from}`;
+    })
+    .join("; ");
+  const other = imported - known;
+  const rest =
+    other > 0
+      ? ` ${counted(other, "más procede", "más proceden")} de otras importaciones de datos.`
+      : "";
+  return `Origen de los datos: ${parts}.${rest}`;
+}
+
+/** Says so when not every AED has the value a list is made of. */
+const among = (known: number, total: number, what: string) =>
+  known < total ? ` (entre los ${formatNumber(known)} con ${what} indicado)` : "";
 
 async function getCityAeds(city: CityPlace, page: number) {
   const ids = await getCityAedIds(city, (page - 1) * ITEMS_PER_PAGE, ITEMS_PER_PAGE);
-  return prisma.aed.findMany({
-    where: { ...PUBLISHED_AED_WHERE, id: { in: ids } },
-    select: {
-      id: true,
-      name: true,
-      location: {
-        select: {
-          street_type: true,
-          street_name: true,
-          street_number: true,
-          city_name: true,
-          district_name: true,
-          postal_code: true,
+  return readWithRetry(() =>
+    prisma.aed.findMany({
+      where: { ...PUBLISHED_AED_WHERE, id: { in: ids } },
+      select: {
+        id: true,
+        name: true,
+        location: {
+          select: {
+            street_type: true,
+            street_name: true,
+            street_number: true,
+            city_name: true,
+            district_name: true,
+            postal_code: true,
+          },
+        },
+        schedule: {
+          select: {
+            has_24h_surveillance: true,
+            weekday_opening: true,
+            weekday_closing: true,
+            saturday_opening: true,
+            saturday_closing: true,
+            sunday_opening: true,
+            sunday_closing: true,
+          },
         },
       },
-      schedule: {
-        select: {
-          has_24h_surveillance: true,
-          weekday_opening: true,
-          weekday_closing: true,
-          saturday_opening: true,
-          saturday_closing: true,
-          sunday_opening: true,
-          sunday_closing: true,
-        },
-      },
-    },
-    orderBy: [{ location: { district_name: "asc" } }, { name: "asc" }, { id: "asc" }],
-  });
+      orderBy: [{ location: { district_name: "asc" } }, { name: "asc" }, { id: "asc" }],
+    })
+  );
 }
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { country: countrySlug, region: regionSlug, city: citySlug } = await params;
   const { page: pageParam } = await searchParams;
-  const resolved = resolveCityPage(await getPlaceIndex(), countrySlug, regionSlug, citySlug);
+  const index = await getPlaceIndex();
+  const resolved = resolveCityPage(index, countrySlug, regionSlug, citySlug);
   if (resolved.type !== "ok") return { title: "Ciudad no encontrada | DeaMap" };
-  const { region, city, path: canonical } = resolved;
-  const cityName = city.name;
-  const regionDisplayName = region.name;
+  const { city, path: canonical } = resolved;
 
   const currentPage = pageNumber(pageParam);
-  const { totalCount } = await getCityStats(city);
-  if (currentPage > Math.ceil(totalCount / ITEMS_PER_PAGE)) {
-    return { title: "Página no encontrada | DeaMap" };
-  }
-  const pageSuffix = currentPage > 1 ? ` - Página ${currentPage}` : "";
-  const title = `Desfibriladores en ${cityName} - ${counted(totalCount, "DEA disponible", "DEAs disponibles")}${pageSuffix}`;
-  const description = `Encuentra ${counted(totalCount, "desfibrilador (DEA)", "desfibriladores (DEA)")} en ${cityName}, ${regionDisplayName}. Mapa interactivo, ubicaciones y horarios de acceso.`;
+  const { total } = await getCitySummary(city);
+  const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+  if (currentPage > totalPages) return { title: "Página no encontrada | DeaMap" };
+  const { title, description } = cityMeta(
+    cityLabel(index, city),
+    city,
+    total,
+    currentPage,
+    totalPages
+  );
   const canonicalUrl = currentPage > 1 ? `${canonical}?page=${currentPage}` : canonical;
 
   return {
@@ -101,100 +146,73 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function CityDeaPage({ params, searchParams }: Props) {
   const { country: countrySlug, region: regionSlug, city: citySlug } = await params;
   const { page: pageParam } = await searchParams;
-  const resolved = resolveCityPage(await getPlaceIndex(), countrySlug, regionSlug, citySlug);
+  const index = await getPlaceIndex();
+  const resolved = resolveCityPage(index, countrySlug, regionSlug, citySlug);
   if (resolved.type === "notfound") notFound();
   if (resolved.type === "redirect") permanentRedirect(withPage(resolved.to, pageParam));
   const { country, region, city, path: cityUrl } = resolved;
   const cityName = city.name;
-  const regionDisplayName = region.name;
+  const label = cityLabel(index, city);
+  // A locality without a known region has no region level to show.
+  const regionUrl = region.primary ? communityPath(countrySlug, regionSlug) : null;
 
   const currentPage = pageNumber(pageParam);
-  const { totalCount, districtCounts } = await getCityStats(city);
+  const summary = await getCitySummary(city);
+  const totalCount = summary.total;
   const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
   // Also a city left without AEDs since the index was read: it has no page to show.
   if (currentPage > totalPages) notFound();
   const aeds = await getCityAeds(city, currentPage);
+  const nearby = currentPage === 1 ? nearbyCities(index, city) : [];
+  const districts = districtTallies(summary.districts, city);
+  const districted = totalOf(districts);
+  const postalCodes = postalCodeTallies(summary.postalCodes, city.countryCode);
+  const districtOverview = districts.length > 3 && totalPages > 1;
+  const origin = originText(summary);
 
-  const byDistrict = new Map<string, typeof aeds>();
+  const byDistrict = new Map<string | null, typeof aeds>();
   for (const aed of aeds) {
-    const district = aed.location?.district_name || "Otros";
+    const district = districtName(aed.location?.district_name, city);
     if (!byDistrict.has(district)) byDistrict.set(district, []);
     byDistrict.get(district)!.push(aed);
   }
-  const sortedDistricts = [...byDistrict.entries()].sort((a, b) => b[1].length - a[1].length);
+  const unnamed = districts.length ? "Sin distrito indicado" : "Listado";
+  const sortedDistricts = [...byDistrict.entries()]
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([district, list]) => [district ?? unnamed, list] as const);
 
+  const shown = sortedDistricts.flatMap(([, districtAeds]) => districtAeds);
   const itemListLd =
-    currentPage === 1
+    currentPage === 1 && shown.length
       ? {
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: `Desfibriladores en ${cityName}`,
-          numberOfItems: totalCount,
-          itemListElement: aeds.slice(0, 30).map((aed, i) => {
-            const address = [
-              aed.location?.street_type,
-              aed.location?.street_name,
-              aed.location?.street_number,
-            ]
-              .filter(Boolean)
-              .join(" ");
-            return {
-              "@type": "ListItem",
-              position: i + 1,
-              item: {
-                "@type": "MedicalDevice",
-                name: aed.name,
-                description: "Desfibrilador externo automático (DEA)",
-                url: `https://deamap.es/dea/${aed.id}`,
-                ...(address || aed.location?.city_name
-                  ? {
-                      location: {
-                        "@type": "Place",
-                        address: {
-                          "@type": "PostalAddress",
-                          ...(address ? { streetAddress: address } : {}),
-                          ...(aed.location?.city_name
-                            ? { addressLocality: aed.location.city_name }
-                            : {}),
-                          ...(aed.location?.postal_code
-                            ? { postalCode: aed.location.postal_code }
-                            : {}),
-                          addressCountry: country.code,
-                        },
-                      },
-                    }
-                  : {}),
-              },
-            };
-          }),
+          name: `Desfibriladores en ${label}`,
+          numberOfItems: shown.length,
+          itemListElement: shown.map((aed, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: aed.name,
+            url: `https://deamap.es/dea/${aed.id}`,
+          })),
         }
       : null;
 
+  const crumbs = [
+    { name: "DeaMap", item: "https://deamap.es" },
+    { name: "Desfibriladores", item: "https://deamap.es/locations" },
+    { name: country.name, item: `https://deamap.es${countryPath(country)}` },
+    ...(regionUrl ? [{ name: region.name, item: `https://deamap.es${regionUrl}` }] : []),
+    { name: cityName, item: `https://deamap.es${cityUrl}` },
+  ];
   const breadcrumbLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "DeaMap", item: "https://deamap.es" },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Desfibriladores",
-        item: "https://deamap.es/locations",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: country.name,
-        item: `https://deamap.es${countryPath(country)}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 4,
-        name: regionDisplayName,
-        item: `https://deamap.es${communityPath(countrySlug, regionSlug)}`,
-      },
-      { "@type": "ListItem", position: 5, name: cityName, item: `https://deamap.es${cityUrl}` },
-    ],
+    itemListElement: crumbs.map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      ...crumb,
+    })),
   };
 
   return (
@@ -226,27 +244,25 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
               {country.name}
             </Link>
             <span>/</span>
-            <Link
-              href={communityPath(countrySlug, regionSlug)}
-              className="hover:text-white transition-colors"
-            >
-              {regionDisplayName}
-            </Link>
-            <span>/</span>
+            {regionUrl && (
+              <>
+                <Link href={regionUrl} className="hover:text-white transition-colors">
+                  {region.name}
+                </Link>
+                <span>/</span>
+              </>
+            )}
             <span className="text-white">{cityName}</span>
           </div>
 
           <h1 className="text-4xl md:text-5xl font-bold mb-4 break-words">
-            Desfibriladores en {cityName}
+            Desfibriladores en {label}
           </h1>
-          <p className="text-xl text-blue-100 mb-6 max-w-2xl">
-            {counted(
-              totalCount,
-              "desfibrilador (DEA) registrado",
-              "desfibriladores (DEA) registrados"
-            )}{" "}
-            en {cityName}, {regionDisplayName}. Localiza el más cercano a ti.
-          </p>
+          <PublishedSummary
+            sentence={`En ${label} hay ${counted(totalCount, "desfibrilador publicado", "desfibriladores publicados")} en DeaMap.`}
+            updatedAt={city.updatedAt}
+            total={totalCount}
+          />
 
           <div className="flex flex-wrap gap-4">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
@@ -256,10 +272,10 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
                 {totalCount === 1 ? "DEA registrado" : "DEAs registrados"}
               </span>
             </div>
-            {districtCounts.length > 1 && (
+            {districts.length > 1 && (
               <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-green-300" />
-                <span className="font-semibold text-lg">{districtCounts.length}</span>
+                <span className="font-semibold text-lg">{districts.length}</span>
                 <span className="text-blue-200">distritos</span>
               </div>
             )}
@@ -282,17 +298,19 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
       </section>
 
       {/* District Overview */}
-      {districtCounts.length > 3 && totalPages > 1 && (
+      {districtOverview && (
         <section className="bg-white border-b">
           <div className="container mx-auto px-4 max-w-5xl py-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">Distritos</h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-3">
+              Distritos{among(districted, totalCount, "distrito")}
+            </h2>
             <div className="flex flex-wrap gap-2">
-              {districtCounts.map(({ district_name, count }) => (
+              {districts.map(({ name, count }) => (
                 <span
-                  key={district_name || "otros"}
+                  key={name}
                   className="inline-flex items-center gap-1 bg-gray-100 text-gray-700 text-sm px-3 py-1 rounded-full"
                 >
-                  {district_name || "Otros"}
+                  {name}
                   <span className="text-gray-500 text-xs">({formatNumber(count)})</span>
                 </span>
               ))}
@@ -420,86 +438,68 @@ export default async function CityDeaPage({ params, searchParams }: Props) {
           </nav>
         )}
 
-        {/* SEO Content */}
         {currentPage === 1 && (
           <section className="mt-12 bg-white rounded-xl border border-gray-200 p-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              Desfibriladores (DEA) en {cityName}
-            </h2>
-            <div className="prose prose-gray max-w-none">
-              <p>
-                En {cityName} ({regionDisplayName}) hay actualmente{" "}
-                <strong>
-                  {counted(
-                    totalCount,
-                    "desfibrilador externo automático (DEA)",
-                    "desfibriladores externos automáticos (DEA)"
-                  )}
-                </strong>{" "}
-                registrados en DeaMap
-                {districtCounts.length > 1 && (
-                  <>
-                    , distribuidos en{" "}
-                    <strong>{formatNumber(districtCounts.length)} distritos</strong>
-                  </>
+            <div className="place-text">
+              <h2>Datos de {label} en DeaMap</h2>
+              <ul>
+                {!districtOverview && districts.length > 1 && (
+                  <li>
+                    Distritos con más equipos{among(districted, totalCount, "distrito")}:{" "}
+                    {listed(districts.slice(0, 3))}.
+                  </li>
                 )}
-                . Estos dispositivos son esenciales para atender paradas cardíacas, ya que pueden
-                aumentar significativamente las posibilidades de supervivencia si se utilizan en los
-                primeros minutos.
-              </p>
+                {postalCodes.length > 1 && (
+                  <li>
+                    Códigos postales con más equipos
+                    {among(totalOf(postalCodes), totalCount, "código postal")}:{" "}
+                    {listed(postalCodes.slice(0, 3))}.
+                  </li>
+                )}
+                {summary.typed > 0 && (
+                  <li>
+                    {summary.typed === 1
+                      ? `Tipo de sitio (solo 1 lo publica): ${summary.types[0].name}.`
+                      : `Tipos de sitio, entre los ${formatNumber(summary.typed)} que lo publican: ${listed(summary.types)}.`}
+                  </li>
+                )}
+                {city.verified > 0 && <li>{verificationText(city.verified, totalCount)}</li>}
+                {origin && <li>{origin}</li>}
+              </ul>
               <p>
-                <Link href="/" className="text-blue-600 hover:underline">
-                  Usa nuestro mapa interactivo
-                </Link>{" "}
-                para encontrar desfibriladores cerca de ti, o{" "}
-                <Link href="/dea/new-simple" className="text-blue-600 hover:underline">
-                  colabora añadiendo un DEA
-                </Link>{" "}
-                que no esté registrado.
+                <Link href="/">Ver en el mapa</Link> el más cercano o{" "}
+                <Link href="/dea/new-simple">añadir un DEA que falte</Link>.
               </p>
-              <h3>¿Qué hacer en caso de emergencia cardíaca?</h3>
-              <ol>
-                <li>
-                  <strong>Llama al 112</strong> inmediatamente.
-                </li>
-                <li>
-                  Inicia la <strong>reanimación cardiopulmonar (RCP)</strong>.
-                </li>
-                <li>
-                  Pide a alguien que busque el <strong>desfibrilador más cercano</strong>.
-                </li>
-                <li>Sigue las instrucciones del DEA: el dispositivo te guía paso a paso.</li>
-              </ol>
-              <p>
-                Aprende más sobre{" "}
-                <Link
-                  href="/guia/como-usar-desfibrilador"
-                  className="text-blue-600 hover:underline"
-                >
-                  cómo usar un desfibrilador
-                </Link>
-                ,{" "}
-                <Link href="/guia/que-es-un-dea" className="text-blue-600 hover:underline">
-                  qué es un DEA
-                </Link>{" "}
-                o consulta la{" "}
-                <Link href="/guia/normativa-dea-espana" className="text-blue-600 hover:underline">
-                  normativa sobre desfibriladores en España
-                </Link>
-                .
-              </p>
+              <HowToUse countryCode={city.countryCode} />
             </div>
+          </section>
+        )}
+
+        {nearby.length > 0 && (
+          <section className="mt-10">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Localidades cercanas a {label}</h2>
+            <div className="grid gap-3 md:grid-cols-2">
+              {nearby.map(({ city: other, km }) => (
+                <PlaceCard
+                  key={cityPlacePath(other)}
+                  href={cityPlacePath(other)}
+                  name={other.name}
+                  detail={`${km < 1 ? "A menos de 1 km" : `A ${Math.round(km)} km`} · ${counted(other.count, "desfibrilador", "desfibriladores")}`}
+                />
+              ))}
+            </div>
+            <p className="text-sm text-gray-500 mt-2">Distancias aproximadas en línea recta.</p>
           </section>
         )}
 
         {/* Back links */}
         <div className="mt-8 text-center flex flex-col gap-2">
           <Link
-            href={communityPath(countrySlug, regionSlug)}
+            href={regionUrl ?? countryPath(country)}
             className="inline-flex items-center justify-center gap-2 text-blue-600 hover:text-blue-700 font-medium"
           >
             <ExternalLink className="w-4 h-4" />
-            Ver todas las ciudades de {regionDisplayName}
+            Ver todas las ciudades de {regionUrl ? region.name : country.name}
           </Link>
         </div>
       </div>

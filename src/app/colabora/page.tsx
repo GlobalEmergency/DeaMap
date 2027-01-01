@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { AppDownloadSection } from "@/components/AppDownloadBanner";
 import CollaborationResources, { CollaborationVideo } from "@/components/CollaborationResources";
+import { EMERGENCY_NUMBERS_TEXT } from "@/lib/emergency";
 import { safeJsonLd } from "@/lib/json-ld";
 
 const title = "Añadir y actualizar desfibriladores (DEA) en el mapa";
@@ -338,8 +339,11 @@ export default function CollaboratePage() {
       <div className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
         <AppDownloadSection />
         <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed text-[#506653]">
-          <strong>Ante una emergencia, llama al 112 y sigue sus indicaciones.</strong> La
-          información del mapa puede estar incompleta o cambiar; no garantiza acceso ni
+          <strong>
+            Ante una emergencia, llama al número de emergencias ({EMERGENCY_NUMBERS_TEXT}) y sigue
+            sus indicaciones.
+          </strong>{" "}
+          La información del mapa puede estar incompleta o cambiar; no garantiza acceso ni
           funcionamiento de los equipos.
         </p>
       </div>

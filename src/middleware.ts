@@ -51,6 +51,13 @@ function isProtectedPath(pathname: string): boolean {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // A badly encoded address is the visitor's mistake, not a server failure.
+  try {
+    decodeURIComponent(pathname);
+  } catch {
+    return new NextResponse("Bad Request", { status: 400 });
+  }
+
   // Only intercept API routes
   if (!pathname.startsWith("/api/")) {
     return NextResponse.next();
@@ -116,5 +123,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*"],
+  // The API, and any other address with percent-encoding (to reject the malformed ones).
+  matcher: ["/api/:path*", "/((?=.*%).*)"],
 };

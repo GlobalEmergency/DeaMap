@@ -167,12 +167,16 @@ export default function AppPage() {
           ))}
         </div>
         <p className="mt-8 text-gray-700">
-          Ante una emergencia, llama al{" "}
+          Ante una emergencia, llama al número de emergencias (
           <a href="tel:112" className="underline">
             112
           </a>{" "}
-          y sigue las indicaciones del servicio de emergencias. DeaMap es una herramienta de
-          localización; no garantiza la disponibilidad de los equipos.
+          en España y el resto de la UE,{" "}
+          <a href="tel:911" className="underline">
+            911
+          </a>{" "}
+          en Uruguay) y sigue las indicaciones del servicio de emergencias. DeaMap es una
+          herramienta de localización; no garantiza la disponibilidad de los equipos.
         </p>
         <div className="flex flex-wrap gap-6 mt-8 text-blue-700 underline underline-offset-4">
           <Link href="/">Buscar en el mapa web</Link>

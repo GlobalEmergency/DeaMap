@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EMERGENCY_NUMBERS_TEXT } from "@/lib/emergency";
+
 export const metadata: Metadata = {
   title: "Condiciones de Uso - DeaMap",
   description:
@@ -135,9 +137,12 @@ export default function TermsOfServicePage() {
               <li>La disponibilidad continua e ininterrumpida del servicio.</li>
             </ul>
             <p className="mt-2">
-              <strong>En caso de emergencia médica, llama siempre al 112.</strong> DeaMap no
-              sustituye la asistencia médica profesional y no se hace responsable de las decisiones
-              tomadas basándose en la información de la plataforma.
+              <strong>
+                En caso de emergencia médica, llama siempre al número de emergencias (
+                {EMERGENCY_NUMBERS_TEXT}).
+              </strong>{" "}
+              DeaMap no sustituye la asistencia médica profesional y no se hace responsable de las
+              decisiones tomadas basándose en la información de la plataforma.
             </p>
           </section>
 

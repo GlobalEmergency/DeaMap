@@ -128,7 +128,7 @@ describe("resolveRegionPage", () => {
   });
 
   it("shouldKeepAmbiguousLocalityPage", () => {
-    expect(resolveRegionPage(index, "spain", "arroyo")).toMatchObject({ type: "ok" });
+    expect(resolveRegionPage(index, "spain", "arroyo")).toEqual(redirectTo("spain/arroyo/arroyo"));
   });
 
   it("shouldRedirectTheOtherSpellingOfACommunity", () => {
@@ -146,7 +146,7 @@ describe("resolveCountryPage", () => {
   it("shouldRedirectLegacyCityAddresses", () => {
     expect(resolveCountryPage(index, "malaga")).toEqual(redirectTo("spain/andalucia/malaga"));
     // The largest of the places with that name: here, the one without a known region.
-    expect(resolveCountryPage(index, "arroyo")).toEqual(redirectTo("spain/arroyo"));
+    expect(resolveCountryPage(index, "arroyo")).toEqual(redirectTo("spain/arroyo/arroyo"));
     expect(resolveCountryPage(index, "atlantida")).toEqual({ type: "notfound" });
   });
 });
@@ -172,10 +172,11 @@ describe("displayName", () => {
 });
 
 describe("localities named like a community", () => {
-  it("shouldJoinTheCommunityWhenNotRecordedAnywhereElse", () => {
-    const places = buildPlaceIndex([row("NAVARRA", null, null, 2)]);
+  it("shouldNotAssignACommunityFromTheNameAlone", () => {
+    const regions = buildPlaceIndex([row("Asturias", null, null, 2)]).get("ES")!.regions;
 
-    expect(places.get("ES")!.regions.get("navarra")).toMatchObject({ primary: true, total: 2 });
+    expect(regions.get("asturias")).toBeUndefined();
+    expect(regions.get("asturias-localidad")).toMatchObject({ primary: false, total: 2 });
   });
 
   it("shouldStayApartAndReachableWhenRecordedInOtherCommunities", () => {
@@ -189,7 +190,9 @@ describe("localities named like a community", () => {
 
     expect(regions.get("navarra")).toMatchObject({ primary: true, total: 1 });
     expect(regions.get("navarra-localidad")).toMatchObject({ primary: false, total: 5 });
-    expect(resolveRegionPage(places, "spain", "navarra-localidad")).toMatchObject({ type: "ok" });
+    expect(resolveRegionPage(places, "spain", "navarra-localidad")).toEqual(
+      redirectTo("spain/navarra-localidad/navarra")
+    );
     expect(resolveCityPage(places, "spain", "navarra-localidad", "navarra")).toMatchObject({
       type: "ok",
     });
@@ -228,5 +231,45 @@ describe("the same locality written in different ways", () => {
   it("shouldCountEachLocalityNameOnceInTheCountry", () => {
     // Las Rozas (also a stray record elsewhere), Laudio, Toro and El Toro.
     expect(countryTotals(places.get("ES")!)).toEqual({ aeds: 21, communities: 5, cities: 4 });
+  });
+});
+
+describe("names with a slash", () => {
+  const regions = (rows: PlaceRow[]) => buildPlaceIndex(rows).get("ES")!.regions;
+
+  it("shouldNotJoinTwoPlacesOnlyBecauseOfTheSlash", () => {
+    const galicia = regions([
+      row("Lugo/Monforte", "Galicia", null, 1),
+      row("Lugo", "Galicia", null, 5),
+    ]).get("galicia")!;
+
+    expect([...galicia.cities.keys()].sort()).toEqual(["lugo", "lugomonforte"]);
+  });
+
+  it("shouldJoinAKnownOfficialBilingualName", () => {
+    const basque = regions([
+      row("Donostia / San Sebastián", "País Vasco", null, 5),
+      row("San Sebastián", "País Vasco", null, 1),
+    ]).get("pais-vasco")!;
+
+    expect(basque.cities.size).toBe(1);
+    expect(basque.total).toBe(6);
+  });
+});
+
+describe("redirects of localities without a region", () => {
+  const places = buildPlaceIndex([
+    row("Juzbado", null, null, 1),
+    row("Viena", null, null, 4, "AT"),
+  ]);
+
+  it("shouldSendTheLocalityAddressToItsOnlyCityPage", () => {
+    expect(resolveRegionPage(places, "spain", "juzbado")).toEqual(
+      redirectTo("spain/juzbado/juzbado")
+    );
+    expect(resolveCountryPage(places, "juzbado")).toEqual(redirectTo("spain/juzbado/juzbado"));
+    expect(resolveRegionPage(places, "austria", "viena")).toEqual(
+      redirectTo("austria/viena/viena")
+    );
   });
 });

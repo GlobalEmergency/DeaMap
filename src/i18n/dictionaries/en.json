@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "DeaMap - Defibrillator Map in Spain",
-    "description": "Find and verify defibrillators near you. Interactive AED map with over 50,000 registered defibrillators in Spain and worldwide.",
+    "description": "Find and verify defibrillators near you. Interactive AED map with over 30,000 registered defibrillators in Spain and worldwide.",
     "keywords": "defibrillator, AED, defibrillator map, AED near me, AED locator, defibrillator near me, cardiac emergency"
   },
   "home": {
@@ -43,9 +43,9 @@
     "viewAllCities": "View all cities with defibrillators"
   },
   "emergency": {
-    "callEmergency": "Call 112",
+    "callEmergency": "Call emergency services",
     "getDirections": "Get directions",
-    "step1": "Call 112 immediately.",
+    "step1": "Call emergency services immediately (112 in Spain and the EU, 911 in Uruguay).",
     "step2": "Begin cardiopulmonary resuscitation (CPR).",
     "step3": "Ask someone to find the nearest defibrillator.",
     "step4": "Follow the AED instructions: the device guides you step by step."

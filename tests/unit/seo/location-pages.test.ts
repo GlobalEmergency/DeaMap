@@ -2,7 +2,14 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { pageLinks, titleCount } from "../../../scripts/page-links.mjs";
+import {
+  jsonLdMismatches,
+  pageLinks,
+  titleCount,
+  visibleText,
+} from "../../../scripts/page-links.mjs";
+
+import { buildPlaceIndex, citiesOf, cityPlacePath, regionsOf } from "@/lib/places";
 
 import { PLACE_ROWS } from "../../fixtures/places";
 
@@ -21,7 +28,7 @@ vi.mock("react", async (original) => ({
 }));
 
 import CountryPage from "@/app/locations/[country]/page";
-import DirectoryPage from "@/app/locations/page";
+import DirectoryPage, { generateMetadata as directoryMetadata } from "@/app/locations/page";
 import { generateMetadata as countryMetadata } from "@/app/locations/[country]/page";
 import RegionPage, {
   generateMetadata as regionMetadata,
@@ -32,23 +39,27 @@ import CityPage, {
 import sitemap from "@/app/sitemap";
 
 type Query = { sql: string; values: unknown[] };
-type Key = { c: string; a: string | null; i: string | null };
+type Key = { o: string; c: string; a: string | null; i: string | null; s: string | null };
 
-/** Stands in for the database: the grouped places and the per-city district counts. */
+/** Stands in for the database: the grouped places and the per-city summary rows. */
 function runQuery(query: Query) {
-  if (query.sql.includes("MAX(")) return Promise.resolve(PLACE_ROWS);
-  if (!query.sql.includes("district_name, COUNT")) return Promise.resolve([]);
-  const country = query.values[0];
-  const keys = JSON.parse(query.values[2] as string) as Key[];
-  const count = PLACE_ROWS.filter(
-    (r) =>
-      r.country_code === country &&
-      keys.some(
-        (k) =>
-          k.c === r.city_name && k.a === r.admin_level_1 && (k.a !== null || k.i === r.ine_code)
-      )
+  if (query.sql.includes("MAX(GREATEST")) return Promise.resolve(PLACE_ROWS);
+  if (query.sql.includes("LIMIT")) return Promise.resolve([]);
+  const keys = JSON.parse(
+    query.values.find((value) => typeof value === "string" && value.startsWith("[{")) as string
+  ) as Key[];
+  const count = PLACE_ROWS.filter((r) =>
+    keys.some(
+      (k) =>
+        k.o === r.country_code &&
+        k.c === r.city_name &&
+        k.a === r.admin_level_1 &&
+        (k.a !== null || (k.i === r.ine_code && k.s === (r.source_id ?? null)))
+    )
   ).reduce((sum, r) => sum + r.count, 0);
-  return Promise.resolve(count ? [{ district_name: null, count }] : []);
+  return Promise.resolve(
+    count ? [{ district_name: null, postal_code: null, type: null, source_host: null, count }] : []
+  );
 }
 
 const paths = async () =>
@@ -83,7 +94,13 @@ describe("location pages listed in the sitemap", () => {
       }
     }
 
-    expect(listed.filter((p) => p.length === 3).length).toBeGreaterThan(2000);
+    // Exactly the cities with three AEDs or more, no less and no other.
+    const eligible = [...buildPlaceIndex(PLACE_ROWS).values()]
+      .flatMap((country) => regionsOf(country).flatMap(citiesOf))
+      .filter((city) => city.count >= 3)
+      .map((city) => cityPlacePath(city).replace("/locations/", ""));
+    const cityPaths = listed.filter((p) => p.length === 3).map((p) => p.join("/"));
+    expect(cityPaths.sort()).toEqual(eligible.sort());
     expect(failed).toEqual([]);
   }, 60_000);
 
@@ -207,7 +224,7 @@ describe("city pagination", () => {
 
   it("shouldReturnNotFoundWhenTheCityHasNoPublishedAedsLeft", async () => {
     db.$queryRaw.mockImplementation((query: Query) =>
-      query.sql.includes("district_name, COUNT") ? Promise.resolve([]) : runQuery(query)
+      query.sql.includes("postal_code") ? Promise.resolve([]) : runQuery(query)
     );
 
     await expect(CityPage(cityRequest(malaga, {}))).rejects.toThrow("404");
@@ -225,32 +242,33 @@ const textOf = (html: string) =>
 describe("figures shown for Spain", () => {
   const params = Promise.resolve({ country: "spain" });
 
+  // The 8 Uruguayan records marked as Spanish (Montevideo and Paysandú) count in Uruguay.
   it("shouldCountOnlyRealCommunitiesEachLocalityOnceAndEveryAed", async () => {
     const html = await render(CountryPage({ params, searchParams }));
     const metadata = await countryMetadata({ params, searchParams });
     const text = textOf(html);
 
-    expect(metadata.title).toBe("Desfibriladores en España — 29.214 DEAs en 2.379 ciudades");
+    expect(metadata.title).toBe("Desfibriladores en España: 29.206 DEA y mapa");
     expect(metadata.description).toContain(
-      "Directorio de 29.214 desfibriladores (DEA) en España, distribuidos en 11 comunidades autónomas y 2.379 ciudades."
+      "Dónde hay un DEA en España: 29.206 desfibriladores publicados en DeaMap, en 11 comunidades autónomas y 2.377 ciudades"
     );
-    expect(text).toContain("29.214 DEAs registrados");
+    expect(text).toContain("29.206 DEAs registrados");
     expect(text).toContain("11 comunidades autónomas");
-    expect(text).toContain("2.379 ciudades");
+    expect(text).toContain("2.377 ciudades");
     expect(text).toContain(
-      "cuenta con 29.214 desfibriladores externos automáticos (DEA) registrados en DeaMap, distribuidos en 11 comunidades autónomas y 2.379 ciudades"
+      "En España hay 29.206 desfibriladores publicados en DeaMap, en 2.377 ciudades."
     );
     expect(html).toContain('"numberOfItems":11,');
 
     const cards = pageLinks(html).filter((link) => link.count !== null);
     const unique = new Map(cards.map((card) => [card.path, card.count!]));
-    expect([...unique.values()].reduce((sum, count) => sum + count, 0)).toBe(29214);
+    expect([...unique.values()].reduce((sum, count) => sum + count, 0)).toBe(29206);
   });
 
   it("shouldShowTheSameFiguresInTheDirectory", async () => {
     const text = textOf(await render(DirectoryPage()));
 
-    expect(text).toContain("España 29.214 DEAs 2.379 ciudades");
+    expect(text).toContain("España 29.206 DEAs 2.377 ciudades");
   });
 
   it("shouldNeverListTwoCitiesWithTheSameNameInACommunity", async () => {
@@ -261,7 +279,7 @@ describe("figures shown for Spain", () => {
 
     for (const path of new Set(regions)) {
       const html = await render(open(path) as Promise<ReactElement>);
-      const names = [...html.matchAll(/<h3[^>]*truncate[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1]);
+      const names = [...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1]);
       repeated.push(...names.filter((name, i) => names.indexOf(name) !== i));
     }
 
@@ -294,6 +312,127 @@ describe("figures shown for Spain", () => {
     for (const text of [country, region]) {
       expect(text).not.toMatch(/\b1 (DEAs|desfibriladores|ciudades|comunidades)/);
     }
+  });
+});
+
+const render1 = async (path: string) =>
+  render(path === "/locations" ? DirectoryPage() : (open(path) as Promise<ReactElement>));
+
+const metadataOf = async (path: string) => {
+  const [country, region, city] = path.split("/").slice(2);
+  if (city)
+    return cityMetadata({ params: Promise.resolve({ country, region, city }), searchParams });
+  if (region) return regionMetadata({ params: Promise.resolve({ country, region }), searchParams });
+  if (country) return countryMetadata({ params: Promise.resolve({ country }), searchParams });
+  return directoryMetadata();
+};
+
+const listedLocations = async () =>
+  (await sitemap())
+    .map(({ url }) => new URL(url).pathname)
+    .filter((path) => path.startsWith("/locations"));
+
+describe("texts and structured data of every listed location page", () => {
+  it("shouldHaveTheirOwnTitleAndDescription", async () => {
+    const listed = await listedLocations();
+    const titles = new Map<string, string>();
+    const descriptions = new Map<string, string>();
+    const repeated: string[] = [];
+
+    for (const path of listed) {
+      const metadata = await metadataOf(path);
+      for (const [seen, value] of [
+        [titles, String(metadata.title)],
+        [descriptions, String(metadata.description)],
+      ] as const) {
+        if (seen.has(value)) repeated.push(`${seen.get(value)} = ${path}: ${value}`);
+        seen.set(value, path);
+      }
+      expect(metadata.alternates?.canonical).toBe(path);
+    }
+
+    expect(repeated).toEqual([]);
+  }, 120_000);
+
+  it("shouldOnlyDescribeInJsonLdWhatThePageShows", async () => {
+    const listed = await listedLocations();
+    const sample = listed.filter((path, i) => path.split("/").length < 5 || i % 9 === 0);
+    db.aed.findMany.mockResolvedValue([
+      { id: "a1", name: "Equipo de prueba", location: null, schedule: null },
+    ]);
+    const wrong: string[] = [];
+
+    for (const path of sample) {
+      const html = await render1(path);
+      wrong.push(...jsonLdMismatches(html).map((problem) => `${path}: ${problem}`));
+      expect(html).not.toContain("MedicalDevice");
+      expect(html).not.toContain("FAQPage");
+    }
+
+    expect(wrong).toEqual([]);
+  }, 180_000);
+});
+
+describe("city page content", () => {
+  const malaga = "/locations/spain/andalucia/malaga";
+
+  it("shouldStateAQuotableSummaryAndWhatItDoesNotCover", async () => {
+    const text = visibleText(await render1(malaga));
+
+    expect(text).toContain("En Málaga hay 507 desfibriladores publicados en DeaMap.");
+    expect(text).toContain("no todos los que puedan existir");
+    expect(text).not.toContain("verificación registrada");
+    expect(text).toContain("Cómo usar un DEA");
+    expect(text).not.toMatch(/disminuyen un 10|Última actualización/);
+  });
+});
+
+describe("sitemap dates and thin pages", () => {
+  const place = (
+    city: string,
+    region: string | null,
+    count: number,
+    updated: string | null,
+    country = "ES"
+  ) => ({
+    country_code: country,
+    admin_level_1: region,
+    ine_code: null,
+    city_name: city,
+    count,
+    updated_at: updated,
+  });
+
+  it("shouldUseRealDatesAndLeaveOutCitiesWithFewerThanThreeAeds", async () => {
+    vi.resetModules();
+    db.$queryRaw.mockResolvedValue([
+      place("Jaca", "Aragón", 5, "2026-03-01T10:00:00Z"),
+      place("Huesca", "Aragón", 3, "2026-05-02T10:00:00Z"),
+      place("Ansó", "Aragón", 2, "2026-09-03T10:00:00Z"),
+      place("Viena", null, 815, null, "AT"),
+    ]);
+    const { default: map } = await import("@/app/sitemap");
+    const dates = new Map(
+      (await map()).map((entry) => [
+        new URL(entry.url).pathname,
+        entry.lastModified && new Date(entry.lastModified).toISOString().slice(0, 10),
+      ])
+    );
+
+    expect(dates.get("/locations/spain/aragon/jaca")).toBe("2026-03-01");
+    expect(dates.has("/locations/spain/aragon/anso")).toBe(false);
+    expect(dates.get("/locations/spain/aragon")).toBe("2026-09-03");
+    expect(dates.get("/locations/spain")).toBe("2026-09-03");
+    expect(dates.get("/locations")).toBe("2026-09-03");
+    expect(dates.has("/locations/austria/viena/viena")).toBe(true);
+    expect(dates.get("/locations/austria/viena/viena")).toBeUndefined();
+    expect(dates.get("/locations/austria")).toBeUndefined();
+    expect(dates.get("/")).toBeUndefined();
+    expect(dates.get("/app")).toBeUndefined();
+    expect(dates.get("/guia/que-es-un-dea")).toBe("2027-01-01");
+    expect(dates.get("/guia/cardioproteccion-espacios")).toBe("2027-01-01");
+    expect(dates.get("/guia/como-usar-desfibrilador")).toBe("2027-01-01");
+    expect(dates.get("/guia/normativa-dea-espana")).toBe("2026-04-13");
   });
 });
 
