@@ -86,6 +86,16 @@ function compressImage(file: File): Promise<File> {
 
 class SessionExpiredError extends Error {}
 
+/** A stalled request ends after a while, or as soon as the sending is cancelled */
+function limit(seconds: number, cancel?: AbortSignal): AbortSignal {
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  if (cancel?.aborted) stop();
+  cancel?.addEventListener("abort", stop, { once: true });
+  setTimeout(stop, seconds * 1000);
+  return controller.signal;
+}
+
 /**
  * Upload a single file to S3 using a presigned URL.
  *
@@ -95,25 +105,38 @@ class SessionExpiredError extends Error {}
  *
  * Both endpoints need a session.
  * Falls back to the legacy /api/upload endpoint if presigning or the direct
- * upload fails.
+ * upload fails, and `route` remembers it: the next photos do not wait again.
  */
-async function uploadFileToS3(file: File): Promise<string> {
+async function uploadFileToS3(
+  file: File,
+  route: { direct: boolean },
+  cancel?: AbortSignal
+): Promise<string> {
+  if (route.direct) {
+    const url = await uploadDirect(file, cancel);
+    if (url) return url;
+    if (cancel?.aborted) throw new Error("Envío cancelado");
+    route.direct = false;
+  }
+  // Server-side upload (may 413 for large files)
+  return uploadFileLegacy(file, cancel);
+}
+
+/** Null if the direct way does not work */
+async function uploadDirect(file: File, cancel?: AbortSignal): Promise<string | null> {
   // 1. Request presigned URL
   const presignRes = await fetch("/api/upload/presign", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal: limit(30, cancel),
     body: JSON.stringify({
       contentType: file.type,
       size: file.size,
     }),
-  });
+  }).catch(() => null);
 
-  if (presignRes.status === 401) throw new SessionExpiredError();
-
-  if (!presignRes.ok) {
-    // Fallback: legacy server-side upload (may 413 for large files)
-    return uploadFileLegacy(file);
-  }
+  if (presignRes?.status === 401) throw new SessionExpiredError();
+  if (!presignRes?.ok) return null;
 
   const { uploadUrl, publicUrl } = await presignRes.json();
 
@@ -123,21 +146,22 @@ async function uploadFileToS3(file: File): Promise<string> {
     method: "PUT",
     headers: { "Content-Type": file.type },
     body: file,
+    signal: limit(120, cancel),
   }).then(
     (res) => res.ok,
     () => false
   );
 
-  return stored ? publicUrl : uploadFileLegacy(file);
+  return stored ? publicUrl : null;
 }
 
 /** Legacy upload through the server (for backward compatibility) */
-async function uploadFileLegacy(file: File): Promise<string> {
+async function uploadFileLegacy(file: File, cancel?: AbortSignal): Promise<string> {
   const body = new FormData();
   body.append("file", file);
   body.append("prefix", "dea-community");
 
-  const res = await fetch("/api/upload", { method: "POST", body });
+  const res = await fetch("/api/upload", { method: "POST", body, signal: limit(120, cancel) });
   if (res.status === 401) throw new SessionExpiredError();
   if (!res.ok) throw new Error("Error al subir imagen");
 
@@ -162,6 +186,8 @@ export function useDeaImages() {
   const [preparing, setPreparing] = useState(0);
   const [rejected, setRejected] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Photos taken out, also while an upload that started with them is running
+  const removed = useRef(new Set<string>());
 
   /** Open the native file picker */
   const openFilePicker = useCallback(() => {
@@ -177,7 +203,7 @@ export function useDeaImages() {
     setPreparing((n) => n + 1);
     const results = await Promise.allSettled((Array.from(files) as File[]).map(compressImage));
     const compressed = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
-    setRejected(results.length - compressed.length);
+    setRejected((n) => n + results.length - compressed.length);
 
     const newImages: DeaImage[] = compressed.map((file) => ({
       file,
@@ -204,6 +230,7 @@ export function useDeaImages() {
   const removeImage = useCallback((index: number) => {
     setImages((prev) => {
       const updated = [...prev];
+      removed.current.add(updated[index].preview);
       URL.revokeObjectURL(updated[index].preview);
       updated.splice(index, 1);
       // Promote the new first image to FRONT if needed
@@ -217,61 +244,73 @@ export function useDeaImages() {
   /**
    * Upload all pending images to S3 via presigned URLs.
    * Returns the list of successfully uploaded images and a count of failures.
-   * Already-uploaded images (with url) are included without re-uploading.
+   * Already-uploaded images (with url) are included without re-uploading, and
+   * those removed in the meantime are left out. Stops if `abandoned` says so or
+   * `cancel` is aborted.
    */
-  const uploadAll = useCallback(async (): Promise<{
-    uploaded: UploadedImagePayload[];
-    failedCount: number;
-    sessionExpired: boolean;
-  }> => {
-    const results: UploadedImagePayload[] = [];
-    let failedCount = 0;
+  const uploadAll = useCallback(
+    async (
+      abandoned: () => boolean = () => false,
+      cancel?: AbortSignal
+    ): Promise<{
+      uploaded: UploadedImagePayload[];
+      failedCount: number;
+      sessionExpired: boolean;
+    }> => {
+      const stored: { preview: string; type: AedImageType; url: string }[] = [];
+      const failed: string[] = [];
+      let sessionExpired = false;
+      const route = { direct: true };
 
-    for (let i = 0; i < images.length; i++) {
-      const img = images[i];
-
-      // Skip already-uploaded
-      if (img.url) {
-        results.push({
-          original_url: img.url,
-          type: img.type,
-          order: results.length + 1,
-        });
-        continue;
-      }
-
-      // Mark uploading
-      setImages((prev) =>
-        prev.map((item, idx) => (idx === i ? { ...item, uploading: true } : item))
-      );
-
-      try {
-        const url = await uploadFileToS3(img.file);
-        results.push({
-          original_url: url,
-          type: img.type,
-          order: results.length + 1,
-        });
-
+      // By preview, not by position: photos may be removed while this runs
+      const update = (preview: string, change: Partial<DeaImage>) =>
         setImages((prev) =>
-          prev.map((item, idx) => (idx === i ? { ...item, uploading: false, url } : item))
+          prev.map((item) => (item.preview === preview ? { ...item, ...change } : item))
         );
-      } catch (error) {
-        if (error instanceof SessionExpiredError) {
-          setImages((prev) => prev.map((item) => ({ ...item, uploading: false })));
-          return { uploaded: results, failedCount, sessionExpired: true };
+
+      for (const img of images) {
+        if (abandoned() || cancel?.aborted || sessionExpired) break;
+        if (removed.current.has(img.preview)) continue;
+
+        if (img.url) {
+          stored.push({ preview: img.preview, type: img.type, url: img.url });
+          continue;
         }
-        failedCount++;
-        setImages((prev) =>
-          prev.map((item, idx) =>
-            idx === i ? { ...item, uploading: false, error: "Error al subir" } : item
-          )
-        );
-      }
-    }
 
-    return { uploaded: results, failedCount, sessionExpired: false };
-  }, [images]);
+        update(img.preview, { uploading: true });
+        try {
+          const url = await uploadFileToS3(img.file, route, cancel);
+          stored.push({ preview: img.preview, type: img.type, url });
+          update(img.preview, { uploading: false, url });
+        } catch (error) {
+          if (cancel?.aborted) {
+            update(img.preview, { uploading: false });
+            break;
+          }
+          sessionExpired = error instanceof SessionExpiredError;
+          if (!sessionExpired) failed.push(img.preview);
+          update(img.preview, {
+            uploading: false,
+            error: sessionExpired ? undefined : "Error al subir",
+          });
+        }
+      }
+
+      const kept = (preview: string) => !removed.current.has(preview);
+      return {
+        uploaded: stored
+          .filter((photo) => kept(photo.preview))
+          .map((photo, i) => ({
+            original_url: photo.url,
+            type: i === 0 ? "FRONT" : photo.type,
+            order: i + 1,
+          })),
+        failedCount: failed.filter(kept).length,
+        sessionExpired,
+      };
+    },
+    [images]
+  );
 
   return {
     images,

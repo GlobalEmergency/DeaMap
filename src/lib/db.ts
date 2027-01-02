@@ -100,6 +100,8 @@ function createClient(): PrismaClient {
 
   return new PrismaClient({
     adapter: new PrismaPg(adapterPool, { disposeExternalPool: true }),
+    // Fingerprint of a web form submission: it is only compared, never read
+    omit: { aed: { sync_content_hash: true } },
     // The default of 2 s is too short to queue for one of so few connections
     transactionOptions: { maxWait: POOL_LIMITS.connectionTimeoutMillis },
   });

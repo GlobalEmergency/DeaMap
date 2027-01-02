@@ -84,7 +84,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (canSeeInternalData) {
       return NextResponse.json({
         success: true,
-        data: aed,
+        data: { ...aed, sync_content_hash: null },
       });
     }
 
@@ -317,7 +317,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
       invalidateAedCaches(id);
 
-      return NextResponse.json(result);
+      return NextResponse.json({ ...result, sync_content_hash: null });
     }
 
     // Si no hay cambios especiales, actualizar directamente
@@ -335,7 +335,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     invalidateAedCaches(id);
 
-    return NextResponse.json(updatedAed);
+    return NextResponse.json({ ...updatedAed, sync_content_hash: null });
   } catch (error) {
     if (error instanceof AuthError) {
       return apiError(error.message, error.statusCode);

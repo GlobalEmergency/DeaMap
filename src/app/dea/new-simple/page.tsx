@@ -17,7 +17,8 @@ import {
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import toast from "react-hot-toast";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useAnalytics } from "@/hooks/useAnalytics";
@@ -27,6 +28,8 @@ import type { AddressData } from "@/hooks/useGeolocation";
 import { buildAedPayload } from "@/lib/build-aed-payload";
 import { clearDraft, saveDraft, takeDraft } from "@/lib/form-draft";
 import { RETURN_MARK } from "@/lib/return-path";
+import { isSignedInAs, SendError, sendDea, submissionAttempt } from "@/lib/send-dea";
+import type { Submission } from "@/lib/send-dea";
 
 // Dynamic import to avoid SSR issues with Leaflet
 const LocationPickerMap = dynamic(() => import("@/components/LocationPickerMap"), {
@@ -43,6 +46,9 @@ const LocationPickerMap = dynamic(() => import("@/components/LocationPickerMap")
 
 type Step = 1 | 2;
 
+/** "saving" is the point of no return: the AED itself is on its way */
+type Sending = "no" | "photos" | "saving";
+
 export default function NewSimpleDeaPage() {
   const router = useRouter();
   const { user, loading: authLoading, refreshUser } = useAuth();
@@ -50,11 +56,27 @@ export default function NewSimpleDeaPage() {
     useAnalytics();
 
   const [step, setStep] = useState<Step>(1);
-  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState<Sending>("no");
+  const loading = sending !== "no";
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const submitErrorRef = useRef<globalThis.HTMLParagraphElement>(null);
+  const submission = useRef<Submission | null>(null);
+  const cancel = useRef<AbortController | null>(null);
+  const sessionExpiredRef = useRef<globalThis.HTMLDivElement>(null);
+  const successRef = useRef<globalThis.HTMLDivElement>(null);
+  const mounted = useRef(true);
   const [error, setError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [photoResult, setPhotoResult] = useState({ saved: 0, failed: 0 });
+  const [photoResult, setPhotoResult] = useState({
+    saved: 0,
+    failed: 0,
+    unsure: 0,
+    unprepared: 0,
+  });
   const [sessionExpired, setSessionExpired] = useState(false);
+  // An attempt got no answer, so the AED may be there: nothing may say it was not
+  // sent until a confirmation arrives. `by`: who sent it, null without a session
+  const [maybeSent, setMaybeSent] = useState<{ by: string | null } | null>(null);
   const [formStarted, setFormStarted] = useState(false);
   const [showExtraDetails, setShowExtraDetails] = useState(false);
 
@@ -131,7 +153,46 @@ export default function NewSimpleDeaPage() {
     if (!draft) return;
     setFormData((prev) => ({ ...prev, ...draft.formData }));
     setStep(draft.step);
+    if (draft.unconfirmed) {
+      const { by, key } = draft.unconfirmed;
+      submission.current = { key, photos: [] };
+      setMaybeSent({ by });
+    }
   }, []);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  // Reloading or closing the tab while sending asks for confirmation
+  useEffect(() => {
+    if (!loading) return;
+    const warn = (e: globalThis.BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [loading]);
+
+  useEffect(() => {
+    if (submitError) submitErrorRef.current?.focus();
+  }, [submitError]);
+
+  // `user`: losing the session shrinks the photo section and moves the notice under
+  // the header, so it has to be brought back into view
+  useEffect(() => {
+    if (!sessionExpired) return;
+    sessionExpiredRef.current?.focus();
+    sessionExpiredRef.current?.scrollIntoView?.({ block: "center" });
+  }, [sessionExpired, user]);
+
+  useEffect(() => {
+    if (showSuccess) successRef.current?.focus();
+  }, [showSuccess]);
 
   // Propagate geolocation errors to main error state
   useEffect(() => {
@@ -170,10 +231,27 @@ export default function NewSimpleDeaPage() {
     await reverseGeocode(lat, lng);
   };
 
+  const keepDraft = () =>
+    saveDraft({
+      formData,
+      step,
+      // Never a photo address: the key and who used it are enough
+      unconfirmed: maybeSent ? { by: maybeSent.by, key: submission.current?.key } : undefined,
+    });
+
   const handleSubmit = async () => {
-    setLoading(true);
+    setSending("photos");
     setError(null);
+    setSubmitError(null);
     setSessionExpired(false);
+
+    // Next cannot hold a navigation (the menu, the back button of the browser):
+    // leaving while the photos go up means not sending, and saying so
+    const left = () => !mounted.current;
+    const sender = user?.id ?? null;
+    const earlier = !!maybeSent;
+    cancel.current = new AbortController();
+    const { signal } = cancel.current;
 
     try {
       // Photos need a session (presigned URLs, directly to storage)
@@ -181,8 +259,8 @@ export default function NewSimpleDeaPage() {
       let failed = 0;
 
       if (user && images.length > 0) {
-        const result = await uploadAll();
-        if (result.sessionExpired) {
+        const result = await uploadAll(left, signal);
+        if (!left() && !signal.aborted && result.sessionExpired) {
           setSessionExpired(true);
           await refreshUser();
           return;
@@ -191,30 +269,77 @@ export default function NewSimpleDeaPage() {
         failed = result.failedCount;
       }
 
-      const payload = buildAedPayload(formData, uploadedImages);
-
-      const response = await fetch("/api/aeds", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Error al crear el DEA");
+      // A retry without the session it was sent with would not be recognised. With
+      // every photo up already, nothing else would notice that it is gone
+      const by = maybeSent?.by;
+      if (by && (authLoading || by === sender) && !(await isSignedInAs(by))) {
+        if (!left() && !signal.aborted) {
+          setSessionExpired(true);
+          await refreshUser();
+          return;
+        }
       }
 
-      setPhotoResult({ saved: uploadedImages.length, failed });
+      if (left()) {
+        toast.error(
+          earlier
+            ? "Has salido antes de que terminara el reintento. No sabemos si el envío anterior llegó."
+            : "Has salido antes de que terminara: el DEA no se ha enviado."
+        );
+        return;
+      }
+      if (signal.aborted) {
+        if (earlier) {
+          toast.error("Has cancelado el reintento. No sabemos si el envío anterior llegó.");
+        } else toast.success("Envío cancelado: el DEA no se ha enviado.");
+        return;
+      }
+      setSending("saving");
+
+      // The photos are not part of what identifies a submission: one that failed
+      // the first time must not turn the retry into a second AED
+      const attempt = submissionAttempt(
+        submission.current,
+        JSON.stringify(buildAedPayload(formData)),
+        uploadedImages.map((image) => image.original_url)
+      );
+      submission.current = attempt;
+      const { replay } = await sendDea(
+        { ...buildAedPayload(formData, uploadedImages), submission_id: attempt.key },
+        earlier
+      );
+      setMaybeSent(null);
+
+      // The server only confirms a retry: which photos arrived is known here, and
+      // only for those that every attempt carried
+      const saved = replay ? attempt.photos.length : uploadedImages.length;
+      const unsure = uploadedImages.length - saved;
       trackFormSubmit("add_dea_simple_v2", true);
+
+      if (left()) {
+        const incomplete =
+          failed + unsure + rejected > 0 ? " Alguna foto no se ha podido incluir." : "";
+        toast.success(`El DEA se ha enviado y está pendiente de verificación.${incomplete}`);
+        return;
+      }
+      setPhotoResult({ saved, failed, unsure, unprepared: user ? rejected : 0 });
       trackModalOpen("dea_success");
       setShowSuccess(true);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Error desconocido";
-      trackFormSubmit("add_dea_simple_v2", false, errorMessage);
-      setError(errorMessage);
+      if (err instanceof SendError && err.unconfirmed) {
+        setMaybeSent((first) => first ?? { by: sender });
+      }
+      const message =
+        err instanceof SendError
+          ? err.message
+          : earlier
+            ? "Este intento no se ha podido completar. Puede que el envío anterior sí llegara."
+            : "No se ha podido enviar el DEA. Inténtalo de nuevo.";
+      trackFormSubmit("add_dea_simple_v2", false, message);
+      if (left()) toast.error(message);
+      else setSubmitError(message);
     } finally {
-      setLoading(false);
+      setSending("no");
     }
   };
 
@@ -230,6 +355,8 @@ export default function NewSimpleDeaPage() {
   const hasAddress = !!(formData.street && formData.city);
   const canProceedToStep2 = hasCoords || hasAddress;
   const canSubmit = formData.name.trim().length >= 2;
+  const sender = user?.id ?? null;
+  const otherSender = !!maybeSent && !authLoading && maybeSent.by !== sender;
 
   // ── Render ────────────────────────────────────────────────────
 
@@ -239,11 +366,13 @@ export default function NewSimpleDeaPage() {
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center gap-3">
           <button
+            aria-label="Volver"
+            disabled={loading}
             onClick={() => {
               if (step === 2) setStep(1);
               else router.push("/");
             }}
-            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ArrowLeft className="w-5 h-5 text-gray-600" />
           </button>
@@ -497,7 +626,7 @@ export default function NewSimpleDeaPage() {
                   Para añadir fotos hay que{" "}
                   <Link
                     href="/login?volver=/dea/new-simple"
-                    onClick={() => saveDraft({ formData, step })}
+                    onClick={keepDraft}
                     className="text-emerald-700 font-medium underline"
                   >
                     Iniciar sesión
@@ -559,9 +688,13 @@ export default function NewSimpleDeaPage() {
                           <button
                             type="button"
                             onClick={() => removeImage(i)}
-                            className="absolute top-1 right-1 p-0.5 bg-black/60 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                            disabled={sending === "saving"}
+                            aria-label={`Quitar foto ${i + 1}`}
+                            className="absolute top-0 right-0 w-11 h-11 flex items-center justify-center text-white disabled:opacity-40"
                           >
-                            <X className="w-3.5 h-3.5" />
+                            <span className="p-1 bg-black/70 rounded-full">
+                              <X className="w-4 h-4" />
+                            </span>
                           </button>
                           {i === 0 && (
                             <span className="absolute bottom-1 left-1 text-[10px] bg-black/60 text-white px-1.5 py-0.5 rounded">
@@ -577,7 +710,8 @@ export default function NewSimpleDeaPage() {
                     <button
                       type="button"
                       onClick={openFilePicker}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-emerald-400 hover:text-emerald-600 transition-colors"
+                      disabled={loading}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-emerald-400 hover:text-emerald-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <Camera className="w-4 h-4" />
                       {images.length === 0 ? "Añadir foto del DEA" : "Añadir otra foto"}
@@ -695,14 +829,63 @@ export default function NewSimpleDeaPage() {
               </span>
             </div>
 
-            {sessionExpired && (
-              <p
+            {(sessionExpired || otherSender) && (
+              <div
+                ref={sessionExpiredRef}
                 role="alert"
-                className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800"
+                tabIndex={-1}
+                className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800 space-y-2"
               >
-                Tu sesión ha caducado y el DEA todavía no se ha enviado. Inicia sesión de nuevo y
-                vuelve a elegir las fotos, o pulsa Enviar DEA para mandarlo sin foto.
+                {!maybeSent ? (
+                  <p>
+                    Tu sesión ha caducado y el DEA todavía no se ha enviado. Inicia sesión de nuevo
+                    y vuelve a elegir las fotos, o pulsa Enviar DEA para mandarlo sin foto.
+                  </p>
+                ) : (
+                  <>
+                    <p>
+                      {(sessionExpired || !user) && "Tu sesión ha caducado. "}
+                      Puede que el DEA ya haya llegado con el envío anterior.{" "}
+                      {images.length > 0 && "Tendrás que elegir las fotos de nuevo. "}
+                      {maybeSent.by === null
+                        ? "Aquel fue sin sesión: si lo envías con la sesión iniciada, puede quedar repetido."
+                        : user && sender !== maybeSent.by
+                          ? "Aquel fue con otra cuenta: si lo envías con esta, puede quedar repetido."
+                          : "Inicia sesión con la misma cuenta y vuelve a enviarlo. Si lo envías sin iniciar sesión, puede quedar repetido."}
+                    </p>
+                    {maybeSent.by !== null && (sessionExpired || !user) && (
+                      <Link
+                        href="/login?volver=/dea/new-simple"
+                        onClick={keepDraft}
+                        className="inline-block py-2 font-medium underline"
+                      >
+                        Iniciar sesión y reintentar
+                      </Link>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {submitError && (
+              <p
+                ref={submitErrorRef}
+                role="alert"
+                tabIndex={-1}
+                className="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700"
+              >
+                {submitError}
               </p>
+            )}
+
+            {sending === "photos" && images.length > 0 && (
+              <button
+                type="button"
+                onClick={() => cancel.current?.abort()}
+                className="w-full py-3 text-sm font-medium text-gray-700 underline"
+              >
+                Cancelar envío
+              </button>
             )}
 
             {/* Action buttons */}
@@ -710,7 +893,8 @@ export default function NewSimpleDeaPage() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-3.5 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 transition-colors"
+                disabled={loading}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-3.5 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Atrás
@@ -751,8 +935,19 @@ export default function NewSimpleDeaPage() {
           onClick={handleSuccessClose}
         >
           <div
+            ref={successRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dea-success-title"
+            tabIndex={-1}
             className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl text-center animate-modal-content"
             onClick={(e) => e.stopPropagation()}
+            // Its only control: the tab key never leaves the dialog
+            onKeyDown={(e) => {
+              if (e.key !== "Tab") return;
+              e.preventDefault();
+              e.currentTarget.querySelector("button")?.focus();
+            }}
           >
             <div className="w-20 h-20 rounded-full bg-emerald-500 mx-auto mb-6 flex items-center justify-center">
               <svg
@@ -769,7 +964,9 @@ export default function NewSimpleDeaPage() {
               </svg>
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">¡Gracias por tu aporte!</h2>
+            <h2 id="dea-success-title" className="text-2xl font-bold text-gray-900 mb-3">
+              ¡Gracias por tu aporte!
+            </h2>
 
             <p className="text-gray-500 mb-6 leading-relaxed">
               El DEA ha sido registrado y está pendiente de verificación.{" "}
@@ -785,6 +982,25 @@ export default function NewSimpleDeaPage() {
               >
                 Atención: {photoResult.failed} de {photoResult.saved + photoResult.failed} foto(s)
                 no se han podido subir. El DEA se ha registrado sin ellas.
+              </p>
+            )}
+
+            {photoResult.unsure > 0 && (
+              <p
+                role="status"
+                className="mb-6 p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800"
+              >
+                El DEA ya había llegado en un intento anterior y puede que {photoResult.unsure}{" "}
+                foto(s) no se hayan incluido.
+              </p>
+            )}
+
+            {photoResult.unprepared > 0 && (
+              <p
+                role="status"
+                className="mb-6 p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800"
+              >
+                El DEA se ha enviado sin {photoResult.unprepared} foto(s) que no se pudo preparar.
               </p>
             )}
 

@@ -1,8 +1,18 @@
+import { randomUUID } from "node:crypto";
+
 import { NextRequest, NextResponse } from "next/server";
 
 import { UploadImageUseCase } from "@/storage/application/use-cases/UploadImageUseCase";
 import { S3ImageStorageAdapter } from "@/storage/infrastructure/adapters/S3ImageStorageAdapter";
 import { requireAuth } from "@/lib/auth";
+
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/png": "png",
+  "image/gif": "gif",
+  "image/webp": "webp",
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,7 +34,8 @@ export async function POST(request: NextRequest) {
     // Ejecutar use case
     const result = await uploadImageUseCase.execute({
       file,
-      filename: file.name,
+      // Never the name given by the sender: it would be part of the public address
+      filename: `${randomUUID()}.${EXTENSIONS[file.type] ?? "bin"}`,
       contentType: file.type,
       prefix,
     });

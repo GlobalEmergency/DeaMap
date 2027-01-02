@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 
+import { clearDraft } from "@/lib/form-draft";
+
 // Dynamic import to avoid SSR issues with Leaflet
 const LocationPickerMap = dynamic(() => import("@/components/LocationPickerMap"), {
   ssr: false,
@@ -31,6 +33,8 @@ interface District {
 
 export default function NewDeaPage() {
   const router = useRouter();
+  // What the other form kept for signing in ends with any new visit to a form
+  useEffect(clearDraft, []);
   const [districts, setDistricts] = useState<District[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -18,6 +18,7 @@ import { filterAedByPublicationMode } from "@/lib/publication-filter";
 import type { AedFullData } from "@/lib/publication-filter";
 import { getDuplicateDetector } from "@/duplicate-detection/infrastructure/factory";
 import { DuplicateCriteria } from "@/duplicate-detection/domain/value-objects/DuplicateCriteria";
+import { submissionFingerprint, wasReceived } from "@/lib/web-form-submission";
 
 /** Rate limiter for anonymous AED creation: 5 requests per hour per IP */
 const aedCreateRateLimiter = createRateLimiter("aed-create-anon", {
@@ -35,6 +36,9 @@ const aedCreateAuthRateLimiter = createRateLimiter("aed-create-auth", {
  * Types for creating a new AED
  */
 interface CreateAedRequest {
+  /** Random key of the public form: a retry with it gets the AED already created */
+  submission_id?: string;
+
   // Basic AED data
   code?: string;
   name: string;
@@ -353,6 +357,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const fingerprint = submissionFingerprint(body, user?.userId ?? null);
+    const alreadyReceived = async (db: Parameters<typeof wasReceived>[0] = prisma) =>
+      fingerprint !== null && (await wasReceived(db, fingerprint));
+    const confirmation = () => NextResponse.json({ success: true });
+    if (await alreadyReceived()) return confirmation();
+
     // ========================================
     // Duplicate detection (identity + fuzzy/spatial scoring)
     // Resilient: failure does NOT block AED creation
@@ -381,6 +391,9 @@ export async function POST(request: NextRequest) {
 
       // Confirmed duplicate → block creation
       if (dupResult.isConfirmed) {
+        // It may be this same submission, saved while we were looking
+        if (await alreadyReceived()) return confirmation();
+
         return NextResponse.json(
           {
             success: false,
@@ -445,6 +458,12 @@ export async function POST(request: NextRequest) {
     // All DB writes inside a single transaction
     // ========================================
     const aed = await prisma.$transaction(async (tx) => {
+      if (fingerprint) {
+        // Copies of one submission arriving at once wait for each other here
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${fingerprint}))`;
+        if (await alreadyReceived(tx)) return null;
+      }
+
       // Create responsible only if data is provided
       let responsibleId: string | undefined;
       if (body.responsible && body.responsible.name) {
@@ -523,6 +542,7 @@ export async function POST(request: NextRequest) {
           provisional_number: body.provisional_number,
           source_origin: "WEB_FORM",
           source_details: body.source_details,
+          sync_content_hash: fingerprint,
           internal_notes:
             internalNotes.length > 0 ? JSON.parse(JSON.stringify(internalNotes)) : undefined,
           requires_attention: requiresAttention || undefined,
@@ -565,18 +585,25 @@ export async function POST(request: NextRequest) {
       return newAed;
     });
 
+    if (!aed) return confirmation();
+
     invalidateAedCaches(aed.id);
 
     return NextResponse.json(
       {
         success: true,
-        data: aed,
+        // Never read back (see db.ts); the field stays in the answer, empty
+        data: { ...aed, sync_content_hash: null },
         message: "AED created successfully and is now pending review",
       },
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error creating AED:", error);
+    // Never the error itself: the database client quotes in it what was being written
+    console.error("[POST /api/aeds] Error creating AED:", {
+      code: (error as { code?: string } | null)?.code,
+      type: error instanceof Error ? error.name : typeof error,
+    });
 
     // Handle unique constraint violation on code → 409
     const errorMessage = error instanceof Error ? error.message : "";
